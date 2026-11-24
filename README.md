@@ -1,0 +1,10 @@
+# Agentic Coding Landscape
+
+A tracker of agentic coding benchmarks and how systems (model + effort setting + scaffold) score on them, for research and teaching.
+
+**Status:** Phase 0, repository setup. No project code yet. The build plan is in [`docs/plan.md`](docs/plan.md) and design decisions are in [`docs/decisions.md`](docs/decisions.md).
+
+## Licence
+
+- Code: [MIT](LICENSE)
+- Data (`data/`): [CC BY 4.0](LICENSE-DATA)
