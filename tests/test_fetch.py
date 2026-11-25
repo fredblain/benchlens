@@ -133,3 +133,9 @@ def test_hash_on_text_ignores_script_changes(server, tmp_path):
     assert fetch(src, meta).unchanged == "same hash"
     page.write_text("<p>Pro $25</p><script>session=3</script>")
     assert fetch(src, meta).unchanged is None
+
+
+def test_visible_text_decodes_entities():
+    from landscape.fetch import visible_text
+
+    assert visible_text(b"<p>Fable 5.2&#x27;s score</p>") == b"Fable 5.2's score"

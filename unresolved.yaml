@@ -1218,3 +1218,13 @@
   source: mle-bench
   rows: 4
   first_seen: '2026-11-25'
+- kind: benchmark
+  name: AA‑AnalystAgent
+  source: openai-gpt-6-2-launch
+  rows: 1
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: Terminal-Bench-Science 0.1
+  source: openai-gpt-6-2-launch
+  rows: 1
+  first_seen: '2026-11-25'

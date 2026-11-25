@@ -147,3 +147,13 @@
   benchmarks: []
   trust: primary
   notes: Tags below 671b are distilled variants (separate models under D16).
+
+# Messy pages read by LLM extraction (P3.2): every row is quote-checked against the page.
+- id: openai-gpt-6-2-launch
+  name: OpenAI, Introducing GPT-6.2 Astra and Sol
+  url: https://openai.com/index/introducing-gpt-6-2-astra-sol
+  kind: model-card
+  method: llm-extract
+  benchmarks: [terminal-bench-4-1]
+  trust: self-reported
+  hash_on: text

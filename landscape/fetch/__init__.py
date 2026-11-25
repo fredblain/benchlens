@@ -9,6 +9,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from html import unescape
 from pathlib import Path, PurePosixPath
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
@@ -16,8 +17,20 @@ from urllib.parse import urlparse
 from landscape.fetch import http
 
 # method -> function(url, etag, last_modified) -> (status, content, caching headers)
-FETCHERS = {"github": http.get, "html": http.get, "json-api": http.get, "rss": http.get}
-METHOD_EXT = {"html": "html", "json-api": "json", "github": "txt", "rss": "xml"}
+FETCHERS = {
+    "github": http.get,
+    "html": http.get,
+    "json-api": http.get,
+    "rss": http.get,
+    "llm-extract": http.get,
+}
+METHOD_EXT = {
+    "html": "html",
+    "json-api": "json",
+    "github": "txt",
+    "rss": "xml",
+    "llm-extract": "html",
+}
 KNOWN_SUFFIXES = {"json", "jsonl", "md", "csv", "yaml", "html", "txt"}
 
 
@@ -51,6 +64,7 @@ def visible_text(html: bytes) -> bytes:
     text = re.sub(rb"(?is)<(script|style|noscript|template)\b.*?</\1>", b" ", html)
     text = re.sub(rb"(?s)<!--.*?-->", b" ", text)
     text = re.sub(rb"(?s)<[^>]+>", b" ", text)
+    text = unescape(text.decode("utf-8", "replace")).encode()  # &#x27; -> '
     return re.sub(rb"\s+", b" ", text).strip()
 
 

@@ -11,8 +11,8 @@ class UnknownName(LookupError):
 
 
 def normalise(name: str) -> str:
-    """Casefold; runs of spaces, '-', '_' and '.' become one '-'."""
-    return re.sub(r"[\s._-]+", "-", name.casefold()).strip("-")
+    """Casefold; runs of spaces, '.', '_' and any dash (incl. U+2011) become one '-'."""
+    return re.sub(r"[\s._\-\u2010-\u2015]+", "-", name.casefold()).strip("-")
 
 
 def _keys(entity) -> set[str]:

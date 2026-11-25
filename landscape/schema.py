@@ -65,6 +65,7 @@ class Benchmark(Entity):
     tags: list[str] = []
     lineage: str
     primary_metric: Metric
+    aliases: list[str] = []  # spellings sources use, incl. version (P3.2)
     # D3e: how the benchmark is built; tags and filters, never families
     contamination_resistant: bool
     horizon: Literal["single-step", "multi-step", "long-horizon"]
@@ -155,6 +156,7 @@ class Result(Strict):
     source_type: Literal["leaderboard", "aggregator", "model-card", "paper", "blog"]
     date_reported: date  # D4
     date_fetched: date
+    source_quote: str | None = None  # exact sentence or cell, for extracted rows (P3.2)
 
     @model_validator(mode="after")
     def _consistent(self):

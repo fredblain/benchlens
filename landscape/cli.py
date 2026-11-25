@@ -94,6 +94,10 @@ def discover(args) -> int:
     return 1 if failed else 0
 
 
+def _parseable(source) -> bool:
+    return source.id in PARSERS or source.method == "llm-extract"
+
+
 def parse(args) -> int:
     data, errors = load_and_validate(args.data, args.sources)
     if errors:
@@ -101,8 +105,8 @@ def parse(args) -> int:
         return 1
     by_id = {s.id: s for s in data["sources"]}
     if args.all:
-        targets = [s for s in data["sources"] if s.enabled and s.id in PARSERS]
-    elif args.source in by_id and args.source in PARSERS:
+        targets = [s for s in data["sources"] if s.enabled and _parseable(s)]
+    elif args.source in by_id and _parseable(by_id[args.source]):
         targets = [by_id[args.source]]
     else:
         print(
@@ -113,7 +117,7 @@ def parse(args) -> int:
     today = date.today().isoformat()
     bad = 0
     for source in targets:
-        parsed = parse_source(source, data, args.snapshots)
+        parsed = parse_source(source, data, args.snapshots, args.engine)
         if parsed is None:
             print(f"{source.id}: no snapshot yet (run `landscape fetch {source.id}`)")
             continue
@@ -126,7 +130,13 @@ def parse(args) -> int:
         )
         for problem in parsed.invalid:
             print(f"  invalid: {problem}", file=sys.stderr)
-        bad += len(parsed.invalid)
+        for row in parsed.candidates:
+            if row.source_quote:  # extracted rows: show the evidence for review
+                print(
+                    f"  {row.score:g} | {row.model_id} | {row.benchmark_id}"
+                    f' | "{row.source_quote}"'
+                )
+        bad += sum(not p.startswith("unverified") for p in parsed.invalid)
     return 1 if bad else 0
 
 
@@ -172,6 +182,12 @@ def main(argv: list[str] | None = None) -> int:
     pa.add_argument("--snapshots", type=Path, default=Path("snapshots"))
     pa.add_argument("--candidates", type=Path, default=Path("candidates"))
     pa.add_argument("--unresolved", type=Path, default=Path("unresolved.yaml"))
+    pa.add_argument(
+        "--engine",
+        choices=["claude", "ollama"],
+        default="claude",
+        help="for llm-extract (D9)",
+    )
     pa.set_defaults(run=parse)
 
     args = parser.parse_args(argv)

@@ -38,3 +38,9 @@ def test_shared_alias_fails_validate(tmp_path):
             "'example-model' also matches example-model"
         )
     ]
+
+
+def test_unicode_dashes_match():
+    assert (
+        normalise("GPT\u20116.2 Astra") == normalise("GPT-6.2 Astra") == "gpt-6-2-astra"
+    )

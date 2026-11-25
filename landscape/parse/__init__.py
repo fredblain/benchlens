@@ -92,11 +92,33 @@ def resolve(raws: list[Raw], data: dict) -> Parsed:
     return out
 
 
-def parse_source(source, data: dict, snapshots: Path) -> Parsed | None:
+def parse_source(
+    source,
+    data: dict,
+    snapshots: Path,
+    engine: str = "claude",
+    cache: Path = Path("candidates/.extract-cache"),
+) -> Parsed | None:
     found = latest_snapshot(snapshots, source.id)
     if found is None:
         return None
     content_path, meta = found
+    if source.method == "llm-extract":
+        from landscape.parse import llm_extract
+
+        raws, held, invalid = llm_extract.parse(
+            content_path.read_bytes(),
+            source,
+            meta["fetched_at"][:10],
+            data,
+            engine,
+            cache,
+        )
+        parsed = resolve(raws, data)
+        for key, n in held.items():
+            parsed.held[key] = parsed.held.get(key, 0) + n
+        parsed.invalid = invalid + parsed.invalid
+        return parsed
     raws = PARSERS[source.id](
         content_path.read_bytes(), source, meta["fetched_at"][:10]
     )
