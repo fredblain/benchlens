@@ -31,7 +31,7 @@ This file lives in the repo as `docs/plan.md`, with a checkbox per step. `/next-
 
 ## Decisions to lock before building
 
-Ten decisions shape the code; each has a recommended default. They are kept in `docs/decisions.md`, which is the authoritative version if the two files ever differ.
+Eleven decisions shape the code; each has a recommended default. They are kept in `docs/decisions.md`, which is the authoritative version if the two files ever differ.
 
 | # | Decision | Recommended default | Why |
 | --- | --- | --- | --- |
@@ -39,12 +39,13 @@ Ten decisions shape the code; each has a recommended default. They are kept in `
 | D2 | Self-reported vendor numbers | Include, flagged; a filter hides them | Coverage for discovery, rigour on demand |
 | D3 | Radar axes | One axis per capability family; click an axis to drill down to its benchmarks | Stable shape; per-benchmark axes leave holes |
 | D4 | History | Store every dated result from day one; show trends in v2 | Free via git; can't be backfilled reliably |
-| D5 | Score normalisation for radar | Min-max per benchmark over current systems, family = mean of available benchmarks, coverage shown on the axis | Simple, explainable to students |
+| D5 | Score normalisation for radar | Min-max per benchmark over ALL tracked systems, never over the current selection; family = mean of available benchmarks; coverage shown on the axis | A system's radar shape must not change when other systems are added to or removed from the view |
 | D6 | Language and environment | Python 3.12 with uv | Matches your teaching stack; one lockfile |
 | D7 | Data format | YAML for curated entities, JSON Lines for results, pydantic validation | Hand-editable where you curate, diffable everywhere |
 | D8 | Page tech | Static HTML + vanilla JS + Chart.js; no framework | Same spirit as LoopLab; no build toolchain |
 | D9 | LLM extraction engine | Claude Code headless (`claude -p`); local Ollama as fallback | Strong at messy tables; Ollama for free reruns |
 | D10 | Repo and URL | Own repo, published under your GitHub Pages site | Keeps the data history separate from the website repo |
+| D11 | Watchlist and selection | Collect every system the sources report; display a subset. data/watchlist.yaml names models and scaffolds of interest plus named presets (e.g. research, teaching). The page opens on the watchlist, with a 'show all' toggle. One shared selection drives every view; selecting a model selects all its scaffold variants. | Aggregators list 100+ models; only some matter for a given use |
 
 Open question for D10: the exact path (e.g. a research section next to `edu/looplab`).
 
@@ -127,6 +128,7 @@ agentic-landscape/
 ├── docs/                # plan.md, decisions.md, open-questions.md
 ├── data/                # reviewed, curated data
 │   ├── families.yaml  benchmarks.yaml  models.yaml  scaffolds.yaml
+│   ├── watchlist.yaml   # systems of interest + named presets (D11)
 │   └── results.jsonl
 ├── snapshots/           # dated raw fetches, the evidence behind each number
 ├── landscape/           # Python package: schema, fetch/, parse/, build, cli
@@ -163,6 +165,7 @@ Phase 1 builds the schema and fills it by hand with about 5 benchmarks and 30 re
 - [ ] **P1.3 Identity resolution.** Confirm: every model and scaffold has a canonical id plus aliases, so "Opus 5.5", "claude-opus-5-5" and "Claude Opus 5.5" resolve to one id. Unknown names stop the pipeline rather than create new entities. Done when: a test with three alias spellings passes.
 - [ ] **P1.4 Families.** Confirm the radar axes: issue resolution, terminal and environment, long-horizon build, iterative and maintainability, codebase understanding, contamination-resistant (function-level kept as a baseline, not an axis). Done when: `data/families.yaml` exists.
 - [ ] **P1.5 Seed data.** Confirm the starter set: SWE-bench Verified, SWE-Bench Pro, Terminal-Bench 2.0, one long-horizon and one iterative benchmark; 5–8 systems. Entered by hand with sources, which also tests whether the schema fits real numbers. Done when: about 30 rows validate.
+- [ ] **P1.6 Watchlist.** Confirm the data/watchlist.yaml format: models and scaffolds by canonical id, named presets, a default preset. Validated against the alias table from P1.3. Done when: a watchlist naming 5 systems validates and an unknown id fails.
 
 ## Phase 2 — Source registry and fetchers
 
@@ -182,7 +185,7 @@ Phase 3 turns snapshots into proposed result rows and shows you a readable diff 
 - [ ] **P3.1 Parsers.** Confirm: one parser per source, snapshot in, candidate result rows out, using alias resolution from P1.3. Unknown model or scaffold names go to an `unresolved.yaml` queue for you, never silently into data. Done when: each Phase 2 source yields valid rows.
 - [ ] **P3.2 LLM extraction for messy sources.** Confirm: engine (D9), the prompt contract, and the rule that every extracted row carries its source URL and the exact table cell or sentence it came from. Create the `extract-results` skill here. Done when: one model card produces rows you can verify against the page in under a minute.
 - [ ] **P3.3 Conflict rules.** Confirm what happens when two sources disagree for the same system and benchmark: keep both, mark the primary source as canonical, and surface the gap. The gap is a feature, because it is exactly what explains ranking differences. Done when: a test with two conflicting sources keeps both rows.
-- [ ] **P3.4 Diff report.** Confirm the `CHANGES.md` layout: new systems, new benchmarks, changed scores, conflicts, unresolved names, each line linking to its source. Done when: a run on seed data plus one fetch produces a report you find easy to read.
+- [ ] **P3.4 Diff report.** Confirm the `CHANGES.md` layout: new systems, new benchmarks, changed scores, conflicts, unresolved names, each line linking to its source. Rows are grouped by watchlist: watched systems first for careful review, the rest in a section that can be accepted in bulk. Done when: a run on seed data plus one fetch produces a report you find easy to read.
 - [ ] **P3.5 Accept and merge.** Confirm the review gesture: you tick or delete lines in the report, then `landscape accept` merges ticked rows into `data/results.jsonl`. Done when: an accepted change shows up in `git diff` of the data file and nothing else does.
 
 ## Phase 4 — Static page generator
@@ -191,16 +194,16 @@ Phase 4 produces a page you could already publish: one HTML file plus one JSON f
 
 - [ ] **P4.1 Build command.** Confirm: `landscape build` reads `data/`, writes `site/data.json` (denormalised, everything the page needs) and copies static assets to `site/`. Done when: `site/` opens locally from the filesystem with no server.
 - [ ] **P4.2 Visual direction.** Use the frontend-design skill to settle typography, colour and layout before writing CSS. Confirm: one direction from 2–3 options, plus light and dark mode. Done when: you approve a static mockup.
-- [ ] **P4.3 Page skeleton.** Confirm sections: header with as-of date, filters (family, reported_by, open weights), main view, benchmark directory, sources, changelog. Done when: all sections render from `data.json`.
-- [ ] **P4.4 Results table.** Confirm columns: system (model · effort · scaffold), benchmark, score with CI, reported by, date, source link. Sortable and filterable in plain JS. Done when: sorting and the self-reported filter (D2) work.
+- [ ] **P4.3 Page skeleton.** Confirm sections: header with as-of date, filters (family, reported_by, open weights), main view, benchmark directory, sources, changelog. One shared selection state (selected systems + active preset) that every view reads from; model-level selection includes all scaffold variants; 'show all' toggle. Done when: all sections render from `data.json`.
+- [ ] **P4.4 Results table.** Confirm columns: system (model · effort · scaffold), benchmark, score with CI, reported by, date, source link. Sortable and filterable in plain JS. Shows the shared selection by default. Done when: sorting and the self-reported filter (D2) work.
 - [ ] **P4.5 Benchmark directory.** Confirm the card fields: family, what a task looks like, grading, status, lineage (successor of), top systems. Done when: every seeded benchmark has a card.
-- [ ] **P4.6 Shareable state.** Confirm: filters and selected systems are kept in the URL hash, so a colleague opens exactly your view. Done when: a copied link reproduces the view.
+- [ ] **P4.6 Shareable state.** Confirm: filters and selected systems are kept in the URL hash, so a colleague opens exactly your view. The URL hash also carries the active preset. Done when: a copied link reproduces the view.
 
 ## Phase 5 — Visualisations: radar, tables, trends
 
-Phase 5 adds four views, each answering one question. The radar compares profiles, but it is never the only view: a table always sits next to it, because a radar's shape depends on axis order and normalisation.
+Phase 5 adds four views, each answering one question. The radar compares profiles, but it is never the only view: a table always sits next to it, because a radar's shape depends on axis order and normalisation. Every view redraws from the shared selection (D11).
 
-- [ ] **P5.1 Radar: system profiles.** Confirm: axes = families (D3), scores normalised as D5, up to 4 systems overlaid, coverage shown per axis (e.g. "2/4 benchmarks"), missing axes drawn as gaps, not zeros. Fixed axis order shared by all radars. Done when: two systems with different strengths show visibly different shapes.
+- [ ] **P5.1 Radar: system profiles.** Confirm: axes = families (D3), scores normalised as D5 (over all tracked systems, so shapes don't change with the selection), up to 4 systems overlaid, coverage shown per axis (e.g. "2/4 benchmarks"), missing axes drawn as gaps, not zeros. Fixed axis order shared by all radars. Done when: two systems with different strengths show visibly different shapes.
 - [ ] **P5.2 Radar: same model, different scaffolds.** Confirm: one model, each scaffold as a polygon. This is the view that makes D1 visible to students. Done when: a model with two or more scaffolds renders.
 - [ ] **P5.3 Disagreement view.** Confirm: for one benchmark, the same system's score as reported by each source, side by side, with who reported it and when. Done when: the SWE-bench Verified case (self-reported vs independent vs official) renders.
 - [ ] **P5.4 Trends.** Confirm: best score per benchmark over time, one line per benchmark, saturation marked. Can wait until a few update runs have built history (D4). Done when: seed data plus one update shows two points per line.
@@ -253,3 +256,4 @@ Open questions:
 - Final URL path (D10).
 - Which long-horizon and iterative benchmarks go into the seed set (P1.5).
 - Whether colleagues should be able to suggest data directly (pull requests) or only report issues (P8.4).
+- Which models and scaffolds go into the first watchlist and presets (P1.6).
