@@ -37,5 +37,14 @@ If the source reports a benchmark that is not in `data/benchmarks.yaml`, do not 
 ## 3. Show, then write
 Show Fred the proposed entry and the reasons for `method` and `trust`. Write to `sources.yaml` only after his ok. Then run `uv run landscape validate` and report its output.
 
-## Not yet
-From P2.2, this skill will also scaffold the fetcher in `landscape/fetch/<method>` and its test. Until P2.2 is done, stop after the entry is validated.
+## 4. Fetcher
+Fetchers are per method, not per source: `FETCHERS` in `landscape/fetch/__init__.py` maps each method to a function `get(url) -> (status, content)`.
+- **If the method is already in `FETCHERS`:** nothing to write. The new source is fetched by the existing function.
+- **If not:**
+  1. Scaffold `landscape/fetch/<method>.py`, following the pattern of `landscape/fetch/http.py`.
+  2. Register it in `FETCHERS`.
+  3. Add a test like `tests/test_fetch.py`, using its local `server` fixture, so no network is needed.
+
+  Show the code before writing it, like the entry. Keep politeness (user agent, rate limits, robots.txt) in the shared settings rather than per fetcher.
+
+The real fetch happens at the next update run, not here. Fetchers only write `snapshots/`, never `data/`.
