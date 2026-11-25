@@ -691,3 +691,71 @@ def test_same_model_choice_round_trips_through_the_hash(tmp_path):
     assert len(out["checkedAfter"]) == 2
     again = drive(tmp_path / "site", tmp_path, MODEL_VIEW, out["hash"])
     assert sorted(again["checked"]) == sorted(out["checkedAfter"])
+
+
+# P5.3: who reported what (D1, D2, D17).
+WHO = """
+const f = document.getElementById("f");
+f.onload = () => {
+  const d = f.contentDocument;
+  const rows = [...d.querySelectorAll("#who-table tbody tr:not(.earlier-h)")].map((tr) =>
+    [...tr.children].map((c) => c.textContent.trim()));
+  document.getElementById("out").textContent = JSON.stringify({
+    b: d.getElementById("who-b").value, m: d.getElementById("who-m").value,
+    summary: d.getElementById("who-summary").textContent, rows,
+    groups: d.getElementById("who-groups") ? d.getElementById("who-groups").textContent : "",
+    body: d.getElementById("who-body").textContent,
+  });
+};
+"""
+
+
+@needs_browser
+def test_who_reported_what_shows_board_and_vendor(tmp_path):
+    build(DATA, tmp_path / "site")
+    out = drive(
+        tmp_path / "site",
+        tmp_path,
+        WHO,
+        "#v=1&db=swe-bench-verified&dm=claude-opus-4-5",
+    )
+    assert (out["b"], out["m"]) == ("swe-bench-verified", "claude-opus-4-5")
+    by_score = {r[1].split()[0]: r for r in out["rows"]}
+    vendor, board = by_score["80.9"], by_score["76.8"]
+    assert vendor[2:6] == [
+        "self-reported",
+        "model card",
+        "harness not stated",
+        "no thinking",
+    ]
+    assert vendor[7] == "2025-11-24" and vendor[8] == "anthropic.com"
+    assert board[2:6] == ["maintainer", "leaderboard", "mini-SWE-agent 2.x", "high"]
+    assert board[8] == "swebench.com"
+    assert "different systems (D1)" in out["body"]
+    assert "null" not in out["body"]
+
+
+@needs_browser
+def test_who_reported_what_brackets_the_same_system(tmp_path):
+    board = next(
+        r for r in DATA["results"]
+        if r.benchmark_id == "swe-bench-verified" and r.model_id == "claude-opus-4-5" and r.effort == "high"
+    )  # fmt: skip
+    vendor = Result.model_validate(
+        {**board.model_dump(), "score": board.score + 1.5, "reported_by": "self",
+         "source_type": "blog", "source_url": "https://example.org/launch"}
+    )  # fmt: skip
+    build({**DATA, "results": [*DATA["results"], vendor]}, tmp_path / "site")
+    out = drive(
+        tmp_path / "site",
+        tmp_path,
+        WHO,
+        "#v=1&db=swe-bench-verified&dm=claude-opus-4-5",
+    )
+    lettered = [r for r in out["rows"] if r[0] == "A"]
+    assert len(lettered) == 2  # the board row and the vendor row are one system
+    assert any(
+        "canonical" in r[2] and r[2].startswith("maintainer") for r in lettered
+    )  # D17
+    assert "Same system from 2 sources: they differ by 1.5 points" in out["groups"]
+    assert "the canonical row is swebench.com" in out["groups"]

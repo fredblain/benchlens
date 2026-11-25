@@ -47,6 +47,8 @@
     radar: [], // up to 4 system keys; empty = picked automatically (P5.1)
     hm: "", // same-model view: model id; empty = automatic (P5.2)
     hs: [], // its systems; empty = automatic
+    db: "", // who-reported-what view: benchmark; empty = automatic (P5.3)
+    dm: "", // and model
     filters: {
       families: new Set(), // empty = every family
       hideSelf: false,
@@ -96,6 +98,8 @@
     if (s.radar.length) put("rs", s.radar.join(","));
     if (s.hm) put("hm", s.hm);
     if (s.hs.length) put("hs", s.hs.join(","));
+    if (s.db) put("db", s.db);
+    if (s.dm) put("dm", s.dm);
     const r = s.req, dr = d.req;
     if (r.openWeights) put("ow2", "1");
     if (r.licence) put("lic", r.licence);
@@ -155,6 +159,8 @@
     }
     for (const k of split(q.get("rs")).slice(0, 4)) (systemIndex[k] ? s.radar.push(k) : dropped.value.push(`radar system "${k}"`));
     if (q.has("hm")) (models[q.get("hm")] ? (s.hm = q.get("hm")) : dropped.value.push(`model "${q.get("hm")}"`));
+    if (q.has("db")) (benchmarks[q.get("db")] ? (s.db = q.get("db")) : dropped.value.push(`benchmark "${q.get("db")}"`));
+    if (q.has("dm")) (models[q.get("dm")] ? (s.dm = q.get("dm")) : dropped.value.push(`model "${q.get("dm")}"`));
     for (const k of split(q.get("hs")).slice(0, 4)) {
       if (systemIndex[k] && (!s.hm || systemIndex[k].model_id === s.hm)) s.hs.push(k);
       else dropped.value.push(`system "${k}"`);
@@ -800,6 +806,87 @@
       : null);
   }
 
+  // ---- who reported what (P5.3; D1, D2, D4, D17) ------------------------
+  // Grouped by model: every source's latest row, the harness named on each, and
+  // rows that are the same system (D1) bracketed with their D17 gap.
+  const SOURCE_TYPE_LABEL = { leaderboard: "leaderboard", paper: "paper", aggregator: "aggregator", "model-card": "model card", blog: "blog post" };
+  const settingKey = (r) => [systemKey(r), r.benchmark_version, r.split || "", r.metric, r.k || ""].join("|");
+  function whoPairs() {
+    const pairs = {};
+    for (const r of data.results) {
+      if (!r.latest || qualityOf(r)) continue;
+      const id = `${r.benchmark_id}|${r.model_id}`;
+      (pairs[id] = pairs[id] || new Set()).add(r.source_url);
+    }
+    return Object.entries(pairs).filter(([, v]) => v.size >= 2).map(([id, v]) => {
+      const [b, m] = id.split("|");
+      return { b, m, n: v.size };
+    }).sort((x, y) => y.n - x.n || benchmarks[x.b].name.localeCompare(benchmarks[y.b].name) || models[x.m].name.localeCompare(models[y.m].name));
+  }
+
+  function renderWho() {
+    const pairs = whoPairs();
+    const out = $("who-body");
+    if (!pairs.length) {
+      $("who-b").replaceChildren(); $("who-m").replaceChildren();
+      out.replaceChildren(el("p", { class: "empty" }, "No benchmark has the same model from two sources yet."));
+      return;
+    }
+    const b = pairs.some((p) => p.b === state.db) ? state.db : pairs[0].b;
+    const forB = pairs.filter((p) => p.b === b);
+    const m = forB.some((p) => p.m === state.dm) ? state.dm : forB[0].m;
+    const benchIds = [...new Set(pairs.map((p) => p.b))].sort((x, y) => benchmarks[x].name.localeCompare(benchmarks[y].name));
+    fillOptions("who-b", benchIds.map((id) => ({ value: id, label: benchmarks[id].name })), b);
+    fillOptions("who-m", forB.slice().sort((x, y) => models[x.m].name.localeCompare(models[y.m].name))
+      .map((p) => ({ value: p.m, label: `${models[p.m].name} (${p.n} sources)` })), m);
+
+    const all = data.results.filter((r) => r.benchmark_id === b && r.model_id === m && !qualityOf(r));
+    const latest = all.filter((r) => r.latest).sort((x, y) => y.score - x.score);
+    const earlier = all.filter((r) => !r.latest).sort((x, y) => y.date_reported.localeCompare(x.date_reported));
+    // same-system groups (identical system and setting, more than one source)
+    const groups = {};
+    for (const r of latest) (groups[settingKey(r)] = groups[settingKey(r)] || []).push(r);
+    const multi = Object.values(groups).filter((g) => g.length > 1);
+    const letter = new Map(multi.map((g, i) => [settingKey(g[0]), String.fromCharCode(65 + i)]));
+    const systems = new Set(latest.map(systemKey)).size;
+    const lo = Math.min(...latest.map((r) => r.score)), hi = Math.max(...latest.map((r) => r.score));
+
+    const row = (r, old) => {
+      const g = letter.get(settingKey(r));
+      return el("tr", { class: old ? "earlier" : "" },
+        el("td", { class: "grp" }, g ? el("span", { class: "badge", title: "same system as the other rows with this letter" }, g) : ""),
+        scoreCell(r),
+        el("td", { class: "nowrap", "data-label": "Reported by" }, r.reported_by === "self" ? "self-reported" : r.reported_by,
+          g && r.canonical ? el("span", { class: "canon" }, " canonical") : null),
+        el("td", { class: "nowrap", "data-label": "Source type" }, SOURCE_TYPE_LABEL[r.source_type] || r.source_type),
+        el("td", { "data-label": "Harness" }, scaffoldName(r)),
+        el("td", { "data-label": "Effort" }, r.effort || el("span", { class: "muted" }, "not stated")),
+        el("td", { "data-label": "Split" }, r.split || el("span", { class: "muted" }, "—")),
+        el("td", { class: "nowrap", "data-label": "Date" }, r.date_reported),
+        el("td", { "data-label": "Source" }, el("a", { href: r.source_url }, host(r.source_url))));
+    };
+    const head = el("tr", {}, ...["", "Score (%)", "Reported by", "Source type", "Harness", "Effort", "Split", "Date", "Source"]
+      .map((h) => el("th", { scope: "col" }, h)));
+    const notes = multi.map((g) => {
+      const gap = Math.round((Math.max(...g.map((r) => r.score)) - Math.min(...g.map((r) => r.score))) * 100) / 100;
+      const canon = g.find((r) => r.canonical);
+      return el("li", {}, el("span", { class: "badge" }, letter.get(settingKey(g[0]))), ` Same system from ${g.length} sources: `,
+        gap > 0.05 ? `they differ by ${gap} points` : "they agree (within 0.05 points)",
+        canon ? `; the canonical row is ${host(canon.source_url)} (${canon.reported_by === "self" ? "self-reported" : canon.reported_by}, D17).` : ".");
+    });
+    out.replaceChildren(...[
+      el("p", { class: "count", id: "who-summary" },
+        `${models[m].name} on ${benchmarks[b].name}: ${latest.length} result${latest.length === 1 ? "" : "s"} from ${new Set(latest.map((r) => r.source_url)).size} sources, `,
+        `${systems} different system${systems === 1 ? "" : "s"}, scores from ${lo} to ${hi}.`),
+      el("div", { class: "table-scroll" }, el("table", { id: "who-table" },
+        el("caption", {}, "Each source's latest result, highest first."),
+        el("thead", {}, head),
+        el("tbody", {}, ...latest.map((r) => row(r, false)),
+          ...(earlier.length ? [el("tr", { class: "earlier-h" }, el("td", { colspan: "9" }, "Earlier results (history, D4)")), ...earlier.map((r) => row(r, true))] : [])))),
+      notes.length ? el("ul", { class: "plain", id: "who-groups" }, ...notes) : null,
+      el("p", { class: "note" }, "Rows with different harnesses or effort are different systems (D1); their gap is not a disagreement but a different setup.")].filter(Boolean));
+  }
+
   // ---- next steps (P4.8, D15): sentences built from the data, never hand-written ----
   const TYPE_ORDER = { local: 0, subscription: 1, api: 2 };
   const usd = (n) => `USD ${n}`;
@@ -943,10 +1030,15 @@
 
   function conflictNote(r) {
     if (r.conflict_gap === null || r.conflict_gap === undefined) return null;
-    if (r.canonical) return el("span", { class: "note" }, `other sources differ by up to ${r.conflict_gap}`);
+    const see = el("button", { type: "button", class: "link" }, "see who reported what");
+    see.addEventListener("click", () => {
+      update((s) => { s.db = r.benchmark_id; s.dm = r.model_id; });
+      $("who").scrollIntoView({ block: "start" });
+    });
+    if (r.canonical) return el("span", { class: "note" }, `other sources differ by up to ${r.conflict_gap}; `, see);
     const best = data.results.find((o) => o.canonical && o.latest && sameSetting({ ...o, source_url: null }, { ...r, source_url: null }));
     const where = best ? ` (${best.score}, ${best.reported_by}, ${host(best.source_url)})` : "";
-    return el("span", { class: "note" }, `differs from the canonical score${where} by ${r.conflict_gap}`);
+    return el("span", { class: "note" }, `differs from the canonical score${where} by ${r.conflict_gap}; `, see);
   }
 
   function whyEmpty() {
@@ -1172,6 +1264,7 @@
     renderProfiles();
     renderRequirements();
     renderResults();
+    renderWho();
     renderNext();
     renderDirectory();
     renderSources();
@@ -1219,6 +1312,8 @@
     else fallback();
   });
   window.addEventListener("hashchange", applyHash);
+  $("who-b").addEventListener("change", (e) => update((s) => { s.db = e.target.value; s.dm = ""; }));
+  $("who-m").addEventListener("change", (e) => update((s) => { s.dm = e.target.value; }));
   $("hm").addEventListener("change", (e) => update((s) => { s.hm = e.target.value; s.hs = []; }));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderProfiles());
   const reqInputs = [

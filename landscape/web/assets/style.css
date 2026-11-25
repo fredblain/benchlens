@@ -199,3 +199,16 @@ table.profile th[scope="row"] { background: none; }
 #model-raw table { margin-top: 0.75rem; }
 table.profile tr.spread th, table.profile tr.spread td { color: var(--muted); font-weight: 600; }
 .profiles:has(> .radar-box:empty) { grid-template-columns: minmax(0, 1fr); } /* no radar: tables take the full width */
+
+/* P5.3: who reported what */
+#who-table td.grp { width: 1.5rem; }
+.badge { display: inline-block; min-width: 1.2rem; text-align: center; font-size: 0.75rem; font-weight: 700;
+  border: 1px solid var(--ink); border-radius: 3px; padding: 0 0.2rem; }
+.canon { font-size: 0.75rem; font-weight: 600; color: var(--bar); }
+#who-table tr.earlier td { color: var(--muted); }
+#who-table tr.earlier-h td { font-size: 0.8rem; color: var(--muted); font-style: italic; background: var(--surface); }
+#who-groups { columns: 1; margin-top: 0.5rem; }
+@media (max-width: 700px) {
+  #who-table td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); }
+  #who-table td.grp:empty { display: none; }
+}
