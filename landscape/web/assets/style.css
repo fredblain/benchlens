@@ -191,6 +191,8 @@ table.profile th[scope="row"] { background: none; }
   table.profile tbody { display: table-row-group; }
   table.profile tr { display: table-row; border: 0; padding: 0; }
   table.profile th, table.profile td { display: table-cell; }
+  table.profile caption { display: table-caption; position: sticky; left: 0; max-width: calc(100vw - 2.5rem); white-space: normal; }
+  table.profile tfoot { display: table-footer-group; }
 }
 
 /* P5.2: same model, different harnesses */
@@ -230,3 +232,13 @@ table.profile caption { caption-side: top; text-align: left; font-size: 0.8rem; 
 html[data-charts="off"] .radar-box, html[data-charts="off"] .trend-box { display: none; }
 html[data-charts="off"] .profiles { grid-template-columns: minmax(0, 1fr); }
 details.numbers td:nth-child(3) { min-width: 10rem; } /* system names stay readable; the table scrolls */
+
+/* P5.6: family drill-down */
+#drill-h { font-size: 1rem; font-weight: 650; margin: 1.5rem 0 0.3rem; }
+.drill-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.drill-head h4 { margin: 0.3rem 0; font-size: 0.95rem; }
+#drill-table tr.greyed th, #drill-table tr.greyed td { color: var(--muted); }
+#drill-table .why { font-weight: 400; font-size: 0.8rem; color: var(--muted); }
+#drill-table .tag { font-size: 0.75rem; color: var(--muted); }
+#drill-table tfoot th, #drill-table tfoot td { font-weight: 600; }
+button.link.fam { color: inherit; font-weight: inherit; }

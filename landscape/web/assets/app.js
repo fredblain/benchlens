@@ -49,6 +49,7 @@
     hs: [], // its systems; empty = automatic
     db: "", // who-reported-what view: benchmark; empty = automatic (P5.3)
     noCharts: false, // P5.5: charts hidden, numbers shown
+    fd: "", // P5.6: family drill-down open on this family
     dm: "", // and model
     filters: {
       families: new Set(), // empty = every family
@@ -101,6 +102,7 @@
     if (s.hs.length) put("hs", s.hs.join(","));
     if (s.db) put("db", s.db);
     if (s.noCharts) put("nc", "1");
+    if (s.fd) put("fd", s.fd);
     if (s.dm) put("dm", s.dm);
     const r = s.req, dr = d.req;
     if (r.openWeights) put("ow2", "1");
@@ -162,6 +164,7 @@
     for (const k of split(q.get("rs")).slice(0, 4)) (systemIndex[k] ? s.radar.push(k) : dropped.value.push(`radar system "${k}"`));
     if (q.has("hm")) (models[q.get("hm")] ? (s.hm = q.get("hm")) : dropped.value.push(`model "${q.get("hm")}"`));
     s.noCharts = q.get("nc") === "1";
+    if (q.has("fd")) (families[q.get("fd")] ? (s.fd = q.get("fd")) : dropped.family.push(q.get("fd")));
     if (q.has("db")) (benchmarks[q.get("db")] ? (s.db = q.get("db")) : dropped.value.push(`benchmark "${q.get("db")}"`));
     if (q.has("dm")) (models[q.get("dm")] ? (s.dm = q.get("dm")) : dropped.value.push(`model "${q.get("dm")}"`));
     for (const k of split(q.get("hs")).slice(0, 4)) {
@@ -655,7 +658,7 @@
       ? el("table", { class: "profile", id: `${name}-profile` },
         el("caption", {}, "Share of the best tracked score per family (D5), with how many of the family's benchmarks each system has."),
         el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "System"),
-          ...withBench.map((x, i) => el("th", { scope: "col", class: i < axes.length ? "" : "off" }, swatch(x.f.id), x.f.name, i < axes.length ? "" : " (not on the radar)")))),
+          ...withBench.map((x, i) => el("th", { scope: "col", class: i < axes.length ? "" : "off" }, swatch(x.f.id), familyButton(x.f), i < axes.length ? "" : " (not on the radar)")))),
         el("tbody", {}, ...keys.map((k, i) => el("tr", {},
           el("th", { scope: "row" }, key(i), " ", labelOf(k)),
           ...profiles[i].map(cell)))))
@@ -684,6 +687,11 @@
       },
       options: {
         animation: false, maintainAspectRatio: false, layout: { padding: 8 },
+        onClick: (evt, _items, chart) => { // P5.6: an axis label opens that family's details
+          const labels = chart.scales.r._pointLabelItems || [];
+          const i = labels.findIndex((l) => evt.x >= l.left && evt.x <= l.right && evt.y >= l.top && evt.y <= l.bottom);
+          if (i >= 0) openFamily(axes[i].f.id);
+        },
         scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, color: color("--muted"), backdropColor: "transparent", callback: (v) => `${v}%` },
           grid: { color: color("--grid") }, angleLines: { color: color("--grid") },
           pointLabels: { color: color("--ink"), font: { size: 12 } } } },
@@ -726,6 +734,74 @@
       offList.length ? el("div", { id: "radar-not-yet" }, "Not yet on the radar:", el("ul", {}, ...offList)) : null,
       none.length ? el("p", {}, `No benchmarks yet: ${none.join(", ")}.`) : null].filter(Boolean));
     renderModelView();
+    renderDrill();
+  }
+
+  // ---- family drill-down (P5.6, D3d) ------------------------------------
+  function openFamily(id) {
+    update((s) => (s.fd = id));
+    $("drill").scrollIntoView({ block: "start" });
+  }
+  function familyButton(f) {
+    const b = el("button", { type: "button", class: "link fam", title: `Show ${f.name}: its benchmarks and raw scores` }, f.name);
+    b.addEventListener("click", () => openFamily(f.id));
+    return b;
+  }
+  function whyNot(b) {
+    if ((b.succeeded_by || []).length) return `older version: ${b.succeeded_by.map((id) => benchmarks[id] ? benchmarks[id].name : id).join(", ")} replaces it`;
+    if (b.status !== "active") return b.status;
+    return "";
+  }
+
+  function renderDrill() {
+    const box = $("drill");
+    fillOptions("drill-family", [{ value: "", label: "choose a family" },
+      ...data.families.map((f) => ({ value: f.id, label: f.name }))], state.fd);
+    if (!state.fd) { box.replaceChildren(); return; }
+    const f = families[state.fd];
+    const { axes, off } = familyBenchmarks();
+    const keys = radarSystems([...axes, ...off.filter((x) => x.list.length)]);
+    const flag = state.filters.hideSelf ? "canonical_no_self" : "canonical";
+    const all = directoryOrder.filter((b) => b.family === f.id);
+    const counted = all.filter(eligible);
+    const cellRow = (k, b) => data.results.filter((r) => r.latest && r[flag] && systemKey(r) === k && r.benchmark_id === b.id && r.metric === b.primary_metric)
+      .reduce((a, r) => (!a || r.score > a.score ? r : a), null);
+    const head = el("tr", {}, el("th", { scope: "col" }, "Benchmark"),
+      ...keys.map((k, i) => el("th", { scope: "col" }, el("span", { class: "key", style: `--c: var(${SERIES[i]})`, "aria-hidden": "true" }), " ", systemText(systemIndex[k]))),
+      el("th", { scope: "col" }, "Best tracked"));
+    const rows = all.map((b) => {
+      const why = whyNot(b);
+      const top = eligible(b) ? best(b) : null;
+      return el("tr", { class: why ? "greyed" : "" },
+        el("th", { scope: "row" }, b.name, el("span", { class: "muted" }, ` ${b.version !== "unversioned" ? b.version + ", " : ""}${metricName(b.primary_metric)}`),
+          why ? el("span", { class: "why" }, ` (${why}; not in the family value)`) : null),
+        ...keys.map((k) => {
+          const r = cellRow(k, b);
+          if (!r) return el("td", {}, el("span", { class: "muted" }, "—"));
+          const ci = r.ci_low !== undefined && r.ci_high !== undefined ? ` ${r.ci_low}–${r.ci_high}` : "";
+          const share = top ? ` (${Math.round((r.score / top) * 100)}%)` : "";
+          return el("td", { class: "nowrap" }, `${r.score}${share}`, ci ? el("span", { class: "muted" }, ci) : null,
+            r.reported_by === "self" ? el("span", { class: "tag" }, " self-reported") : null);
+        }),
+        el("td", { class: "nowrap" }, top === null || !isFinite(top) ? "—" : String(top)));
+    });
+    const values = keys.map((k) => profile(k, [{ f, list: counted }])[0]);
+    const foot = [
+      el("tr", {}, el("th", { scope: "row" }, "Coverage"), ...values.map((v) => el("td", {}, `${v.n}/${v.m} benchmarks`)), el("td", {}, "")),
+      el("tr", { class: "value" }, el("th", { scope: "row" }, "Family value (mean share of best, D5)"),
+        ...values.map((v) => el("td", {}, v.value === null ? "—" : `${Math.round(v.value * 100)}% of best`)), el("td", {}, "")),
+    ];
+    const close = el("button", { type: "button" }, "Close");
+    close.addEventListener("click", () => update((s) => (s.fd = "")));
+    box.replaceChildren(...[
+      el("div", { class: "drill-head" }, el("h4", {}, swatch(f.id), f.name), close),
+      el("p", { class: "lead" }, f.description),
+      keys.length
+        ? el("div", { class: "table-x" }, el("table", { class: "profile", id: "drill-table" },
+          el("caption", {}, "Raw scores (share of the best tracked score); the family value is the mean of the shares over the benchmarks each system has."),
+          el("thead", {}, head), el("tbody", {}, ...rows), el("tfoot", {}, ...foot)))
+        : el("p", { class: "empty" }, "No selected system has results here."),
+      all.length ? null : el("p", { class: "empty" }, "No benchmark in this family yet.")].filter(Boolean));
   }
 
   // ---- same model, different harnesses (P5.2, D1) -----------------------
@@ -1413,6 +1489,7 @@
   window.addEventListener("hashchange", applyHash);
   $("who-b").addEventListener("change", (e) => update((s) => { s.db = e.target.value; s.dm = ""; }));
   $("who-m").addEventListener("change", (e) => update((s) => { s.dm = e.target.value; }));
+  $("drill-family").addEventListener("change", (e) => update((s) => (s.fd = e.target.value)));
   $("hm").addEventListener("change", (e) => update((s) => { s.hm = e.target.value; s.hs = []; }));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderProfiles(); renderTrends(); });
   const reqInputs = [

@@ -854,3 +854,87 @@ def test_page_is_usable_with_charts_hidden(tmp_path):
         t["described"] == t["id"].replace("trend-", "trend-sum-") for t in out["trends"]
     )
     assert "80.9" in out["trendText"]  # a trend record as text
+
+
+# P5.6: family drill-down (D3d).
+DRILL = """
+const f = document.getElementById("f");
+f.onload = () => {
+  const d = f.contentDocument, out = { opened: {} };
+  const read = () => ({
+    title: d.querySelector("#drill h4") ? d.querySelector("#drill h4").textContent : "",
+    rows: [...d.querySelectorAll("#drill-table tbody tr")].map((tr) => ({
+      bench: tr.querySelector("th").textContent, greyed: tr.classList.contains("greyed"),
+      cells: [...tr.querySelectorAll("td")].map((c) => c.textContent),
+    })),
+    foot: [...d.querySelectorAll("#drill-table tfoot tr")].map((tr) => [...tr.children].map((c) => c.textContent)),
+    hash: f.contentWindow.location.hash,
+  });
+  const names = [...d.querySelectorAll("#main-profile thead button.fam")].map((b) => b.textContent);
+  for (const name of names) {
+    [...d.querySelectorAll("#main-profile thead button.fam")].find((b) => b.textContent === name).click();
+    out.opened[name] = read();
+  }
+  out.table = [...d.querySelectorAll("#main-profile tbody tr")].map((tr) => [...tr.children].map((c) => c.textContent.trim()));
+  out.head = [...d.querySelectorAll("#main-profile thead th")].map((th) => th.textContent.trim());
+  if (window.AXIS) {
+    d.querySelector("#drill-family").value = ""; d.querySelector("#drill-family").dispatchEvent(new Event("change"));
+    const canvas = d.querySelector("#radar-box canvas"); // re-rendered: take the current one
+    const chart = f.contentWindow.Chart.getChart(canvas);
+    const item = chart.scales.r._pointLabelItems[window.AXIS];
+    // Headless Chromium runs no animation frames in the iframe, and Chart.js delivers canvas
+    // events on one, so the chart's click handler is called directly at the label's centre.
+    chart.options.onClick({ type: "click", x: (item.left + item.right) / 2, y: (item.top + item.bottom) / 2 }, [], chart);
+    out.axisClick = read();
+  }
+  document.getElementById("out").textContent = JSON.stringify(out);
+};
+"""
+
+
+@needs_browser
+def test_each_family_heading_opens_its_benchmarks(tmp_path):
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, DRILL)
+    assert out["opened"], "family headings are buttons"
+    for name, view in out["opened"].items():
+        assert name in view["title"]
+        fam = next(f for f in DATA["families"] if f.name == name)
+        benches = [b.name for b in DATA["benchmarks"] if b.family == fam.id]
+        assert sorted(r["bench"].split(" ")[0] for r in view["rows"]) == sorted(
+            b.split(" ")[0] for b in benches
+        )
+        assert view["foot"][0][0] == "Coverage"
+        assert f"fd={fam.id}" in view["hash"]
+    issue = out["opened"]["Issue resolution"]
+    assert {r["bench"].split(" resolve")[0] for r in issue["rows"]} == {
+        "SWE-Bench Pro",
+        "SWE-bench Verified",
+    }
+    assert any(
+        c.strip() not in ("—", "") for r in issue["rows"] for c in r["cells"]
+    )  # raw scores
+
+
+@needs_browser
+def test_radar_axis_click_and_saturating_benchmark(tmp_path):
+    data = radar_data()
+    pro = next(b for b in data["benchmarks"] if b.id == "swe-bench-pro")
+    old = type(pro).model_validate(
+        {**pro.model_dump(mode="json", exclude_none=True), "id": "old-bench", "name": "Old Bench",
+         "lineage": "old-bench", "status": "saturating"}
+    )  # fmt: skip
+    data = {**data, "benchmarks": [*data["benchmarks"], old]}
+    build(data, tmp_path / "site")
+    out = drive(
+        tmp_path / "site", tmp_path, "window.AXIS = 2;" + DRILL, "#v=1&m=sys-a,sys-b"
+    )
+    assert "Terminal and environment" in out["axisClick"]["title"]  # third axis
+    issue = out["opened"]["Issue resolution"]
+    old_row = next(r for r in issue["rows"] if r["bench"].startswith("Old Bench"))
+    assert old_row["greyed"] and "saturating" in old_row["bench"]
+    # the footer value equals the profile table's value for each system
+    col = next(i for i, h in enumerate(out["head"]) if h.startswith("Issue resolution"))
+    table_values = [row[col].split(" · ")[0] for row in out["table"]]
+    foot_values = [c.replace(" of best", "") for c in issue["foot"][1][1:-1]]
+    assert foot_values == table_values
