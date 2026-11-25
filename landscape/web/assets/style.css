@@ -155,3 +155,13 @@ table.req td.sys { color: var(--muted); }
   table.req td { border: 0; padding: 0.1rem 0; grid-column: 2; }
   table.req td:first-child { grid-column: 1; grid-row: 1 / span 4; }
 }
+
+/* P4.8: next steps */
+.next-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr)); gap: 0 2rem; }
+.next-block h3 { font-size: 1rem; font-weight: 650; margin: 1rem 0 0.2rem; }
+.next-block .small { font-size: 0.8rem; margin: 0 0 0.4rem; }
+ul.access { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--grid); font-size: 0.875rem; }
+ul.access li { padding: 0.4rem 0; border-bottom: 1px solid var(--grid); }
+ul.access .links { display: block; font-size: 0.8rem; margin-top: 0.15rem; }
+.next-block .harnesses { font-size: 0.8rem; color: var(--muted); margin: 0.4rem 0 0; }
+@media (max-width: 700px) { .next-grid { grid-template-columns: minmax(0, 1fr); } }

@@ -540,6 +540,72 @@
     select.value = current;
   }
 
+  // ---- next steps (P4.8, D15): sentences built from the data, never hand-written ----
+  const TYPE_ORDER = { local: 0, subscription: 1, api: 2 };
+  const usd = (n) => `USD ${n}`;
+  const stop = (t) => (/[.!?]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`); // data text may end with its own full stop
+  function accessSentence(a, m) {
+    const parts = [];
+    if (a.type === "local") {
+      const ids = (m.runtime_links || []).map((l) => `${l.label}: ${l.id}`);
+      parts.push(`Runs on your own machine${ids.length ? `. ${ids.join(" · ")}` : ""}.`);
+      parts.push("A step-by-step guide to running models locally comes later.");
+    } else if (a.type === "subscription") {
+      const plan = a.id.replace(new RegExp(`-${a.scaffold_id}$`), "").replace(/-/g, " ");
+      const price = a.price && a.price.per_month !== undefined ? ` (${usd(a.price.per_month)} per month)` : "";
+      const via = a.scaffold_id && scaffolds[a.scaffold_id] ? `, used through ${scaffolds[a.scaffold_id].name}` : "";
+      parts.push(`Included in the ${a.provider} subscription "${plan}"${price}${via}.`);
+    } else {
+      const p = a.price || {};
+      const price = p.per_mtok_in !== undefined && p.per_mtok_out !== undefined
+        ? `: ${usd(p.per_mtok_in)} per million input tokens, ${usd(p.per_mtok_out)} per million output tokens`
+        : "; price not recorded";
+      parts.push(`Pay per use through the ${a.provider} API${price}.`);
+    }
+    if (a.data_region && a.type !== "local") parts.push(stop(`Data region, as stated by the provider: ${a.data_region}`));
+    if (a.usage_limits) parts.push(stop(`Usage limits, as stated: ${a.usage_limits}`));
+    if (a.price && Object.keys(a.price).length) parts.push(`Prices as of ${fmtDate(a.as_of)}.`);
+    return parts.join(" ");
+  }
+  function accessLinks(a, m) {
+    const links = [["Model docs", a.docs_url], ["Pricing", a.source_url], ["Data policy", a.data_policy_url], ["Setup", a.setup_url]];
+    if (a.type === "local") for (const l of m.runtime_links || []) links.push([l.label, l.url]);
+    return el("span", { class: "links" }, ...links.filter(([, u]) => u).flatMap(([label, url], i) => [i ? " · " : "", el("a", { href: url }, label)]));
+  }
+  const ACCESS_LABEL = { local: "Local", subscription: "Subscription", api: "API" };
+
+  function nextBlock(m) {
+    const options = (accessOf[m.id] || []).slice().sort((x, y) =>
+      TYPE_ORDER[x.type] - TYPE_ORDER[y.type] || (x.data_region ? 1 : 0) - (y.data_region ? 1 : 0) || x.id.localeCompare(y.id));
+    const licence = m.licence || m.licence_type
+      ? `Licence, as stated by the provider: ${[m.licence, m.licence_type ? `(${m.licence_type})` : null].filter(Boolean).join(" ")}.`
+      : "Licence not recorded.";
+    const used = [...new Set(data.results.filter((r) => r.latest && r.model_id === m.id && r.scaffold_id !== "unspecified").map((r) => r.scaffold_id))].sort();
+    return el("article", { class: "next-block", id: `next-${m.id}` },
+      el("h3", {}, m.name),
+      el("p", { class: "muted small" }, licence),
+      options.length
+        ? el("ul", { class: "access" }, ...options.map((a) =>
+          el("li", { "data-type": a.type },
+            el("b", {}, a.data_region && a.type === "api" ? "API, regional" : ACCESS_LABEL[a.type]), " ",
+            el("span", { class: "sentence" }, accessSentence(a, m)), " ",
+            accessLinks(a, m))))
+        : el("p", { class: "empty" }, "No access option recorded yet."),
+      used.length
+        ? el("p", { class: "harnesses" }, "Tested with: ", ...used.flatMap((id, i) => {
+          const s = scaffolds[id];
+          return [i ? "; " : "", s.docs_url ? el("a", { href: s.docs_url }, s.name) : `${s.name} (no public docs)`];
+        }))
+        : null);
+  }
+
+  function renderNext() {
+    const ids = state.showAll ? data.models.map((m) => m.id) : [...state.models];
+    $("next").replaceChildren(...(ids.length
+      ? ids.map((id) => nextBlock(models[id]))
+      : [el("p", { class: "empty" }, "Select a model above to see how to get it.")]));
+  }
+
   // ---- views ---------------------------------------------------------------
   function renderSummary() {
     const c = data.meta.counts;
@@ -845,6 +911,7 @@
     renderFilters();
     renderRequirements();
     renderResults();
+    renderNext();
     renderDirectory();
     renderSources();
     renderChangelog();

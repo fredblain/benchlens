@@ -1,4 +1,4 @@
-"""The page renders from the data and its controls work, opened from file:// (P4.3-P4.7)."""
+"""The page renders from the data and its controls work, opened from file:// (P4.3-P4.8)."""
 
 import json
 import os
@@ -11,6 +11,7 @@ import pytest
 
 from landscape.build import build
 from landscape.conflicts import canonical, group
+from landscape.links import panel_links
 from landscape.memory import estimate
 from landscape.schema import Model, Result, load_and_validate
 
@@ -451,3 +452,53 @@ def test_requirements_round_trip_through_the_hash(tmp_path):
         assert part in out["hash"], part
     assert out["before"]["models"] == ["tiny-14b"]  # "Use as selection"
     assert out["after"] == out["before"]
+
+
+# P4.8: next steps for every model (D15).
+NEXT = """
+const f = document.getElementById("f");
+f.onload = () => {
+  const d = f.contentDocument;
+  const all = d.getElementById("show-all"); all.checked = true; all.dispatchEvent(new Event("change"));
+  const blocks = [...d.querySelectorAll("#next .next-block")].map((b) => ({
+    id: b.id.replace("next-", ""),
+    rows: [...b.querySelectorAll("ul.access li")].map((li) => ({
+      type: li.dataset.type,
+      sentence: li.querySelector(".sentence").textContent,
+      hrefs: [...li.querySelectorAll("a")].map((a) => a.href),
+    })),
+    harnesses: [...b.querySelectorAll(".harnesses a")].map((a) => a.href),
+    text: b.textContent,
+  }));
+  const notice = d.getElementById("next-notice").textContent;
+  document.getElementById("out").textContent = JSON.stringify({ blocks, notice });
+};
+"""
+
+
+@needs_browser
+def test_next_steps_show_access_and_links_for_every_model(tmp_path):
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, NEXT)
+    blocks = {b["id"]: b for b in out["blocks"]}
+    assert set(blocks) == {m.id for m in DATA["models"]}
+    known = set(panel_links(DATA))
+    for m in DATA["models"]:
+        block = blocks[m.id]
+        options = [a for a in DATA["access"] if a.model_id == m.id]
+        assert len(block["rows"]) == len(options), m.id
+        if not options:
+            assert "No access option recorded yet." in block["text"]
+        for row in block["rows"]:
+            assert row["sentence"], m.id
+            assert row["hrefs"] and set(row["hrefs"]) <= known, (m.id, row["hrefs"])
+        assert set(block["harnesses"]) <= known
+    local = next(r for r in blocks["deepseek-r1"]["rows"] if r["type"] == "local")
+    assert "Ollama: deepseek-r1:671b" in local["sentence"]
+    assert "https://ollama.com/library/deepseek-r1:671b" in local["hrefs"]
+    api = next(r for r in blocks["claude-opus-5-5"]["rows"] if r["type"] == "api")
+    assert (
+        "USD 4 per million input tokens, USD 20 per million output tokens"
+        in api["sentence"]
+    )
+    assert "not legal advice" in out["notice"]

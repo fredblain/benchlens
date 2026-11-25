@@ -271,6 +271,21 @@ def build_site(args) -> int:
     return 0
 
 
+def links(args) -> int:
+    from landscape.links import check, panel_links
+
+    data, errors = load_and_validate(args.data, args.sources)
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+    where = panel_links(data)
+    failed = check(where)
+    for url, code in failed.items():
+        print(f"  {code}  {url}  ({', '.join(where[url])})")
+    print(f"links: {len(where) - len(failed)} of {len(where)} working")
+    return 1 if failed else 0
+
+
 def _size_n(n: int) -> str:
     return f"{n / 1e3:.0f} KB" if n >= 1e3 else f"{n} B"
 
@@ -328,6 +343,11 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--sources", type=Path, default=Path("sources.yaml"))
     b.add_argument("--out", type=Path, default=Path("site"))
     b.set_defaults(run=build_site)
+
+    li = commands.add_parser("links", help="check every next-steps link (network)")
+    li.add_argument("--data", type=Path, default=Path("data"))
+    li.add_argument("--sources", type=Path, default=Path("sources.yaml"))
+    li.set_defaults(run=links)
 
     ac = commands.add_parser("accept", help="merge ticked CHANGES.md lines into data/")
     ac.add_argument("--dry-run", action="store_true", help="show, write nothing")

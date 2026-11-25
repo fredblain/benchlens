@@ -215,7 +215,7 @@ Phase 4 produces a page you could already publish: one HTML file plus one JSON f
 - [x] **P4.5 Benchmark directory.** Confirm the card fields: family, what a task looks like, grading, status, lineage (successor of), top systems. Done when: every seeded benchmark has a card.
 - [x] **P4.6 Shareable state.** Confirm: filters and selected systems are kept in the URL hash, so a colleague opens exactly your view. The URL hash also carries the active preset. The URL hash also carries the requirements and user-side settings; nothing is sent anywhere. Done when: a copied link reproduces the view.
 - [x] **P4.7 Requirements panel.** Confirm the constraints, user-side settings and rank-by options (D13). Done when: 'open weights, permissive licence, under 16 GB at 4-bit, ranked on issue resolution' returns a ranked list with coverage and scaffold shown.
-- [ ] **P4.8 Next-steps panel.** Confirm the panel content (D15). Done when: each seeded system shows working links and access instructions.
+- [x] **P4.8 Next-steps panel.** Confirm the panel content (D15). Done when: each seeded system shows working links and access instructions.
 
 ## Phase 5 — Visualisations: radar, drill-down, trends, cost
 

@@ -2,14 +2,17 @@
   name: mini-SWE-agent 1.x
   vendor: SWE-agent
   open_source: true
+  docs_url: https://github.com/SWE-agent/mini-swe-agent
 - id: mini-swe-agent-v2
   name: mini-SWE-agent 2.x
   vendor: SWE-agent
   open_source: true
+  docs_url: https://github.com/SWE-agent/mini-swe-agent
 - id: mini-swe-agent
   name: mini-swe-agent (version not stated)
   vendor: SWE-agent
   open_source: true
+  docs_url: https://github.com/SWE-agent/mini-swe-agent
 - id: unspecified
   name: Unspecified
   open_source: false
@@ -17,22 +20,27 @@
   name: Claude Code
   vendor: Anthropic
   open_source: false
+  docs_url: https://code.claude.com/docs/en/overview
 - id: codex
   name: Codex
   vendor: OpenAI
   open_source: true
+  docs_url: https://github.com/openai/codex
 - id: antigravity-cli
   name: Antigravity CLI
   vendor: Google
   open_source: false
+  docs_url: https://antigravity.google/docs
 - id: commit0-fill-in
   name: Commit0 baseline (fill-in)
   vendor: Commit0 authors
   open_source: true
+  docs_url: https://github.com/commit-0/commit0
 - id: single-round-oracle
   name: Single-round generation, oracle files, detailed hints
   vendor: FEA-Bench authors
   open_source: true
+  docs_url: https://github.com/microsoft/FEA-Bench
 - id: famou-agent-2
   name: Famou-Agent 2.0
   open_source: false
@@ -42,9 +50,12 @@
 - id: mlevolve
   name: MLEvolve
   open_source: true
+  docs_url: https://github.com/InternScience/MLEvolve
 - id: aibuildai
   name: AIBuildAI
   open_source: false
+  docs_url: https://aibuildai.github.io/AIBuildAI/
 - id: internagent
   name: InternAgent
   open_source: false
+  docs_url: https://github.com/InternScience/InternAgent

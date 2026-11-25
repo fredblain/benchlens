@@ -13,6 +13,7 @@ from pathlib import Path
 
 from landscape import memory
 from landscape.conflicts import canonical, comparison_key, find_conflicts, group
+from landscape.links import runtime_links
 
 WEB = Path(__file__).parent / "web"
 SCHEMA_VERSION = 1
@@ -69,6 +70,7 @@ def site_data(data: dict) -> dict:
         row = _dump(m)
         if m.base_model:
             row["base_model_name"] = models[m.base_model].name
+        row["runtime_links"] = runtime_links(m)  # P4.8: same URLs as `landscape links`
         model_rows.append(row)
     dates = [r.date_fetched for r in data["results"]]
     dates += [a.as_of for a in data["access"]]

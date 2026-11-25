@@ -124,6 +124,7 @@ class Scaffold(Entity):
     vendor: str | None = None
     open_source: bool
     aliases: list[str] = []
+    docs_url: HttpUrl | None = None  # official docs or repo (D15)
 
 
 class Price(Strict):
