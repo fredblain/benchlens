@@ -293,22 +293,116 @@
     );
   }
 
+  // ---- benchmark directory (P4.5) ----------------------------------------
+  const GRADING = {
+    tests: "hidden tests run against the result",
+    rubric: "a written rubric",
+    "llm-judge": "an LLM judge",
+    "competition-metric": "the competition's own metric (e.g. a Kaggle medal)",
+  };
+  const STATUS = {
+    active: "in use; counts toward radar scores",
+    saturating: "top scores are near the ceiling; not used in radar scores",
+    archived: "no longer maintained; not used in radar scores",
+  };
+  const metricName = (m) => m.replace(/_/g, " ");
+  const familyRank = (b) => {
+    const f = families[b.family];
+    return [f.on_radar === false ? 1 : 0, f.axis_order];
+  };
+  const directoryOrder = [...data.benchmarks].sort((a, b) => {
+    const [x, y] = [familyRank(a), familyRank(b)];
+    return x[0] - y[0] || x[1] - y[1] || a.name.localeCompare(b.name);
+  });
+
+  // Best systems on the benchmark's primary metric among ALL tracked systems (not the
+  // selection), one score per system: the canonical row (D17), or the best
+  // non-self row when self-reported results are hidden (D3c).
+  function topSystems(b, n) {
+    const flag = state.filters.hideSelf ? "canonical_no_self" : "canonical";
+    const best = new Map();
+    for (const r of data.results) {
+      if (r.benchmark_id !== b.id || !r.latest || !r[flag] || r.metric !== b.primary_metric) continue;
+      const seen = best.get(r.system);
+      if (!seen || r.score > seen.score) best.set(r.system, r);
+    }
+    return [...best.values()].sort((x, y) => y.score - x.score).slice(0, n);
+  }
+
+  function jumpTo(id) {
+    const card = $(`bench-${id}`);
+    if (card) card.scrollIntoView({ block: "start" });
+  }
+  const cardLink = (id) => {
+    const target = benchmarks[id];
+    const button = el("button", { type: "button", class: "link" }, target ? target.name : id);
+    button.addEventListener("click", () => jumpTo(id));
+    return button;
+  };
+
+  function lineage(b) {
+    const parts = [];
+    if (b.successor_of) parts.push(el("span", {}, "successor of ", cardLink(b.successor_of)));
+    for (const id of b.succeeded_by || []) parts.push(el("span", {}, "succeeded by ", cardLink(id)));
+    if (b.suite) parts.push(el("span", {}, `part of the ${b.suite} suite`));
+    if (!parts.length) return "first in its line";
+    return parts.flatMap((p, i) => (i ? ["; ", p] : [p]));
+  }
+
+  function topList(b) {
+    const top = topSystems(b, 3);
+    if (!top.length) return el("span", { class: "muted" }, "no results yet");
+    return el("ol", { class: "top" },
+      ...top.map((r) =>
+        el("li", {},
+          el("span", { class: "who" }, el("span", { class: "m" }, models[r.model_id].name), " ",
+            el("span", { class: "s" }, [r.effort, scaffoldName(r)].filter(Boolean).join(", "))),
+          el("span", { class: "bar" },
+            el("span", { class: "track" }, el("span", { class: r.reported_by === "self" ? "fill self" : "fill", style: `--v: ${r.score}` })),
+            el("span", { class: "val" }, String(r.score))),
+          el("span", { class: "by" }, r.reported_by === "self" ? "self-reported" : r.reported_by))));
+  }
+
+  function card(b) {
+    const fam = families[b.family];
+    const rows = data.results.filter((r) => r.latest && r.benchmark_id === b.id);
+    const sources = new Set(rows.map((r) => host(r.source_url))).size;
+    const size = [b.task_count ? `${b.task_count} tasks` : "task count not stated",
+      b.languages && b.languages.length ? b.languages.join(", ") : null].filter(Boolean).join(" · ");
+    const built = [b.horizon, b.interaction, b.contamination_resistant ? "contamination-resistant" : null].filter(Boolean).join(", ");
+    const qualities = Object.entries(b.quality_metrics || {}).map(([m, q]) => `${q.replace(/_/g, " ")} (${m})`);
+    const inRadar = b.status === "active" && !(b.succeeded_by || []).length;
+    const show = el("button", { type: "button", class: "show" }, "Show in table");
+    show.addEventListener("click", () => {
+      update((s) => (s.text = b.name));
+      $("text").value = b.name;
+      $("results").scrollIntoView({ block: "start" });
+    });
+    const version = b.version && b.version !== "unversioned" && !b.name.includes(b.version) ? el("span", { class: "muted" }, ` ${b.version}`) : null;
+    return el("article", { class: inRadar ? "entry" : "entry retired", id: `bench-${b.id}` },
+      el("h3", {}, swatch(b.family), b.name, version),
+      el("dl", { class: "spec" },
+        el("dt", {}, "Family"), el("dd", {}, fam.name),
+        el("dt", {}, "A task"), el("dd", {}, b.explainer ||
+          [fam.description, el("span", { class: "muted" }, " (family description; benchmark explainer to come)")]),
+        el("dt", {}, "Size"), el("dd", {}, size),
+        el("dt", {}, "Graded by"), el("dd", {}, GRADING[b.grading] || b.grading),
+        el("dt", {}, "Built as"), el("dd", {}, built),
+        el("dt", {}, "Primary metric"), el("dd", {}, metricName(b.primary_metric),
+          qualities.length ? el("span", { class: "muted" }, `; also measures ${qualities.join(", ")}`) : null),
+        el("dt", {}, "Status"), el("dd", {}, el("b", {}, b.status), `: ${STATUS[b.status]}`,
+          b.status === "active" && !inRadar ? el("span", { class: "muted" }, "; a newer version replaces it in radar scores") : null),
+        el("dt", {}, "Lineage"), el("dd", {}, lineage(b)),
+        el("dt", {}, "Top systems"), el("dd", {}, topList(b)),
+        el("dt", {}, "Results"), el("dd", {}, `${rows.length} result${rows.length === 1 ? "" : "s"} from ${sources} source${sources === 1 ? "" : "s"} `,
+          rows.length ? show : null),
+        el("dt", {}, "Homepage"), el("dd", {}, el("a", { href: b.homepage }, host(b.homepage)))));
+  }
+
   function renderDirectory() {
-    const counts = {};
-    for (const r of data.results) if (r.latest) counts[r.benchmark_id] = (counts[r.benchmark_id] || 0) + 1;
-    const entries = data.benchmarks.filter(benchmarkPasses).map((b) =>
-      el("article", { class: "entry" },
-        el("h3", {}, b.name),
-        el("dl", { class: "spec" },
-          el("dt", {}, "Family"), el("dd", {}, swatch(b.family), families[b.family].name),
-          el("dt", {}, "A task"), el("dd", {}, b.explainer || el("span", { class: "muted" }, "Explanation to come (P7.1).")),
-          el("dt", {}, "Tasks"), el("dd", {}, b.task_count ? String(b.task_count) : "not stated"),
-          el("dt", {}, "Graded by"), el("dd", {}, b.grading),
-          el("dt", {}, "Horizon"), el("dd", {}, `${b.horizon}, ${b.interaction}`),
-          el("dt", {}, "Status"), el("dd", {}, b.status),
-          el("dt", {}, "Results"), el("dd", {}, String(counts[b.id] || 0)),
-          el("dt", {}, "Homepage"), el("dd", {}, el("a", { href: b.homepage }, host(b.homepage))))));
-    $("directory").replaceChildren(...(entries.length ? entries : [el("p", { class: "empty" }, "No benchmark matches these filters.")]));
+    const shown = directoryOrder.filter(benchmarkPasses);
+    $("bench-count").textContent = `${shown.length} of ${data.benchmarks.length} benchmarks. Top systems are among all tracked systems, one score each (the canonical one).`;
+    $("directory").replaceChildren(...(shown.length ? shown.map(card) : [el("p", { class: "empty" }, "No benchmark matches these filters.")]));
   }
 
   function renderSources() {

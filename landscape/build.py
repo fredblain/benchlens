@@ -59,6 +59,9 @@ def site_data(data: dict) -> dict:
     for b in sorted(data["benchmarks"], key=lambda b: b.id):
         row = _dump(b)
         row["family_name"] = families[b.family].name
+        row["succeeded_by"] = sorted(
+            n.id for n in data["benchmarks"] if n.successor_of == b.id
+        )
         benchmarks.append(row)
     model_rows = []
     for m in sorted(data["models"], key=lambda m: m.id):

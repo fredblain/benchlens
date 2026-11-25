@@ -68,3 +68,18 @@ def test_canonical_flags_match_conflicts():
     assert by_source[board.reported_by]["canonical"] is (c.canonical is board)
     assert by_source["self"]["canonical_no_self"] is False
     assert all(r["system"].startswith(r["model_id"]) for r in rows)
+
+
+def test_succeeded_by_is_the_reverse_of_successor_of():
+    old = DATA["benchmarks"][0]
+    new = type(old).model_validate(
+        {**old.model_dump(), "id": "next-gen", "successor_of": old.id}
+    )
+    rows = {
+        b["id"]: b
+        for b in site_data({**DATA, "benchmarks": [*DATA["benchmarks"], new]})[
+            "benchmarks"
+        ]
+    }
+    assert rows[old.id]["succeeded_by"] == ["next-gen"]
+    assert rows["next-gen"]["succeeded_by"] == []

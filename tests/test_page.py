@@ -1,4 +1,4 @@
-"""The page renders from the data and its controls work, opened from file:// (P4.3, P4.4)."""
+"""The page renders from the data and its controls work, opened from file:// (P4.3-P4.5)."""
 
 import json
 import os
@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from landscape.build import build
+from landscape.conflicts import canonical, group
 from landscape.schema import Result, load_and_validate
 
 CANDIDATES = [
@@ -41,18 +42,32 @@ f.onload = () => {
   const toggle = (sel) => {
     const x = d.querySelector(sel); x.checked = !x.checked; x.dispatchEvent(new Event("change"));
   };
+  const cards = () => [...d.querySelectorAll("#directory article")].map((a) => ({
+    id: a.id.replace("bench-", ""),
+    retired: a.classList.contains("retired"),
+    labels: [...a.querySelectorAll("dt")].map((x) => x.textContent),
+    text: a.textContent,
+    top: [...a.querySelectorAll("ol.top li")].map((li) => ({
+      model: li.querySelector(".m").textContent, score: parseFloat(li.querySelector(".val").textContent),
+    })),
+  }));
   toggle("#show-all");
   out.all = rows();
+  out.cards = cards();
   header("Score").click(); out.scoreDown = rows();
   header("Score").click(); out.scoreUp = rows();
   header("System").click(); out.bySystem = rows().map((r) => r.model);
   toggle("#hide-self"); out.noSelf = rows(); out.noSelfCount = d.getElementById("count").textContent;
+  out.cardsNoSelf = cards();
   toggle("#hide-self");
   const t = d.getElementById("text");
   t.value = "opus"; t.dispatchEvent(new Event("input")); out.opus = rows();
   t.value = ""; t.dispatchEvent(new Event("input"));
   out.headers = [...d.querySelectorAll("#results-body th")].map((th) => th.textContent.trim());
   out.text = d.getElementById("results-body").textContent;
+  d.querySelector("#bench-swe-bench-verified button.show").click();
+  out.shown = [...d.querySelectorAll("#results-body tbody tr td.bench")].map((td) => td.textContent);
+  out.find = d.getElementById("text").value;
   document.getElementById("out").textContent = JSON.stringify(out);
 };
 """
@@ -153,3 +168,98 @@ def test_conflict_note_and_reliability_column(tmp_path):
     assert "differs from the canonical score" in out["text"]
     assert "other sources differ by up to 3" in out["text"]
     assert len(out["all"]) == len(DATA["results"]) + 1  # pass^k is a column, not a row
+
+
+LABELS = [
+    "Family", "A task", "Size", "Graded by", "Built as", "Primary metric",
+    "Status", "Lineage", "Top systems", "Results", "Homepage",
+]  # fmt: skip
+
+
+def top3(results, benchmark, hide_self=False):
+    best = {}
+    for rows in group(results).values():
+        r = canonical(rows, hide_self=hide_self)
+        if r is None or r.benchmark_id != benchmark.id:
+            continue
+        if r.metric != benchmark.primary_metric:
+            continue
+        system = (r.model_id, r.effort, r.scaffold_id)
+        if system not in best or r.score > best[system]:
+            best[system] = r.score
+    return sorted(best.values(), reverse=True)[:3]
+
+
+@needs_browser
+def test_every_benchmark_has_a_card_with_top_systems(tmp_path):
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path)
+    assert sorted(c["id"] for c in out["cards"]) == sorted(
+        b.id for b in DATA["benchmarks"]
+    )
+    for c in out["cards"]:
+        assert c["labels"] == LABELS, c["id"]
+    swe = next(b for b in DATA["benchmarks"] if b.id == "swe-bench-verified")
+    card = next(c for c in out["cards"] if c["id"] == swe.id)
+    no_self = next(c for c in out["cardsNoSelf"] if c["id"] == swe.id)
+    assert [t["score"] for t in card["top"]] == top3(DATA["results"], swe)
+    assert [t["score"] for t in no_self["top"]] == top3(
+        DATA["results"], swe, hide_self=True
+    )
+    assert out["find"] == swe.name
+    assert out["shown"] and all(swe.name in t for t in out["shown"])
+
+
+@needs_browser
+def test_lineage_links_and_saturating_card(tmp_path):
+    old = next(b for b in DATA["benchmarks"] if b.id == "swe-bench-verified")
+    dump = old.model_dump(mode="json", exclude_none=True)
+    new = type(old).model_validate(
+        {
+            **dump,
+            "id": "swe-bench-next",
+            "name": "SWE-bench Next",
+            "successor_of": old.id,
+        }
+    )
+    sat = type(old).model_validate(
+        {
+            **dump,
+            "id": "sat",
+            "name": "Sat Bench",
+            "lineage": "sat",
+            "status": "saturating",
+        }
+    )
+    board = next(r for r in DATA["results"] if r.benchmark_id == old.id)
+    leader = Result.model_validate(
+        {
+            **board.model_dump(mode="json", exclude_none=True),
+            "effort": "synthetic",
+            "score": 99.0,
+            "reported_by": "self",
+            "source_type": "blog",
+            "source_url": "https://example.org/launch",
+        }
+    )
+    build(
+        {
+            **DATA,
+            "benchmarks": [*DATA["benchmarks"], new, sat],
+            "results": [*DATA["results"], leader],
+        },
+        tmp_path / "site",
+    )
+    out = drive(tmp_path / "site", tmp_path)
+    cards = {c["id"]: c for c in out["cards"]}
+    no_self = {c["id"]: c for c in out["cardsNoSelf"]}
+    assert cards[old.id]["top"][0]["score"] == 99.0  # the self-reported leader
+    assert (
+        no_self[old.id]["top"][0]["score"] != 99.0
+    )  # gone when self-reported is hidden
+    assert "succeeded by SWE-bench Next" in cards[old.id]["text"]
+    assert "successor of SWE-bench Verified" in cards["swe-bench-next"]["text"]
+    assert cards[old.id]["retired"] and cards["sat"]["retired"]
+    assert "not used in radar scores" in cards["sat"]["text"]
+    assert not cards["swe-bench-next"]["retired"]
+    assert "first in its line" in cards["commit0"]["text"]
