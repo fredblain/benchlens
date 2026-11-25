@@ -510,7 +510,7 @@ const f = document.getElementById("f");
 f.onload = () => {
   const d = f.contentDocument;
   const canvas = d.querySelector("#radar-box canvas");
-  const table = [...d.querySelectorAll("#profile tbody tr")].map((tr) => [...tr.children].map((c) => c.textContent));
+  const table = [...d.querySelectorAll("#main-profile tbody tr")].map((tr) => [...tr.children].map((c) => c.textContent));
   const off = d.getElementById("radar-off").textContent;
   const notYet = [...d.querySelectorAll("#radar-not-yet li")].map((li) => li.textContent);
   document.getElementById("out").textContent = JSON.stringify({
@@ -592,3 +592,83 @@ def test_radar_explains_why_it_is_missing_on_real_data(tmp_path):
     assert len(out["notYet"]) == 4
     assert all("(1 active benchmark)" in x for x in out["notYet"])
     assert out["table"]  # the table is always there
+
+
+# P5.2: same model, different harnesses (D1).
+MODEL_VIEW = """
+const f = document.getElementById("f");
+f.onload = () => {
+  const d = f.contentDocument;
+  const rows = (id) => [...d.querySelectorAll(`#${id} tbody tr`)].map((tr) => [...tr.children].map((c) => c.textContent.trim()));
+  const canvas = d.querySelector("#model-radar-box canvas");
+  const out = {
+    model: d.getElementById("hm").value,
+    checked: [...d.querySelectorAll("#hs input:checked")].map((x) => x.value),
+    raw: rows("model-raw-table"),
+    head: [...d.querySelectorAll("#model-raw-table thead th")].map((th) => th.textContent.trim()),
+    radar: canvas ? JSON.parse(canvas.dataset.series) : null,
+  };
+  if (typeof ACT === "function") {
+    ACT(d);
+    out.hash = f.contentWindow.location.hash;
+    out.checkedAfter = [...d.querySelectorAll("#hs input:checked")].map((x) => x.value);
+  }
+  document.getElementById("out").textContent = JSON.stringify(out);
+};
+"""
+
+
+@needs_browser
+def test_same_model_view_shows_the_harness_effect(tmp_path):
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, MODEL_VIEW, "#v=1&hm=claude-opus-4-5")
+    assert out["model"] == "claude-opus-4-5"
+    assert len(out["checked"]) == 3
+    col = out["head"].index("SWE-bench Verified")
+    by_label = {r[0]: r[col] for r in out["raw"]}
+    assert by_label["mini-SWE-agent 2.x, high"] == "76.8"
+    assert by_label["mini-SWE-agent 1.x, medium"] == "74.4"
+    assert by_label["Spread (points)"] == "2.4"
+
+
+@needs_browser
+def test_same_model_radar_draws_one_polygon_per_harness(tmp_path):
+    data = radar_data()
+    sys_b = [r for r in data["results"] if r.model_id == "sys-b"]
+    moved = [
+        Result.model_validate(
+            {**r.model_dump(), "model_id": "sys-a", "scaffold_id": "codex"}
+        )
+        for r in sys_b
+    ]
+    data = {**data, "results": [*data["results"], *moved]}
+    build(data, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, MODEL_VIEW, "#v=1&hm=sys-a")
+    series = out["radar"]["series"]
+    assert len(series) == 2
+    tops = {max(range(3), key=lambda i: s["data"][i] or 0) for s in series}
+    assert tops == {
+        0,
+        2,
+    }  # one harness peaks on issue resolution, the other on terminal
+
+
+ACT_MODEL = """
+function ACT(d) {
+  const box = d.querySelector("#hs input:checked");
+  box.checked = false;
+  box.dispatchEvent(new Event("change"));
+}
+"""
+
+
+@needs_browser
+def test_same_model_choice_round_trips_through_the_hash(tmp_path):
+    build(DATA, tmp_path / "site")
+    out = drive(
+        tmp_path / "site", tmp_path, ACT_MODEL + MODEL_VIEW, "#v=1&hm=claude-opus-4-5"
+    )
+    assert "hm=claude-opus-4-5" in out["hash"] and "hs=" in out["hash"]
+    assert len(out["checkedAfter"]) == 2
+    again = drive(tmp_path / "site", tmp_path, MODEL_VIEW, out["hash"])
+    assert sorted(again["checked"]) == sorted(out["checkedAfter"])

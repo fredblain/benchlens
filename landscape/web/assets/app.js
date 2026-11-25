@@ -45,6 +45,8 @@
     at: "", // benchmark card to scroll to (P4.6)
     req: defaultReq(), // requirements panel (P4.7, D13)
     radar: [], // up to 4 system keys; empty = picked automatically (P5.1)
+    hm: "", // same-model view: model id; empty = automatic (P5.2)
+    hs: [], // its systems; empty = automatic
     filters: {
       families: new Set(), // empty = every family
       hideSelf: false,
@@ -92,6 +94,8 @@
     if (s.theme) put("theme", s.theme);
     if (s.at) put("at", s.at);
     if (s.radar.length) put("rs", s.radar.join(","));
+    if (s.hm) put("hm", s.hm);
+    if (s.hs.length) put("hs", s.hs.join(","));
     const r = s.req, dr = d.req;
     if (r.openWeights) put("ow2", "1");
     if (r.licence) put("lic", r.licence);
@@ -150,6 +154,11 @@
       else dropped.value.push(`benchmark "${q.get("at")}"`);
     }
     for (const k of split(q.get("rs")).slice(0, 4)) (systemIndex[k] ? s.radar.push(k) : dropped.value.push(`radar system "${k}"`));
+    if (q.has("hm")) (models[q.get("hm")] ? (s.hm = q.get("hm")) : dropped.value.push(`model "${q.get("hm")}"`));
+    for (const k of split(q.get("hs")).slice(0, 4)) {
+      if (systemIndex[k] && (!s.hm || systemIndex[k].model_id === s.hm)) s.hs.push(k);
+      else dropped.value.push(`system "${k}"`);
+    }
     const r = s.req;
     const number = (k) => {
       const v = q.get(k);
@@ -599,7 +608,6 @@
     return Object.values(byModel).sort((a, b) => b.cov - a.cov || b.mean - a.mean).slice(0, 4).map((x) => x.k);
   }
 
-  let radarChart = null;
   if (window.Chart) window.Chart.defaults.font.family = '"Public Sans", system-ui, sans-serif';
   // Long family names on two lines, so the axis labels are not clipped.
   function wrapLabel(name) {
@@ -612,26 +620,14 @@
     }
     return best;
   }
-  function renderProfiles() {
+  // Shared by the system radar (P5.1) and the same-model radar (P5.2).
+  const charts = {};
+  function drawProfiles({ name, box, table, keys, labelOf, empty }) {
     const { axes, off } = familyBenchmarks();
     const withBench = [...axes, ...off.filter((x) => x.list.length)];
-    const keys = radarSystems(withBench);
     const css = getComputedStyle(document.documentElement);
     const color = (v) => css.getPropertyValue(v).trim();
-
-    // system menus
-    const options = radarCandidates().sort((a, b) => systemText(systemIndex[a]).localeCompare(systemText(systemIndex[b])));
-    $("radar-pick").replaceChildren(...[0, 1, 2, 3].map((i) => {
-      const select = el("select", { "aria-label": `Radar system ${i + 1}` },
-        el("option", { value: "" }, "none"),
-        ...options.map((k) => el("option", { value: k }, systemText(systemIndex[k]))));
-      select.value = keys[i] || "";
-      select.addEventListener("change", () => update((s) => {
-        const next = [0, 1, 2, 3].map((j) => (j === i ? select.value : keys[j] || "")).filter(Boolean);
-        s.radar = [...new Set(next)];
-      }));
-      return el("label", {}, el("span", { class: "key", style: `--c: var(${SERIES[i]})`, "aria-hidden": "true" }), select);
-    }));
+    const key = (i) => el("span", { class: "key", style: `--c: var(${SERIES[i]})`, "aria-hidden": "true" });
 
     // table: always shown; radar axes first, then families not yet on the radar
     const profiles = keys.map((k) => profile(k, withBench));
@@ -640,35 +636,27 @@
       const raw = p.parts.map((x) => `${x.b.name}: ${x.score} (best tracked ${x.best})`).join("; ");
       return el("td", { class: "nowrap", title: raw }, `${Math.round(p.value * 100)}% · ${p.n}/${p.m}`, el("span", { class: "sr-only" }, ` (${raw})`));
     };
-    $("profile-table").replaceChildren(keys.length
-      ? el("table", { class: "profile", id: "profile" },
+    table.replaceChildren(keys.length
+      ? el("table", { class: "profile", id: `${name}-profile` },
         el("caption", { class: "sr-only" }, "Share of the best tracked score per family, with coverage"),
         el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "System"),
           ...withBench.map((x, i) => el("th", { scope: "col", class: i < axes.length ? "" : "off" }, swatch(x.f.id), x.f.name, i < axes.length ? "" : " (not on the radar)")))),
         el("tbody", {}, ...keys.map((k, i) => el("tr", {},
-          el("th", { scope: "row" }, el("span", { class: "key", style: `--c: var(${SERIES[i]})`, "aria-hidden": "true" }), " ", systemText(systemIndex[k])),
+          el("th", { scope: "row" }, key(i), " ", labelOf(k)),
           ...profiles[i].map(cell)))))
-      : el("p", { class: "empty" }, "No selected system has results on an active benchmark."));
+      : el("p", { class: "empty" }, empty));
 
-    // the radar itself, or why not
-    if (radarChart) { radarChart.destroy(); radarChart = null; }
-    const box = $("radar-box");
-    const offList = off.filter((x) => x.list.length).map((x) => el("li", {}, `${x.f.name} (${x.list.length} active benchmark${x.list.length === 1 ? "" : "s"})`));
-    const none = off.filter((x) => !x.list.length).map((x) => x.f.name);
-    $("radar-off").replaceChildren(...[
-      axes.length < 3 ? el("p", { id: "radar-needs" }, `The radar needs at least 3 families with 2 or more benchmarks; today ${axes.length} qualif${axes.length === 1 ? "ies" : "y"}. The table shows every family with results.`) : null,
-      offList.length ? el("div", { id: "radar-not-yet" }, "Not yet on the radar:", el("ul", {}, ...offList)) : null,
-      none.length ? el("p", {}, `No benchmarks yet: ${none.join(", ")}.`) : null].filter(Boolean));
-    if (axes.length < 3 || !keys.length || !window.Chart) { box.replaceChildren(); return; }
+    if (charts[name]) { charts[name].destroy(); delete charts[name]; }
+    if (axes.length < 3 || !keys.length || !window.Chart) { box.replaceChildren(); return axes; }
     const canvas = el("canvas", { role: "img", "aria-label": "Radar of family profiles; the table beside it has the same numbers" });
     box.replaceChildren(canvas);
     const series = keys.map((k, i) => {
       const p = profile(k, axes);
-      return { key: k, label: systemText(systemIndex[k]), color: color(SERIES[i]),
+      return { key: k, label: labelOf(k), color: color(SERIES[i]),
         data: p.map((x) => (x.value === null ? null : Math.round(x.value * 1000) / 10)), coverage: p.map((x) => [x.n, x.m]) };
     });
     canvas.dataset.series = JSON.stringify({ labels: axes.map((x) => x.f.name), series: series.map(({ key, data, coverage }) => ({ key, data, coverage })) });
-    radarChart = new window.Chart(canvas, {
+    charts[name] = new window.Chart(canvas, {
       type: "radar",
       data: {
         labels: axes.map((x) => wrapLabel(x.f.name)),
@@ -693,6 +681,123 @@
         },
       },
     });
+    return axes;
+  }
+
+  function renderProfiles() {
+    const { axes, off } = familyBenchmarks();
+    const keys = radarSystems([...axes, ...off.filter((x) => x.list.length)]);
+
+    // system menus
+    const options = radarCandidates().sort((a, b) => systemText(systemIndex[a]).localeCompare(systemText(systemIndex[b])));
+    $("radar-pick").replaceChildren(...[0, 1, 2, 3].map((i) => {
+      const select = el("select", { "aria-label": `Radar system ${i + 1}` },
+        el("option", { value: "" }, "none"),
+        ...options.map((k) => el("option", { value: k }, systemText(systemIndex[k]))));
+      select.value = keys[i] || "";
+      select.addEventListener("change", () => update((s) => {
+        const next = [0, 1, 2, 3].map((j) => (j === i ? select.value : keys[j] || "")).filter(Boolean);
+        s.radar = [...new Set(next)];
+      }));
+      return el("label", {}, el("span", { class: "key", style: `--c: var(${SERIES[i]})`, "aria-hidden": "true" }), select);
+    }));
+    drawProfiles({ name: "main", box: $("radar-box"), table: $("profile-table"), keys,
+      labelOf: (k) => systemText(systemIndex[k]), empty: "No selected system has results on an active benchmark." });
+
+    const offList = off.filter((x) => x.list.length).map((x) => el("li", {}, `${x.f.name} (${x.list.length} active benchmark${x.list.length === 1 ? "" : "s"})`));
+    const none = off.filter((x) => !x.list.length).map((x) => x.f.name);
+    $("radar-off").replaceChildren(...[
+      axes.length < 3 ? el("p", { id: "radar-needs" }, `The radar needs at least 3 families with 2 or more benchmarks; today ${axes.length} qualif${axes.length === 1 ? "ies" : "y"}. The tables show every family with results.`) : null,
+      offList.length ? el("div", { id: "radar-not-yet" }, "Not yet on the radar:", el("ul", {}, ...offList)) : null,
+      none.length ? el("p", {}, `No benchmarks yet: ${none.join(", ")}.`) : null].filter(Boolean));
+    renderModelView();
+  }
+
+  // ---- same model, different harnesses (P5.2, D1) -----------------------
+  const harnessLabel = (k) => {
+    const r = systemIndex[k];
+    return [scaffoldName(r), r.effort].filter(Boolean).join(", ");
+  };
+  // Systems per model that have an eligible primary-metric canonical result.
+  function modelSystems() {
+    const flag = state.filters.hideSelf ? "canonical_no_self" : "canonical";
+    const out = {};
+    for (const r of data.results) {
+      const b = benchmarks[r.benchmark_id];
+      if (!r.latest || !r[flag] || !eligible(b) || r.metric !== b.primary_metric) continue;
+      (out[r.model_id] = out[r.model_id] || new Set()).add(systemKey(r));
+    }
+    return Object.fromEntries(Object.entries(out).filter(([, v]) => v.size >= 2).map(([m, v]) => [m, [...v]]));
+  }
+  function coverageOf(k) {
+    const flag = state.filters.hideSelf ? "canonical_no_self" : "canonical";
+    return new Set(data.results.filter((r) => r.latest && r[flag] && systemKey(r) === k && eligible(benchmarks[r.benchmark_id])).map((r) => r.benchmark_id)).size;
+  }
+  function modelViewChoice() {
+    const per = modelSystems();
+    const ids = Object.keys(per);
+    if (!ids.length) return { model: "", keys: [], per };
+    const selected = ids.filter((m) => state.showAll || state.models.has(m));
+    const pool = selected.length ? selected : ids;
+    const model = per[state.hm] ? state.hm
+      : pool.sort((a, b) => per[b].length - per[a].length || models[a].name.localeCompare(models[b].name))[0];
+    const mine = per[model];
+    const chosen = state.hs.filter((k) => mine.includes(k));
+    const keys = chosen.length ? chosen.slice(0, 4)
+      : mine.slice().sort((a, b) => coverageOf(b) - coverageOf(a) || harnessLabel(a).localeCompare(harnessLabel(b))).slice(0, 4);
+    return { model, keys, per };
+  }
+
+  function renderModelView() {
+    const { model, keys, per } = modelViewChoice();
+    const menu = $("hm");
+    const ids = Object.keys(per).sort((a, b) => models[a].name.localeCompare(models[b].name));
+    menu.replaceChildren(...ids.map((m) => el("option", { value: m }, `${models[m].name} (${per[m].length} systems)`)));
+    menu.value = model;
+    $("hs").replaceChildren(...(model ? per[model] : []).slice().sort((a, b) => harnessLabel(a).localeCompare(harnessLabel(b))).map((k) => {
+      const box = el("input", { type: "checkbox", value: k });
+      box.checked = keys.includes(k);
+      box.disabled = !box.checked && keys.length >= 4;
+      box.addEventListener("change", () => update((s) => {
+        const next = new Set(keys);
+        if (box.checked) next.add(k); else next.delete(k);
+        s.hm = model;
+        s.hs = [...next];
+      }));
+      return el("label", {}, box, harnessLabel(k));
+    }));
+    const axes = drawProfiles({ name: "model", box: $("model-radar-box"), table: $("model-profile-table"), keys,
+      labelOf: harnessLabel, empty: "No model has results from two or more systems yet." });
+    $("model-needs").textContent = axes.length < 3 ? "No radar yet (see above); the tables show the same comparison in numbers." : "";
+
+    // raw scores: the harness effect in points, even without a radar
+    const flag = state.filters.hideSelf ? "canonical_no_self" : "canonical";
+    const cells = {};
+    for (const r of data.results) {
+      const b = benchmarks[r.benchmark_id];
+      if (!r.latest || !r[flag] || !eligible(b) || r.metric !== b.primary_metric || !keys.includes(systemKey(r))) continue;
+      const id = `${systemKey(r)}|${b.id}`;
+      if (!cells[id] || r.score > cells[id].score) cells[id] = r;
+    }
+    const benches = directoryOrder.filter((b) => keys.some((k) => cells[`${k}|${b.id}`]));
+    const spread = (b) => {
+      const v = keys.map((k) => cells[`${k}|${b.id}`]).filter(Boolean).map((r) => r.score);
+      return v.length >= 2 ? String(Math.round((Math.max(...v) - Math.min(...v)) * 100) / 100) : "—";
+    };
+    $("model-raw").replaceChildren(keys.length && benches.length
+      ? el("table", { class: "profile", id: "model-raw-table" },
+        el("caption", { class: "sr-only" }, "Raw scores per benchmark, with the spread between systems"),
+        el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "System"), ...benches.map((b) => el("th", { scope: "col" }, swatch(b.family), b.name)))),
+        el("tbody", {},
+          ...keys.map((k, i) => el("tr", {},
+            el("th", { scope: "row" }, el("span", { class: "key", style: `--c: var(${SERIES[i]})`, "aria-hidden": "true" }), " ", harnessLabel(k)),
+            ...benches.map((b) => {
+              const r = cells[`${k}|${b.id}`];
+              return r ? el("td", { class: "nowrap", title: `${r.reported_by === "self" ? "self-reported" : r.reported_by}, ${host(r.source_url)}, ${r.date_reported}` }, String(r.score))
+                : el("td", {}, el("span", { class: "muted" }, "—"));
+            }))),
+          el("tr", { class: "spread" }, el("th", { scope: "row" }, "Spread (points)"), ...benches.map((b) => el("td", {}, spread(b))))))
+      : null);
   }
 
   // ---- next steps (P4.8, D15): sentences built from the data, never hand-written ----
@@ -1114,6 +1219,7 @@
     else fallback();
   });
   window.addEventListener("hashchange", applyHash);
+  $("hm").addEventListener("change", (e) => update((s) => { s.hm = e.target.value; s.hs = []; }));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderProfiles());
   const reqInputs = [
     ["r-ow", "openWeights", "change", (e) => e.target.checked],

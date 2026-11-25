@@ -192,3 +192,10 @@ table.profile th[scope="row"] { background: none; }
   table.profile tr { display: table-row; border: 0; padding: 0; }
   table.profile th, table.profile td { display: table-cell; }
 }
+
+/* P5.2: same model, different harnesses */
+#model-view-h { font-size: 1rem; font-weight: 650; margin: 1.5rem 0 0.3rem; }
+#hs { margin: 0.3rem 0 0.75rem; }
+#model-raw table { margin-top: 0.75rem; }
+table.profile tr.spread th, table.profile tr.spread td { color: var(--muted); font-weight: 600; }
+.profiles:has(> .radar-box:empty) { grid-template-columns: minmax(0, 1fr); } /* no radar: tables take the full width */
