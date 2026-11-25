@@ -134,6 +134,10 @@ def test_misspelt_field_fails(tmp_path):
         ({"metric": "pass@k"}, "line 1: -: Value error, k: pass@k needs k"),
         ({"metric": "pass^k"}, "line 1: -: Value error, k: pass^k needs k"),
         ({"model_id": "nope"}, "line 1: model_id: unknown 'nope'"),
+        (
+            {"tokens_in_per_task": -1},
+            "line 1: tokens_in_per_task: Input should be greater than or equal to 0",
+        ),
     ],
 )
 def test_bad_result_fails(tmp_path, change, expected):

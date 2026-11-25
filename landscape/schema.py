@@ -165,6 +165,9 @@ class Result(Strict):
     n_trials: int | None = Field(default=None, ge=1)
     cost_per_task: float | None = Field(default=None, ge=0)  # USD
     time_per_task: float | None = Field(default=None, ge=0)  # seconds
+    # D14 (P5.7): token use per task, so API $/task can be estimated as tokens x price
+    tokens_in_per_task: float | None = Field(default=None, ge=0)
+    tokens_out_per_task: float | None = Field(default=None, ge=0)
     reported_by: Literal["self", "independent", "maintainer"]  # D2
     source_url: HttpUrl
     source_type: Literal["leaderboard", "aggregator", "model-card", "paper", "blog"]

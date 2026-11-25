@@ -938,3 +938,74 @@ def test_radar_axis_click_and_saturating_benchmark(tmp_path):
     table_values = [row[col].split(" · ")[0] for row in out["table"]]
     foot_values = [c.replace(" of best", "") for c in issue["foot"][1][1:-1]]
     assert foot_values == table_values
+
+
+# P5.7: cost and quality (D14).
+COST = """
+const f = document.getElementById("f");
+f.onload = () => {
+  const d = f.contentDocument;
+  const pts = (id) => { const c = d.querySelector(`#${id} canvas`); return c ? JSON.parse(c.dataset.points) : null; };
+  const rows = (id) => [...d.querySelectorAll(`#${id} tbody tr`)].map((tr) => [...tr.children].map((c) => c.textContent.trim()));
+  const out = { tier: pts("cq-tier-box"), tierRows: rows("cq-tier-table"), task: pts("cq-task-box"),
+    taskRows: rows("cq-task-table"), empty: d.getElementById("cq-task-empty") ? d.getElementById("cq-task-empty").textContent : "" };
+  if (window.HAVE) {
+    const box = d.querySelector(`#r-have input[value="${window.HAVE}"]`);
+    box.checked = true; box.dispatchEvent(new Event("change"));
+    out.tierAfter = pts("cq-tier-box"); out.tierRowsAfter = rows("cq-tier-table");
+  }
+  document.getElementById("out").textContent = JSON.stringify(out);
+};
+"""
+
+
+@needs_browser
+def test_access_tier_frontier_and_already_have(tmp_path):
+    build(DATA, tmp_path / "site")
+    script = 'window.HAVE = "claude-pro-claude-code";' + COST
+    out = drive(
+        tmp_path / "site", tmp_path, script, "#v=1&all=1&cq=terminal-environment"
+    )
+    tier = {r[0]: r for r in out["tierRows"]}
+    assert tier["Claude Opus 5.5"][2] == "USD 20 / month"
+    assert tier["GPT-6.2 Astra"][2] == "API (pay per use)"
+    assert [p["model"] for p in out["tier"] if p["frontier"]] == ["claude-opus-5-5"]
+    after = {r[0]: r for r in out["tierRowsAfter"]}
+    assert after["Claude Opus 5.5"][2] == "Already have"  # moved to zero extra cost
+    moved = next(p for p in out["tierAfter"] if p["model"] == "claude-opus-5-5")
+    assert moved[
+        "frontier"
+    ]  # the axis lists only tiers in use, so the label shows the move
+    assert "No source reports cost or tokens per task yet." in out["empty"]
+
+
+@needs_browser
+def test_dollars_per_task_frontier_with_estimates(tmp_path):
+    def with_cost(model, **extra):
+        r = next(
+            r for r in DATA["results"]
+            if r.model_id == model and r.benchmark_id == "swe-bench-verified"
+        )  # fmt: skip
+        return Result.model_validate(
+            {**r.model_dump(), **extra, "source_url": f"https://example.org/{model}"}
+        )
+
+    extra = [
+        with_cost("claude-opus-4-5", effort="no thinking", scaffold_id="unspecified",
+                  tokens_in_per_task=1_000_000, tokens_out_per_task=100_000, score=80.9),
+        with_cost("claude-sonnet-4-5", cost_per_task=2.0),
+        with_cost("claude-opus-4-6", cost_per_task=9.0),
+    ]  # fmt: skip
+    build({**DATA, "results": [*DATA["results"], *extra]}, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, COST, "#v=1&all=1")
+    pts = {p["model"]: p for p in out["task"]}
+    assert (
+        pts["claude-opus-4-5"]["estimate"] and pts["claude-opus-4-5"]["x"] == 7.5
+    )  # 1M x $5 + 0.1M x $25
+    assert (
+        not pts["claude-sonnet-4-5"]["estimate"]
+        and pts["claude-sonnet-4-5"]["x"] == 2.0
+    )
+    assert pts["claude-sonnet-4-5"]["frontier"] and pts["claude-opus-4-5"]["frontier"]
+    assert not pts["claude-opus-4-6"]["frontier"]  # costlier and not better
+    assert any("estimate" in r[2] for r in out["taskRows"])

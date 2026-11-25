@@ -50,6 +50,7 @@
     db: "", // who-reported-what view: benchmark; empty = automatic (P5.3)
     noCharts: false, // P5.5: charts hidden, numbers shown
     fd: "", // P5.6: family drill-down open on this family
+    cq: "", // P5.7: quality basis for the cost charts ("" = default family, or "mean")
     dm: "", // and model
     filters: {
       families: new Set(), // empty = every family
@@ -103,6 +104,7 @@
     if (s.db) put("db", s.db);
     if (s.noCharts) put("nc", "1");
     if (s.fd) put("fd", s.fd);
+    if (s.cq) put("cq", s.cq);
     if (s.dm) put("dm", s.dm);
     const r = s.req, dr = d.req;
     if (r.openWeights) put("ow2", "1");
@@ -164,6 +166,7 @@
     for (const k of split(q.get("rs")).slice(0, 4)) (systemIndex[k] ? s.radar.push(k) : dropped.value.push(`radar system "${k}"`));
     if (q.has("hm")) (models[q.get("hm")] ? (s.hm = q.get("hm")) : dropped.value.push(`model "${q.get("hm")}"`));
     s.noCharts = q.get("nc") === "1";
+    if (q.has("cq")) (q.get("cq") === "mean" || families[q.get("cq")] ? (s.cq = q.get("cq")) : dropped.family.push(q.get("cq")));
     if (q.has("fd")) (families[q.get("fd")] ? (s.fd = q.get("fd")) : dropped.family.push(q.get("fd")));
     if (q.has("db")) (benchmarks[q.get("db")] ? (s.db = q.get("db")) : dropped.value.push(`benchmark "${q.get("db")}"`));
     if (q.has("dm")) (models[q.get("dm")] ? (s.dm = q.get("dm")) : dropped.value.push(`model "${q.get("dm")}"`));
@@ -1057,6 +1060,147 @@
     if (window.Chart) for (const card of $("trends").children) if (card._draw) card._draw();
   }
 
+  // ---- cost and quality (P5.7, D14) -------------------------------------
+  // Points are models: quality = their best system's family value (D5); cost from
+  // reported $/task, an estimate from tokens x price, or the cheapest access tier.
+  const cqBasis = () => state.cq || (families["issue-resolution"] ? "issue-resolution" : data.families[0].id);
+  function modelQuality(m, basis) {
+    const fams = basis === "mean" ? data.families.filter((f) => f.on_radar !== false) : [families[basis]];
+    const keys = [...new Set(data.results.filter((r) => r.latest && r.model_id === m.id).map(systemKey))];
+    let bestKey = null, bestVal = null;
+    for (const k of keys) {
+      const vals = fams.map((f) => profile(k, [{ f, list: directoryOrder.filter((b) => b.family === f.id && eligible(b)) }])[0].value)
+        .filter((v) => v !== null);
+      if (!vals.length) continue;
+      const v = vals.reduce((a, b) => a + b, 0) / vals.length;
+      if (bestVal === null || v > bestVal) { bestVal = v; bestKey = k; }
+    }
+    return bestKey ? { value: bestVal, key: bestKey } : null;
+  }
+  function apiPrice(m) {
+    const apis = (accessOf[m.id] || []).filter((a) => a.type === "api" && a.price && a.price.per_mtok_in !== undefined && a.price.per_mtok_out !== undefined)
+      .sort((a, b) => (a.data_region ? 1 : 0) - (b.data_region ? 1 : 0));
+    return apis[0] || null;
+  }
+  function dollarsPerTask(m) { // reported first (D14), else an estimate from tokens x price
+    const rows = data.results.filter((r) => r.latest && r.model_id === m.id);
+    const reported = rows.filter((r) => r.cost_per_task !== undefined).map((r) => r.cost_per_task);
+    if (reported.length) return { cost: Math.min(...reported), estimate: false };
+    const api = apiPrice(m);
+    const tok = rows.filter((r) => r.tokens_in_per_task !== undefined && r.tokens_out_per_task !== undefined);
+    if (!api || !tok.length) return null;
+    const est = Math.min(...tok.map((r) => (r.tokens_in_per_task * api.price.per_mtok_in + r.tokens_out_per_task * api.price.per_mtok_out) / 1e6));
+    return { cost: Math.round(est * 10000) / 10000, estimate: true, via: api.id };
+  }
+  function cheapestTier(m) {
+    const options = accessOf[m.id] || [];
+    const have = state.req.have;
+    if (m.open_weights || options.some((a) => a.type === "local")) return { rank: 0, label: "Local (free)" };
+    if (options.some((a) => have.has(a.id) || (a.type === "api" && have.has(`api:${a.provider}`)))) return { rank: 1, label: "Already have" };
+    const subs = options.filter((a) => a.type === "subscription" && a.price && a.price.per_month !== undefined).map((a) => a.price.per_month);
+    if (subs.length) { const p = Math.min(...subs); return { rank: 2, price: p, label: `USD ${p} / month` }; }
+    if (options.some((a) => a.type === "api")) return { rank: 3, label: "API (pay per use)" };
+    return null;
+  }
+  function frontier(points) { // non-dominated: nobody has >= quality at <= cost, one strictly better
+    return points.filter((p) => !points.some((q) => q !== p && q.cost <= p.cost && q.y >= p.y && (q.cost < p.cost || q.y > p.y)));
+  }
+
+  function cqChart(name, box, points, xOpts, costLabel) {
+    if (charts[name]) { charts[name].destroy(); delete charts[name]; }
+    const css = getComputedStyle(document.documentElement);
+    const color = (v) => css.getPropertyValue(v).trim();
+    const front = new Set(frontier(points));
+    const canvas = el("canvas", { role: "img", "aria-label": `Quality against cost; the table beside it lists the same models`, "aria-describedby": `${name}-summary` });
+    canvas.dataset.points = JSON.stringify(points.map((p) => ({ model: p.m.id, x: p.x, y: p.y, frontier: front.has(p), estimate: !!p.estimate })));
+    box.replaceChildren(canvas);
+    if (!window.Chart) return front;
+    const line = [...front].sort((a, b) => a.x - b.x || b.y - a.y);
+    charts[name] = new window.Chart(canvas, {
+      type: "scatter",
+      data: { datasets: [
+        { data: line.map((p) => ({ x: p.x, y: p.y })), showLine: true, borderColor: color("--bar"), borderWidth: 2, pointRadius: 0, pointHitRadius: 0 },
+        { data: points.map((p) => ({ x: p.x, y: p.y, p })), clip: false, pointRadius: 5, pointHoverRadius: 7, pointBorderWidth: 2,
+          pointBorderColor: points.map((p) => (front.has(p) ? color("--bar") : color("--muted"))),
+          pointBackgroundColor: points.map((p) => (p.estimate ? color("--bg") : front.has(p) ? color("--bar") : color("--muted"))) },
+      ] },
+      options: {
+        animation: false, maintainAspectRatio: false, layout: { padding: { top: 10, right: 10 } },
+        scales: { x: { ...xOpts, grid: { color: color("--grid") }, ticks: { ...(xOpts.ticks || {}), color: color("--muted") } },
+          y: { min: 0, max: 100, ticks: { color: color("--muted"), stepSize: 25, callback: (v) => `${v}%` }, grid: { color: color("--grid") },
+            title: { display: true, text: "Quality (% of best)", color: color("--muted") } } },
+        plugins: { legend: { display: false }, tooltip: { filter: (c) => c.datasetIndex === 1, callbacks: {
+          label: (c) => { const p = c.raw.p; return `${p.m.name}: ${Math.round(p.y)}% of best, ${costLabel(p)}${p.estimate ? " (estimate)" : ""}; ${systemText(systemIndex[p.key])}`; },
+        } } },
+      },
+    });
+    return front;
+  }
+
+  function cqTable(id, points, front, costLabel) {
+    const rows = points.slice().sort((a, b) => a.cost - b.cost || b.y - a.y);
+    return el("div", { class: "table-x" }, el("table", { class: "profile", id },
+      el("caption", {}, "Each model at its best system; ringed points are on the frontier (nothing is both cheaper and better)."),
+      el("thead", {}, el("tr", {}, ...["Model", "Best system", "Cost", "Quality", "Frontier"].map((h) => el("th", { scope: "col" }, h)))),
+      el("tbody", {}, ...rows.map((p) => el("tr", { class: front.has(p) ? "front" : "" },
+        el("th", { scope: "row" }, p.m.name), el("td", {}, harnessLabel(p.key)),
+        el("td", { class: "nowrap" }, costLabel(p), p.estimate ? el("span", { class: "tag" }, " estimate") : null),
+        el("td", { class: "nowrap" }, `${Math.round(p.y)}% of best`), el("td", {}, front.has(p) ? "yes" : ""))))));
+  }
+
+  function cqSummary(id, front, costLabel) {
+    const list = [...front].sort((a, b) => a.cost - b.cost).map((p) => `${p.m.name} (${costLabel(p)}, ${Math.round(p.y)}%)`);
+    return el("p", { class: "summary", id }, list.length ? `On the frontier: ${list.join("; ")}.` : "");
+  }
+
+  function renderCost() {
+    const basis = cqBasis();
+    fillOptions("cq", [...data.families.filter((f) => f.on_radar !== false).map((f) => ({ value: f.id, label: f.name })),
+      { value: "mean", label: "Mean of families" }], basis);
+    const pool = data.models.filter((m) => state.showAll || state.models.has(m.id));
+    const quality = pool.map((m) => ({ m, q: modelQuality(m, basis) })).filter((x) => x.q);
+    // chart 1: API $/task
+    const p1 = quality.map(({ m, q }) => ({ m, q, d: dollarsPerTask(m) })).filter((x) => x.d)
+      .map(({ m, q, d }) => ({ m, key: q.key, y: q.value * 100, x: d.cost, cost: d.cost, estimate: d.estimate }));
+    const usd = (p) => `USD ${p.cost} per task`;
+    if (p1.length) {
+      const nice = (v) => [1, 2, 5].includes(Math.round(v / 10 ** Math.floor(Math.log10(v)))) && Math.abs(v / 10 ** Math.floor(Math.log10(v)) - Math.round(v / 10 ** Math.floor(Math.log10(v)))) < 1e-9;
+      const front = cqChart("cq-task", $("cq-task-box"), p1, { type: "logarithmic", title: { display: true, text: "USD per task (log scale)" },
+        ticks: { autoSkip: false, maxRotation: 0, callback: (v) => (nice(v) ? `$${v}` : "") } }, usd);
+      $("cq-task-side").replaceChildren(cqSummary("cq-task-summary", front, usd), cqTable("cq-task-table", p1, front, usd));
+    } else {
+      if (charts["cq-task"]) { charts["cq-task"].destroy(); delete charts["cq-task"]; }
+      $("cq-task-box").replaceChildren();
+      $("cq-task-side").replaceChildren(el("p", { class: "empty", id: "cq-task-empty" }, "No source reports cost or tokens per task yet."));
+    }
+    // chart 2: access tiers
+    const tiered = quality.map(({ m, q }) => ({ m, q, t: cheapestTier(m) }));
+    const p2raw = tiered.filter((x) => x.t);
+    const cats = [...new Map(p2raw.map((x) => [x.t.label, x.t])).values()].sort((a, b) => a.rank - b.rank || (a.price || 0) - (b.price || 0));
+    const idx = new Map(cats.map((c, i) => [c.label, i]));
+    const seen = {};
+    const p2 = p2raw.map(({ m, q, t }) => {
+      const i = idx.get(t.label); const n = (seen[i] = (seen[i] || 0) + 1) - 1;
+      return { m, key: q.key, y: q.value * 100, cost: i, x: i + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 0.12, tier: t.label };
+    });
+    const tierLabel = (p) => p.tier;
+    if (p2.length) {
+      const front = cqChart("cq-tier", $("cq-tier-box"), p2, { type: "linear", min: -0.5, max: cats.length - 0.5,
+        afterBuildTicks: (axis) => { axis.ticks = cats.map((_, i) => ({ value: i })); }, // one tick per tier
+        ticks: { autoSkip: false, maxRotation: 0, callback: (v) => (cats[v] ? cats[v].label : "") } }, tierLabel);
+      $("cq-tier-side").replaceChildren(cqSummary("cq-tier-summary", front, tierLabel), cqTable("cq-tier-table", p2, front, tierLabel));
+    } else {
+      $("cq-tier-box").replaceChildren();
+      $("cq-tier-side").replaceChildren(el("p", { class: "empty" }, "No selected model has both a score here and an access option."));
+    }
+    const missing = tiered.filter((x) => !x.t).map((x) => x.m.name);
+    const noScore = pool.filter((m) => !quality.some((x) => x.m === m)).map((m) => m.name);
+    $("cq-notes").replaceChildren(...[
+      missing.length ? el("p", {}, `No access option recorded: ${missing.join(", ")}.`) : null,
+      noScore.length ? el("p", {}, `No result in this family: ${noScore.join(", ")}.`) : null,
+      el("p", {}, "Tick tools under \"Find models that fit\", Tools I already have, to move their models to \"Already have\" (no extra cost, D14). Estimates use the model's API price and the tokens a source reports per task.")].filter(Boolean));
+  }
+
   // ---- next steps (P4.8, D15): sentences built from the data, never hand-written ----
   const TYPE_ORDER = { local: 0, subscription: 1, api: 2 };
   const usd = (n) => `USD ${n}`;
@@ -1439,6 +1583,7 @@
     renderResults();
     renderWho();
     renderTrends();
+    renderCost();
     renderNext();
     renderDirectory();
     renderSources();
@@ -1489,6 +1634,7 @@
   window.addEventListener("hashchange", applyHash);
   $("who-b").addEventListener("change", (e) => update((s) => { s.db = e.target.value; s.dm = ""; }));
   $("who-m").addEventListener("change", (e) => update((s) => { s.dm = e.target.value; }));
+  $("cq").addEventListener("change", (e) => update((s) => (s.cq = e.target.value)));
   $("drill-family").addEventListener("change", (e) => update((s) => (s.fd = e.target.value)));
   $("hm").addEventListener("change", (e) => update((s) => { s.hm = e.target.value; s.hs = []; }));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderProfiles(); renderTrends(); });

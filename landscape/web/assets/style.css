@@ -242,3 +242,9 @@ details.numbers td:nth-child(3) { min-width: 10rem; } /* system names stay reada
 #drill-table .tag { font-size: 0.75rem; color: var(--muted); }
 #drill-table tfoot th, #drill-table tfoot td { font-weight: 600; }
 button.link.fam { color: inherit; font-weight: inherit; }
+
+/* P5.7: cost and quality */
+h3.sub { font-size: 1rem; font-weight: 650; margin: 1.25rem 0 0.4rem; }
+.radar-box.cq-box { aspect-ratio: 4 / 3; }
+table.profile tr.front th, table.profile tr.front td { font-weight: 600; }
+html[data-charts="off"] .cq-box { display: none; }
