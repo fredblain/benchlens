@@ -36,6 +36,9 @@ def _number(value) -> float | None:
     return float(m.group().replace(",", "")) if m else None
 
 
+ARCH_FIELDS = ("layers", "kv_heads", "head_dim", "kv_lora_rank", "rope_dim")
+
+
 def convert(field: str, value, unit: str | None):
     """The value in our units, or None when it can't be read safely."""
     if field == "licence":
@@ -60,7 +63,9 @@ def convert(field: str, value, unit: str | None):
         elif u.startswith("m"):
             n *= 1_000_000
         return int(n)
-    if field == "download_size_gb":
+    if field in ARCH_FIELDS:
+        return int(n) if n == int(n) and n > 0 else None
+    if field in ("download_size_gb", "memory_gb"):
         if u.startswith("mb"):
             n /= 1000
         elif u.startswith("tb"):

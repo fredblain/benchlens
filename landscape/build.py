@@ -11,6 +11,7 @@ import json
 import shutil
 from pathlib import Path
 
+from landscape import memory
 from landscape.conflicts import canonical, comparison_key, find_conflicts, group
 
 WEB = Path(__file__).parent / "web"
@@ -81,6 +82,12 @@ def site_data(data: dict) -> dict:
                 for k in ("families", "benchmarks", "models", "scaffolds", "access")
             }
             | {"results": len(data["results"])},
+            # D20: the page's memory estimate uses the same constants as landscape.memory
+            "memory": {
+                "bits": memory.BITS,
+                "overhead": memory.OVERHEAD,
+                "kv_bytes": memory.KV_BYTES,
+            },
         },
         "families": [
             _dump(f) for f in sorted(data["families"], key=lambda f: f.axis_order)

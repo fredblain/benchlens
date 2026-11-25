@@ -113,9 +113,9 @@ def apply_lines(data_dir: Path, lines: list[Line]) -> dict[str, str]:
             models = models if models is not None else _yaml_entries(models_path)
             entry = _entry(models, p["target"], models_path)
             value = _number(p["fact"]["value"])
-            if p["what"].startswith("download_size_gb."):
-                key = p["what"].split(".", 1)[1]
-                entry.setdefault("download_size_gb", {})[key] = value
+            group, _, key = p["what"].partition(".")
+            if key:  # download_size_gb.<tag>, memory_gb.<bits>, architecture.<field>
+                entry.setdefault(group, {})[key] = value
             else:
                 entry[p["what"]] = value
             out["models.yaml"] = yaml.safe_dump(models, **YAML_STYLE)

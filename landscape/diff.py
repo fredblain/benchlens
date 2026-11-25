@@ -16,8 +16,9 @@ import yaml
 
 from landscape.conflicts import comparison_key, find_conflicts
 from landscape.identity import normalise
+from landscape.memory import bits_key
 from landscape.parse import latest_snapshot
-from landscape.parse.pricing import PRICE_FIELDS
+from landscape.parse.pricing import ARCH_FIELDS, PRICE_FIELDS
 from landscape.schema import Result
 
 MODEL_FIELDS = (
@@ -26,6 +27,8 @@ MODEL_FIELDS = (
     "context_length",
     "licence",
     "download_size_gb",
+    "memory_gb",
+    *ARCH_FIELDS,
 )
 TOP_UNRESOLVED = 20
 PARAMS_TOLERANCE = 0.005  # 229 vs 228.69 B is rounding, not a change
@@ -192,7 +195,17 @@ def fact_lines(data: dict, facts: list[dict]) -> list[Line]:
         else:
             model = models[f["model_id"]]
             target, what = model.id, field
-            old = getattr(model, field)
+            if field in ARCH_FIELDS:
+                arch = model.architecture
+                old = getattr(arch, field) if arch else None
+                what = f"architecture.{field}"
+            elif field == "memory_gb":
+                key = bits_key(f.get("quantisation"))
+                if key is None:  # a size for an unnamed quantisation can't be used
+                    continue
+                old, what = model.memory_gb.get(key), f"memory_gb.{key}"
+            else:
+                old = getattr(model, field)
             if field == "download_size_gb":
                 q = f.get("quantisation") or ""
                 key = next((k for k in old if k.endswith(f"-{q}")), None)

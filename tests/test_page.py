@@ -1,4 +1,4 @@
-"""The page renders from the data and its controls work, opened from file:// (P4.3-P4.6)."""
+"""The page renders from the data and its controls work, opened from file:// (P4.3-P4.7)."""
 
 import json
 import os
@@ -11,7 +11,8 @@ import pytest
 
 from landscape.build import build
 from landscape.conflicts import canonical, group
-from landscape.schema import Result, load_and_validate
+from landscape.memory import estimate
+from landscape.schema import Model, Result, load_and_validate
 
 CANDIDATES = [
     os.environ.get("CHROMIUM", ""),
@@ -277,6 +278,10 @@ const snap = (d) => ({
   one: d.getElementById("canonical-only").checked,
   text: d.getElementById("text").value,
   note: d.getElementById("hash-note").hidden ? "" : d.getElementById("hash-note").textContent,
+  req: d.getElementById("req-out").textContent,
+  ranked: [...d.querySelectorAll("#r-ranked tbody tr")].map((tr) => [...tr.children].map((td) => td.textContent)),
+  unknown: d.getElementById("r-unknown") ? d.getElementById("r-unknown").textContent : "",
+  excluded: d.getElementById("r-excluded") ? d.getElementById("r-excluded").textContent : "",
 });
 const f = document.getElementById("f"), out = {};
 f.onload = () => {
@@ -362,3 +367,87 @@ def test_empty_hash_gives_the_default_view(tmp_path):
     )
     assert out["start"]["note"] == ""
     assert out["hash"] == ""
+
+
+# P4.7: the requirements panel on synthetic models (D13, D20).
+def synthetic():
+    board = next(r for r in DATA["results"] if r.benchmark_id == "swe-bench-verified")
+    base = {"provider": "x", "release_date": "2026-06-01"}
+    specs = [
+        ("tiny-14b", "Tiny 14B", {"open_weights": True, "licence_type": "permissive", "params_total": 14,
+                                  "architecture": {"layers": 48, "kv_heads": 8, "head_dim": 128}}, 50.0),
+        ("big-70b", "Big 70B", {"open_weights": True, "licence_type": "permissive", "params_total": 70}, 60.0),
+        ("closed-x", "Closed X", {"open_weights": False, "licence_type": "proprietary"}, 70.0),
+        ("nolic-7b", "Nolic 7B", {"open_weights": True, "params_total": 7}, 40.0),
+    ]  # fmt: skip
+    models, results = [], []
+    for mid, name, extra, score in specs:
+        models.append(Model.model_validate({"id": mid, "name": name, **base, **extra}))
+        row = board.model_dump(mode="json", exclude_none=True)
+        results.append(Result.model_validate({**row, "model_id": mid, "score": score}))
+    return (
+        {
+            **DATA,
+            "models": [*DATA["models"], *models],
+            "results": [*DATA["results"], *results],
+        },
+        models[0],
+        board,
+    )
+
+
+@needs_browser
+def test_requirements_rank_open_permissive_models_that_fit(tmp_path):
+    data, tiny, board = synthetic()
+    build(data, tmp_path / "site")
+    hash = "#v=1&ow2=1&lic=permissive&mem=16&quant=4-bit&rank=family:issue-resolution"
+    start = drive(tmp_path / "site", tmp_path, VIEW, hash)["start"]
+    [row] = start["ranked"]  # only the 14B model fits
+    assert row[1] == "Tiny 14B"
+    scaffold = next(s.name for s in DATA["scaffolds"] if s.id == board.scaffold_id)
+    assert scaffold in row[2]  # the best system names its scaffold
+    assert row[4] == "1/2 benchmarks"  # coverage of the issue-resolution family
+    assert (
+        row[5] == f"{estimate(tiny, '4-bit', 32_000).gb} GB (estimate)"
+    )  # page = Python
+    assert (
+        "Big 70B: needs at least 39.4 GB at 4-bit (weights alone)" in start["excluded"]
+    )
+    assert "Closed X: closed weights" in start["excluded"]
+    assert "Nolic 7B: licence type not stated" in start["unknown"]
+    assert "ranked on 1 shared benchmark" in start["req"]
+
+
+ACT_REQ = """
+function ACT(d) {
+  const change = (sel, value, ev) => {
+    const x = d.querySelector(sel);
+    if (x.type === "checkbox") x.checked = value; else x.value = value;
+    x.dispatchEvent(new Event(ev || "change"));
+  };
+  change("#r-ow", true);
+  change("#r-lic", "permissive");
+  change("#r-mem", "16", "input");
+  change("#r-ctx", "8000");
+  change("#r-rank", "mean");
+  d.getElementById("r-use-selection").click();
+}
+"""
+
+
+@needs_browser
+def test_requirements_round_trip_through_the_hash(tmp_path):
+    data, _, _ = synthetic()
+    build(data, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, ACT_REQ + VIEW)
+    for part in (
+        "ow2=1",
+        "lic=permissive",
+        "mem=16",
+        "ctx=8000",
+        "rank=mean",
+        "m=tiny-14b",
+    ):
+        assert part in out["hash"], part
+    assert out["before"]["models"] == ["tiny-14b"]  # "Use as selection"
+    assert out["after"] == out["before"]

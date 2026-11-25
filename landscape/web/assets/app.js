@@ -17,6 +17,23 @@
   const watch = data.watchlist;
 
   // ---- shared state ------------------------------------------------------
+  const MEM = data.meta.memory; // D20 constants, shared with landscape/memory.py
+  const DEFAULT_RANK = families["issue-resolution"] ? "family:issue-resolution" : "mean";
+  const defaultReq = () => ({
+    openWeights: false,
+    licence: "", // "", "permissive", "not-proprietary"
+    use: "", // "", "research", "commercial"
+    maxActive: "", // billions, as typed
+    region: "", // "", "local", "local-eu"
+    budget: "", // USD per month, as typed
+    after: "", // ISO date
+    memory: "", // GB, as typed
+    quant: "4-bit",
+    context: "32000",
+    have: new Set(), // subscription access ids and "api:<provider>"
+    rank: DEFAULT_RANK, // "family:<id>", "benchmark:<id>" or "mean"
+    scaffold: "",
+  });
   const defaultState = () => ({
     preset: watch.default_preset,
     models: new Set(watch.presets[watch.default_preset].models),
@@ -26,6 +43,7 @@
     canonicalOnly: false,
     theme: "", // "" = follow the system setting
     at: "", // benchmark card to scroll to (P4.6)
+    req: defaultReq(), // requirements panel (P4.7, D13)
     filters: {
       families: new Set(), // empty = every family
       hideSelf: false,
@@ -56,7 +74,7 @@
     const d = defaultState();
     const f = s.filters;
     const out = [];
-    const put = (k, v) => out.push(`${k}=${encodeURIComponent(v).replace(/%2C/g, ",")}`);
+    const put = (k, v) => out.push(`${k}=${encodeURIComponent(v).replace(/%2C/g, ",").replace(/%3A/g, ":")}`);
     if (s.preset !== d.preset) put("p", s.preset);
     if (!sameSet(s.models, new Set(watch.presets[s.preset].models))) put("m", list(s.models));
     if (s.showAll) put("all", "1");
@@ -72,6 +90,20 @@
     if (s.sort.key !== d.sort.key || s.sort.dir !== d.sort.dir) put("sort", (s.sort.dir < 0 ? "-" : "") + s.sort.key);
     if (s.theme) put("theme", s.theme);
     if (s.at) put("at", s.at);
+    const r = s.req, dr = d.req;
+    if (r.openWeights) put("ow2", "1");
+    if (r.licence) put("lic", r.licence);
+    if (r.use) put("use", r.use);
+    if (r.maxActive) put("act", r.maxActive);
+    if (r.region) put("region", r.region);
+    if (r.budget) put("budget", r.budget);
+    if (r.after) put("after", r.after);
+    if (r.memory) put("mem", r.memory);
+    if (r.quant !== dr.quant) put("quant", r.quant);
+    if (r.context !== dr.context) put("ctx", r.context);
+    if (r.have.size) put("have", list(r.have));
+    if (r.rank !== dr.rank) put("rank", r.rank);
+    if (r.scaffold) put("scaf", r.scaffold);
     return out.length ? [`v=${HASH_VERSION}`, ...out].join("&") : "";
   }
 
@@ -115,6 +147,37 @@
       if (benchmarks[q.get("at")]) s.at = q.get("at");
       else dropped.value.push(`benchmark "${q.get("at")}"`);
     }
+    const r = s.req;
+    const number = (k) => {
+      const v = q.get(k);
+      if (v === null) return "";
+      if (v !== "" && Number(v) >= 0) return v;
+      dropped.value.push(`${k} "${v}"`);
+      return "";
+    };
+    const oneOf = (k, allowed) => {
+      const v = q.get(k);
+      if (v === null) return null;
+      if (allowed.includes(v)) return v;
+      dropped.value.push(`${k} "${v}"`);
+      return null;
+    };
+    r.openWeights = q.get("ow2") === "1";
+    r.licence = oneOf("lic", ["permissive", "not-proprietary"]) || "";
+    r.use = oneOf("use", ["research", "commercial"]) || "";
+    r.maxActive = number("act");
+    r.region = oneOf("region", ["local", "local-eu"]) || "";
+    r.budget = number("budget");
+    r.memory = number("mem");
+    if (q.has("after")) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(q.get("after"))) r.after = q.get("after");
+      else dropped.value.push(`after "${q.get("after")}"`);
+    }
+    r.quant = oneOf("quant", Object.keys(MEM.bits)) || r.quant;
+    r.context = oneOf("ctx", ["8000", "32000", "128000"]) || r.context;
+    for (const t of split(q.get("have"))) (haveOptions().some((o) => o.value === t) ? r.have.add(t) : dropped.value.push(`tool "${t}"`));
+    r.rank = oneOf("rank", rankOptions().map((o) => o.value)) || r.rank;
+    r.scaffold = oneOf("scaf", scaffoldOptions()) || "";
     const notes = [];
     const n = dropped.model.length;
     if (n) notes.push(`This link named ${n} model${n === 1 ? "" : "s"} that ${n === 1 ? "is" : "are"} no longer tracked (${dropped.model.join(", ")}).`);
@@ -245,6 +308,238 @@
       .map((x) => x[0]);
   }
 
+  // ---- requirements panel (P4.7, D13, D20) -------------------------------
+  const accessOf = {};
+  for (const a of data.access) (accessOf[a.model_id] = accessOf[a.model_id] || []).push(a);
+  const eligible = (b) => b.status === "active" && !(b.succeeded_by || []).length; // D3c
+
+  function haveOptions() {
+    const subs = data.access.filter((a) => a.type === "subscription").map((a) => ({ value: a.id, label: a.id.replace(/-/g, " ") }));
+    const apis = [...new Set(data.access.filter((a) => a.type === "api").map((a) => a.provider))].sort()
+      .map((p) => ({ value: `api:${p}`, label: `${p} API` }));
+    return [...subs, ...apis];
+  }
+  function rankOptions() {
+    const fams = data.families.filter((f) => f.on_radar !== false).map((f) => ({ value: `family:${f.id}`, label: `Family: ${f.name}` }));
+    const benches = directoryOrder.filter(eligible).map((b) => ({ value: `benchmark:${b.id}`, label: `Benchmark: ${b.name}` }));
+    return [...fams, { value: "mean", label: "Mean of families" }, ...benches];
+  }
+  function scaffoldOptions() {
+    return [...new Set(data.results.filter((r) => r.latest).map((r) => r.scaffold_id))].sort();
+  }
+
+  // Same formula and constants as landscape/memory.py.
+  function memoryEstimate(m, quant, context) {
+    if (m.memory_gb && m.memory_gb[quant] !== undefined) return { gb: m.memory_gb[quant], kind: "stated" };
+    if (!m.params_total) return null;
+    const weights = (m.params_total * MEM.bits[quant]) / 8;
+    const a = m.architecture || {};
+    let perToken = null;
+    if (a.layers && a.kv_lora_rank && a.rope_dim) perToken = a.layers * (a.kv_lora_rank + a.rope_dim);
+    else if (a.layers && a.kv_heads && a.head_dim) perToken = 2 * a.layers * a.kv_heads * a.head_dim;
+    if (perToken === null) return { gb: Math.round(weights * 10) / 10, kind: "lower-bound" };
+    const kv = (perToken * context * MEM.kv_bytes) / 1e9;
+    return { gb: Math.round((weights + kv) * (1 + MEM.overhead) * 10) / 10, kind: "estimate" };
+  }
+
+  const EU = /\b(EU|Europe|European)\b/i;
+  // Each check returns null (passes), {fail: reason} or {unknown: reason}.
+  function checks(m, r) {
+    const out = [];
+    const lt = m.licence_type;
+    if (r.openWeights && !m.open_weights) out.push({ fail: "closed weights" });
+    if (r.licence) {
+      if (!lt) out.push({ unknown: "licence type not stated" });
+      else if (r.licence === "permissive" && lt !== "permissive") out.push({ fail: `${lt} licence` });
+      else if (r.licence === "not-proprietary" && lt === "proprietary") out.push({ fail: "proprietary licence" });
+    }
+    if (r.use) {
+      if (!lt) out.push({ unknown: "licence type not stated" });
+      else if (lt === "restricted") out.push({ unknown: `restricted licence: check it allows ${r.use} use` });
+      else if (lt === "proprietary") out.push({ unknown: `${r.use} use is governed by the provider's terms` });
+    }
+    if (r.maxActive !== "") {
+      const max = Number(r.maxActive);
+      if (m.params_active) {
+        if (m.params_active > max) out.push({ fail: `${m.params_active} B active parameters` });
+      } else if (m.params_total && m.params_total <= max) {
+        // total is an upper bound on active
+      } else out.push({ unknown: "active parameters not stated" });
+    }
+    if (r.memory !== "") {
+      const limit = Number(r.memory);
+      const e = m.open_weights ? memoryEstimate(m, r.quant, Number(r.context)) : null;
+      if (!m.open_weights) {
+        if (!r.openWeights) out.push({ fail: "closed weights: cannot run locally" }); // else already said
+      }
+      else if (!e) out.push({ unknown: "model size not stated" });
+      else if (e.gb > limit) out.push({ fail: `needs ${e.kind === "lower-bound" ? "at least " : "about "}${e.gb} GB at ${r.quant} (${e.kind === "stated" ? "as stated" : e.kind === "lower-bound" ? "weights alone" : "estimate"})` });
+      else if (e.kind === "lower-bound") out.push({ unknown: `context memory unknown (weights alone ${e.gb} GB)` });
+    }
+    const options = accessOf[m.id] || [];
+    if (r.region) {
+      const local = m.open_weights || options.some((a) => a.type === "local");
+      const eu = options.some((a) => a.data_region && EU.test(a.data_region));
+      if (!(local || (r.region === "local-eu" && eu))) out.push({ fail: r.region === "local" ? "no local option" : "no local or EU option (as stated by providers)" });
+    }
+    if (r.budget !== "") {
+      const cap = Number(r.budget);
+      const free = m.open_weights || options.some((a) => a.type === "local");
+      const have = options.some((a) => r.have.has(a.id) || (a.type === "api" && r.have.has(`api:${a.provider}`)));
+      const subs = options.filter((a) => a.type === "subscription" && a.price && a.price.per_month !== undefined);
+      const api = options.some((a) => a.type === "api");
+      if (!(free || have || subs.some((a) => a.price.per_month <= cap) || api)) {
+        if (!options.length) out.push({ unknown: "no access option recorded" });
+        else out.push({ fail: `cheapest plan $${Math.min(...subs.map((a) => a.price.per_month))} per month` });
+      }
+    }
+    if (r.after) {
+      if (!m.release_date) out.push({ unknown: "release date not stated" });
+      else if (m.release_date <= r.after) out.push({ fail: `released ${m.release_date}` });
+    }
+    return out;
+  }
+
+  function costNote(m, r) {
+    if (r.budget === "") return "";
+    const options = accessOf[m.id] || [];
+    if (m.open_weights || options.some((a) => a.type === "local")) return "free to run locally";
+    if (options.some((a) => r.have.has(a.id) || (a.type === "api" && r.have.has(`api:${a.provider}`)))) return "already have";
+    const subs = options.filter((a) => a.type === "subscription" && a.price && a.price.per_month <= Number(r.budget));
+    if (subs.length) return `from $${Math.min(...subs.map((a) => a.price.per_month))} per month`;
+    return "pay per use, not capped";
+  }
+
+  function scopeBenchmarks(rank) {
+    const [kind, id] = rank.split(":");
+    if (kind === "benchmark") return data.benchmarks.filter((b) => b.id === id && eligible(b));
+    if (kind === "family") return directoryOrder.filter((b) => b.family === id && eligible(b));
+    return directoryOrder.filter((b) => eligible(b) && families[b.family].on_radar !== false);
+  }
+
+  function rankModels(candidates, r) {
+    const flag = state.filters.hideSelf ? "canonical_no_self" : "canonical";
+    const scope = scopeBenchmarks(r.rank);
+    const rows = data.results.filter((x) => x.latest && x[flag] && scope.some((b) => b.id === x.benchmark_id && x.metric === b.primary_metric));
+    const best = {}; // D5: best tracked score, over ALL systems
+    for (const x of rows) best[x.benchmark_id] = Math.max(best[x.benchmark_id] || 0, x.score);
+    const mine = (m) => {
+      const out = {};
+      for (const x of rows) {
+        if (x.model_id !== m.id || (r.scaffold && x.scaffold_id !== r.scaffold)) continue;
+        if (!out[x.benchmark_id] || x.score > out[x.benchmark_id].score) out[x.benchmark_id] = x;
+      }
+      return out;
+    };
+    let pool = candidates.map((m) => ({ m, by: mine(m) })).filter((c) => Object.keys(c.by).length);
+    const none = candidates.filter((m) => !pool.some((c) => c.m === m));
+    const thin = [];
+    let shared = [];
+    for (;;) { // drop the least-covered candidate until a shared benchmark remains
+      shared = scope.filter((b) => pool.length && pool.every((c) => c.by[b.id]));
+      if (shared.length || pool.length <= 1) break;
+      pool.sort((a, b) => Object.keys(a.by).length - Object.keys(b.by).length || a.m.name.localeCompare(b.m.name));
+      thin.push(pool.shift().m);
+    }
+    const ranked = pool.map((c) => {
+      const fracs = shared.map((b) => ({ b, x: c.by[b.id], f: c.by[b.id].score / best[b.id] }));
+      let score;
+      if (r.rank === "mean") {
+        const perFamily = {};
+        for (const z of fracs) (perFamily[z.b.family] = perFamily[z.b.family] || []).push(z.f);
+        const fs = Object.values(perFamily).map((v) => v.reduce((a, b) => a + b, 0) / v.length);
+        score = fs.reduce((a, b) => a + b, 0) / fs.length;
+      } else score = fracs.reduce((a, z) => a + z.f, 0) / fracs.length;
+      const systems = [...new Set(fracs.map((z) => systemText(z.x)))];
+      return { m: c.m, score, fracs, systems, covered: Object.keys(c.by).length };
+    }).sort((a, b) => b.score - a.score || a.m.name.localeCompare(b.m.name));
+    return { ranked, shared, scope, none, thin };
+  }
+
+  function renderRequirements() {
+    const r = state.req;
+    $("r-ow").checked = r.openWeights;
+    for (const [id, key] of [["r-lic", "licence"], ["r-use", "use"], ["r-region", "region"], ["r-ctx", "context"]]) $(id).value = r[key];
+    for (const [id, key] of [["r-act", "maxActive"], ["r-budget", "budget"], ["r-after", "after"], ["r-mem", "memory"]]) {
+      if ($(id).value !== r[key]) $(id).value = r[key];
+    }
+    fillOptions("r-quant", Object.keys(MEM.bits).map((k) => ({ value: k, label: `${k} (${MEM.bits[k]} bits per weight)` })), r.quant);
+    fillOptions("r-rank", rankOptions(), r.rank);
+    fillOptions("r-scaf", [{ value: "", label: "best reported" }, ...scaffoldOptions().map((id) => ({ value: id, label: id === "unspecified" ? "harness not stated" : scaffolds[id].name }))], r.scaffold);
+    $("r-have").replaceChildren(...haveOptions().map((o) => {
+      const box = el("input", { type: "checkbox", value: o.value });
+      box.checked = r.have.has(o.value);
+      box.addEventListener("change", () => update((s) => (box.checked ? s.req.have.add(o.value) : s.req.have.delete(o.value))));
+      return el("label", {}, box, o.label);
+    }));
+    $("r-formula").textContent =
+      `Memory = weights + KV cache + ${MEM.overhead * 100}% overhead. Weights = parameters × bits per weight ÷ 8 ` +
+      `(${Object.entries(MEM.bits).map(([k, v]) => `${k}: ${v}`).join(", ")}). KV cache = 2 × layers × KV heads × head size × ` +
+      `context × ${MEM.kv_bytes} bytes (latent-attention models: layers × (latent rank + rope size) × context × ${MEM.kv_bytes} bytes). ` +
+      "A figure the provider states is used as is. Without architecture numbers only the weights are known: a lower bound, " +
+      "so the model is listed under could not check unless the weights alone are too big. One number covers GPU memory and " +
+      "unified memory; the kind of hardware is not modelled.";
+
+    const groups = { ok: [], unknown: [], excluded: [] };
+    for (const m of data.models) {
+      const c = checks(m, r);
+      const failed = c.filter((x) => x.fail), unknown = c.filter((x) => x.unknown);
+      if (failed.length) groups.excluded.push({ m, why: failed.map((x) => x.fail) });
+      else if (unknown.length) groups.unknown.push({ m, why: unknown.map((x) => x.unknown) });
+      else groups.ok.push(m);
+    }
+    const res = rankModels(groups.ok, r);
+    const label = rankOptions().find((o) => o.value === r.rank).label;
+    const out = [];
+    const use = el("button", { type: "button", id: "r-use-selection" }, "Use as selection");
+    use.addEventListener("click", () => update((s) => {
+      s.models = new Set(res.ranked.map((x) => x.m.id));
+      s.showAll = false;
+    }));
+    out.push(el("p", { class: "count", id: "r-summary" },
+      `${groups.ok.length} of ${data.models.length} models meet every requirement; ${res.ranked.length} ranked on ${res.shared.length} shared benchmark${res.shared.length === 1 ? "" : "s"} (${label}, ${res.scope.length} in scope). `,
+      res.ranked.length ? use : null));
+    if (res.ranked.length) {
+      out.push(el("table", { class: "req", id: "r-ranked" },
+        el("thead", {}, el("tr", {}, ...["#", "Model", "Best reported system", "Score", "Coverage", ...(r.memory !== "" ? ["Memory"] : []), ...(r.budget !== "" ? ["Cost"] : [])].map((h) => el("th", { scope: "col" }, h)))),
+        el("tbody", {}, ...res.ranked.map((x, i) => {
+          const e = r.memory !== "" ? memoryEstimate(x.m, r.quant, Number(r.context)) : null;
+          const raw = x.fracs.map((z) => `${z.b.name}: ${z.x.score} (best tracked ${best(z.b)})`).join("; ");
+          return el("tr", {},
+            el("td", {}, String(i + 1)),
+            el("td", { class: "m" }, x.m.name),
+            el("td", { class: "sys" }, x.systems.length === 1 ? x.systems[0] : `mixed: ${x.systems.join("; ")}`),
+            el("td", { class: "nowrap", title: raw }, `${Math.round(x.score * 100)}% of best`, el("span", { class: "sr-only" }, ` (${raw})`)),
+            el("td", { class: "nowrap" }, `${x.covered}/${res.scope.length} benchmarks`),
+            ...(r.memory !== "" ? [el("td", { class: "nowrap" }, e ? `${e.gb} GB${e.kind === "stated" ? " (stated)" : " (estimate)"}` : "—")] : []),
+            ...(r.budget !== "" ? [el("td", { class: "nowrap" }, costNote(x.m, r))] : []));
+        }))));
+      out.push(el("p", { class: "note" }, "Score: the mean, over the shared benchmarks, of each score as a share of the best tracked score on that benchmark (D5). Hover a score for the raw numbers." +
+        (r.memory !== "" ? " Quantised local runs may score below the published full-precision results." : "")));
+    }
+    const list = (title, id, items) => items.length ? el("div", { class: "req-group", id },
+      el("h3", {}, `${title} (${items.length})`),
+      el("ul", { class: "plain" }, ...items.map((x) => el("li", {}, el("b", {}, x.m.name), x.why ? `: ${x.why.join("; ")}` : "")))) : null;
+    out.push(list("Not ranked: no results in this scope", "r-none", res.none.map((m) => ({ m, why: null }))));
+    out.push(list("Not ranked: no benchmark shared with the others", "r-thin", res.thin.map((m) => ({ m, why: null }))));
+    out.push(list("Could not check", "r-unknown", groups.unknown));
+    out.push(list("Excluded", "r-excluded", groups.excluded));
+    $("req-out").replaceChildren(...out.filter(Boolean));
+  }
+  function best(b) {
+    const flag = state.filters.hideSelf ? "canonical_no_self" : "canonical";
+    return Math.max(...data.results.filter((x) => x.latest && x[flag] && x.benchmark_id === b.id && x.metric === b.primary_metric).map((x) => x.score));
+  }
+  function fillOptions(id, options, current) {
+    const select = $(id);
+    const sig = options.map((o) => o.value + "=" + o.label).join("|");
+    if (select.dataset.sig !== sig) {
+      select.replaceChildren(...options.map((o) => el("option", { value: o.value }, o.label)));
+      select.dataset.sig = sig;
+    }
+    select.value = current;
+  }
+
   // ---- views ---------------------------------------------------------------
   function renderSummary() {
     const c = data.meta.counts;
@@ -264,7 +559,8 @@
     select.value = state.preset;
     $("preset-note").textContent = watch.presets[state.preset].description || "";
     $("show-all").checked = state.showAll;
-    const shown = [...new Set([...watch.models, ...Object.values(watch.presets).flatMap((p) => p.models)])];
+    // the watchlist and presets, plus anything selected from elsewhere (e.g. the requirements panel)
+    const shown = [...new Set([...watch.models, ...Object.values(watch.presets).flatMap((p) => p.models), ...state.models])];
     const list = state.showAll ? data.models.map((m) => m.id) : shown;
     $("models").replaceChildren(
       ...list.map((id) => {
@@ -547,6 +843,7 @@
     renderSummary();
     renderSystems();
     renderFilters();
+    renderRequirements();
     renderResults();
     renderDirectory();
     renderSources();
@@ -593,7 +890,16 @@
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(location.href).then(done, fallback);
     else fallback();
   });
-  window.addEventListener("hashchange", applyHash); // a pasted link, or back/forward
+  window.addEventListener("hashchange", applyHash);
+  const reqInputs = [
+    ["r-ow", "openWeights", "change", (e) => e.target.checked],
+    ["r-lic", "licence"], ["r-use", "use"], ["r-region", "region"], ["r-quant", "quant"], ["r-ctx", "context"],
+    ["r-rank", "rank"], ["r-scaf", "scaffold"], ["r-after", "after"],
+    ["r-act", "maxActive", "input"], ["r-budget", "budget", "input"], ["r-mem", "memory", "input"],
+  ];
+  for (const [id, key, event = "change", read = (e) => e.target.value] of reqInputs) {
+    $(id).addEventListener(event, (e) => update((s) => (s.req[key] = read(e))));
+  } // a pasted link, or back/forward
 
   applyHash();
 })();

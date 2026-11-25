@@ -133,3 +133,25 @@ header.top .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: 
   border-radius: 3px; padding: 0.15rem 0.4rem; width: 22rem; max-width: 100%; }
 .hash-note { flex-basis: 100%; margin: 0; font-size: 0.875rem; color: var(--ink); border-left: 3px solid var(--bar); padding-left: 0.6rem; }
 .entry h3 button.here { font-size: 0.8rem; font-weight: 400; color: var(--muted); }
+
+/* P4.7: requirements panel */
+.req-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem 2.5rem; font-size: 0.875rem; }
+.req-grid label { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; align-items: center; margin-bottom: 0.5rem; }
+.req-grid input[type="number"], .req-grid input[type="date"] { font: inherit; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--grid); border-radius: 3px; padding: 0.1rem 0.4rem; width: 7rem; }
+.req-grid .small { font-size: 0.8rem; margin: 0.5rem 0 0.3rem; }
+details.how { font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; }
+details.how summary { cursor: pointer; color: var(--ink); }
+#req-out { margin-top: 0.75rem; }
+table.req { border-collapse: collapse; width: 100%; font-size: 0.875rem; }
+table.req th, table.req td { text-align: left; padding: 0.35rem 0.75rem 0.35rem 0; border-bottom: 1px solid var(--grid); vertical-align: top; }
+table.req th { color: var(--muted); font-weight: 600; background: var(--surface); }
+table.req td.m { font-weight: 600; }
+table.req td.sys { color: var(--muted); }
+.req-group h3 { font-size: 0.95rem; font-weight: 650; margin: 1rem 0 0.3rem; }
+@media (max-width: 700px) {
+  table.req thead { display: none; }
+  table.req tr { display: grid; grid-template-columns: 2rem 1fr; padding: 0.4rem 0; border-bottom: 1px solid var(--grid); }
+  table.req td { border: 0; padding: 0.1rem 0; grid-column: 2; }
+  table.req td:first-child { grid-column: 1; grid-row: 1 / span 4; }
+}

@@ -48,6 +48,49 @@
   </section>
 </div>
 
+<section id="requirements" aria-labelledby="req-h">
+  <h2 id="req-h">Find models that fit</h2>
+  <p class="lead">Say what you need. The list shows which models qualify, how they rank on the benchmarks they share, and what could not be checked. Everything runs in your browser.</p>
+  <div class="req-grid">
+    <fieldset>
+      <legend>Must have</legend>
+      <label><input type="checkbox" id="r-ow"> Open weights</label>
+      <label>Licence <select id="r-lic">
+        <option value="">any</option><option value="permissive">permissive</option><option value="not-proprietary">permissive or restricted</option>
+      </select></label>
+      <label>Permitted use <select id="r-use">
+        <option value="">any</option><option value="research">research</option><option value="commercial">commercial</option>
+      </select></label>
+      <label>Max active parameters (billions) <input type="number" id="r-act" min="0" step="any" inputmode="decimal"></label>
+      <label>Data stays <select id="r-region">
+        <option value="">anywhere</option><option value="local">on my machine</option><option value="local-eu">on my machine or in the EU</option>
+      </select></label>
+      <label>Budget per month (USD) <input type="number" id="r-budget" min="0" step="any" inputmode="decimal"></label>
+      <label>Released after <input type="date" id="r-after"></label>
+    </fieldset>
+    <fieldset>
+      <legend>My setup</legend>
+      <label>Memory to run it locally (GB) <input type="number" id="r-mem" min="0" step="any" inputmode="decimal"></label>
+      <label>Quantisation <select id="r-quant"></select></label>
+      <label>Context for the estimate <select id="r-ctx">
+        <option value="8000">8k tokens</option><option value="32000">32k tokens</option><option value="128000">128k tokens</option>
+      </select></label>
+      <p class="muted small">Tools I already have (count as no extra cost)</p>
+      <div class="choices" id="r-have"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Rank by</legend>
+      <label><select id="r-rank"></select></label>
+      <label>Harness <select id="r-scaf"></select></label>
+      <details class="how">
+        <summary>How memory is estimated</summary>
+        <p id="r-formula"></p>
+      </details>
+    </fieldset>
+  </div>
+  <div id="req-out" aria-live="polite"></div>
+</section>
+
 <section id="results" aria-labelledby="results-h">
   <h2 id="results-h">Results</h2>
   <div class="row">
@@ -65,7 +108,6 @@
 
 <section id="benchmarks" aria-labelledby="benchmarks-h">
   <h2 id="benchmarks-h">Benchmarks</h2>
-  <p class="count" id="bench-count"></p>
   <p class="count" id="bench-count"></p>
   <div class="directory" id="directory"></div>
 </section>

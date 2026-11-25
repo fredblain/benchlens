@@ -33,4 +33,4 @@ Options:
 
 Needed by P4.7 (requirements panel), and by P2.7 if model-metadata sources should collect these fields.
 
-Status: partly answered 2026-11-25. Option (c) chosen, recorded as D16, built in P1.8. Still open: gaps 1, 2 and 5 (memory requirement, unknown quantisation, hardware type); options (a) and (b) were not chosen.
+Status: answered 2026-11-25. Option (c) chosen, recorded as D16, built in P1.8. Gaps 1 and 2: full memory estimate, recorded as D20, built in P4.7 (stated memory, else weights + KV cache + overhead; an unnamed quantisation is not used). Gap 5 (hardware type): not modelled; one memory number. Gap 4: noted in the panel.

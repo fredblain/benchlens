@@ -79,6 +79,16 @@ class LocalRuntime(Strict):
     huggingface: str | None = None
 
 
+class Architecture(Strict):
+    """Numbers from the model's config, for the KV-cache part of the memory estimate (D20)."""
+
+    layers: int | None = Field(default=None, gt=0)
+    kv_heads: int | None = Field(default=None, gt=0)
+    head_dim: int | None = Field(default=None, gt=0)
+    kv_lora_rank: int | None = Field(default=None, gt=0)  # latent attention (MLA)
+    rope_dim: int | None = Field(default=None, gt=0)
+
+
 class Model(Entity):
     name: str
     provider: str
@@ -92,6 +102,9 @@ class Model(Entity):
     download_size_gb: dict[str, float] = {}  # quantisation -> GB
     local_runtime: LocalRuntime | None = None
     context_length: int | None = Field(default=None, gt=0)
+    # D20: memory a source states, per quantisation ("4-bit", "8-bit", "16-bit")
+    memory_gb: dict[Literal["4-bit", "8-bit", "16-bit"], float] = {}
+    architecture: Architecture | None = None
     # D16: distilled / quantised / fine-tuned versions are separate models
     base_model: Id | None = None
     variant: Literal["distilled", "quantised", "fine-tuned"] | None = None

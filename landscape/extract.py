@@ -68,6 +68,12 @@ FACT_FIELDS = [
     "context_length",
     "licence",
     "download_size_gb",
+    "memory_gb",
+    "layers",
+    "kv_heads",
+    "head_dim",
+    "kv_lora_rank",
+    "rope_dim",
 ]
 
 PRICING_PROMPT = """You extract prices and model facts from a provider's web page
@@ -81,6 +87,11 @@ Fields:
 - params_total / params_active: parameter counts. context_length: context window.
 - licence: the licence name. download_size_gb: a download's size, with
   quantisation = the tag or file variant it belongs to (e.g. "671b").
+- memory_gb: memory the page says the model needs to run, with quantisation as
+  printed (e.g. "Q4_K_M", "int8", "bf16").
+- layers / kv_heads / head_dim / kv_lora_rank / rope_dim: architecture numbers
+  from a model config (num_hidden_layers, num_key_value_heads, head_dim,
+  kv_lora_rank, qk_rope_head_dim).
 
 Rules:
 - model as the page writes it; type is api, subscription or local.
