@@ -126,3 +126,10 @@ th[aria-sort] button.sort { color: var(--ink); }
   .score { width: auto; }
   .hide-sm { display: none; }
 }
+
+/* P4.6: shareable link */
+header.top .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+#copy-box { font: inherit; font-size: 0.8rem; color: var(--ink); background: var(--surface); border: 1px solid var(--grid);
+  border-radius: 3px; padding: 0.15rem 0.4rem; width: 22rem; max-width: 100%; }
+.hash-note { flex-basis: 100%; margin: 0; font-size: 0.875rem; color: var(--ink); border-left: 3px solid var(--bar); padding-left: 0.6rem; }
+.entry h3 button.here { font-size: 0.8rem; font-weight: 400; color: var(--muted); }

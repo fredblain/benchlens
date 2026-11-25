@@ -17,13 +17,15 @@
   const watch = data.watchlist;
 
   // ---- shared state ------------------------------------------------------
-  const state = {
+  const defaultState = () => ({
     preset: watch.default_preset,
     models: new Set(watch.presets[watch.default_preset].models),
     showAll: false,
     sort: { key: "benchmark", dir: 1 }, // P4.4
     text: "",
     canonicalOnly: false,
+    theme: "", // "" = follow the system setting
+    at: "", // benchmark card to scroll to (P4.6)
     filters: {
       families: new Set(), // empty = every family
       hideSelf: false,
@@ -33,11 +35,111 @@
       interaction: "",
       language: "",
     },
-  };
+  });
+  let state = defaultState();
 
   function update(change) {
     change(state);
     render();
+    writeHash();
+  }
+
+  // ---- the URL hash carries the whole view (P4.6, D12) -------------------
+  // Only values that differ from the default are written, so the default page
+  // has an empty hash. Nothing leaves the browser. P4.7 adds its keys here.
+  const HASH_VERSION = "1";
+  const sameSet = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
+  const list = (set) => [...set].sort().join(",");
+  const split = (v) => (v ? v.split(",").filter(Boolean) : []);
+
+  function toHash(s) {
+    const d = defaultState();
+    const f = s.filters;
+    const out = [];
+    const put = (k, v) => out.push(`${k}=${encodeURIComponent(v).replace(/%2C/g, ",")}`);
+    if (s.preset !== d.preset) put("p", s.preset);
+    if (!sameSet(s.models, new Set(watch.presets[s.preset].models))) put("m", list(s.models));
+    if (s.showAll) put("all", "1");
+    if (f.families.size) put("fam", list(f.families));
+    if (f.hideSelf) put("self", "0");
+    if (f.openWeights) put("ow", "1");
+    if (f.contamination) put("cr", "1");
+    if (f.horizon) put("hz", f.horizon);
+    if (f.interaction) put("ia", f.interaction);
+    if (f.language) put("lang", f.language);
+    if (s.text) put("q", s.text);
+    if (s.canonicalOnly) put("one", "1");
+    if (s.sort.key !== d.sort.key || s.sort.dir !== d.sort.dir) put("sort", (s.sort.dir < 0 ? "-" : "") + s.sort.key);
+    if (s.theme) put("theme", s.theme);
+    if (s.at) put("at", s.at);
+    return out.length ? [`v=${HASH_VERSION}`, ...out].join("&") : "";
+  }
+
+  // Returns [state, notes]; anything the page does not know is dropped and named.
+  function fromHash(hash) {
+    const s = defaultState();
+    const f = s.filters;
+    const q = new URLSearchParams(hash.replace(/^#/, ""));
+    const dropped = { model: [], family: [], value: [] };
+    const known = (key) => new Set(data.benchmarks.map((b) => b[key]).filter(Boolean));
+    const langs = new Set(data.benchmarks.flatMap((b) => (b.languages && b.languages.length ? b.languages : ["not stated"])));
+    if (q.has("p")) {
+      if (watch.presets[q.get("p")]) s.preset = q.get("p");
+      else dropped.value.push(`preset "${q.get("p")}"`);
+      s.models = new Set(watch.presets[s.preset].models);
+    }
+    if (q.has("m")) {
+      s.models = new Set();
+      for (const id of split(q.get("m"))) (models[id] ? s.models.add(id) : dropped.model.push(id));
+    }
+    s.showAll = q.get("all") === "1";
+    for (const id of split(q.get("fam"))) (families[id] ? f.families.add(id) : dropped.family.push(id));
+    f.hideSelf = q.get("self") === "0";
+    f.openWeights = q.get("ow") === "1";
+    f.contamination = q.get("cr") === "1";
+    for (const [k, field, allowed] of [["hz", "horizon", known("horizon")], ["ia", "interaction", known("interaction")], ["lang", "language", langs]]) {
+      if (!q.has(k)) continue;
+      if (allowed.has(q.get(k))) f[field] = q.get(k);
+      else dropped.value.push(`${field} "${q.get(k)}"`);
+    }
+    s.text = q.get("q") || "";
+    s.canonicalOnly = q.get("one") === "1";
+    if (q.has("sort")) {
+      const raw = q.get("sort");
+      const key = raw.replace(/^-/, "");
+      if (SORTS[key]) s.sort = { key, dir: raw.startsWith("-") ? -1 : 1 };
+      else dropped.value.push(`sort "${raw}"`);
+    }
+    if (["light", "dark"].includes(q.get("theme"))) s.theme = q.get("theme");
+    if (q.has("at")) {
+      if (benchmarks[q.get("at")]) s.at = q.get("at");
+      else dropped.value.push(`benchmark "${q.get("at")}"`);
+    }
+    const notes = [];
+    const n = dropped.model.length;
+    if (n) notes.push(`This link named ${n} model${n === 1 ? "" : "s"} that ${n === 1 ? "is" : "are"} no longer tracked (${dropped.model.join(", ")}).`);
+    if (dropped.family.length) notes.push(`Unknown families were ignored (${dropped.family.join(", ")}).`);
+    if (dropped.value.length) notes.push(`Unknown settings were ignored: ${dropped.value.join(", ")}.`);
+    return [s, notes];
+  }
+
+  function writeHash() {
+    const h = toHash(state);
+    if (h === location.hash.replace(/^#/, "")) return;
+    history.replaceState(null, "", h ? `#${h}` : location.pathname + location.search);
+  }
+
+  function applyHash() {
+    const [s, notes] = fromHash(location.hash);
+    state = s;
+    if (state.theme) document.documentElement.dataset.theme = state.theme;
+    else delete document.documentElement.dataset.theme;
+    const note = $("hash-note");
+    note.textContent = notes.join(" ");
+    note.hidden = !notes.length;
+    render();
+    writeHash(); // the cleaned link: dropped ids gone, keys in a fixed order
+    if (state.at) jumpTo(state.at);
   }
 
   // ---- helpers -------------------------------------------------------------
@@ -336,9 +438,22 @@
   const cardLink = (id) => {
     const target = benchmarks[id];
     const button = el("button", { type: "button", class: "link" }, target ? target.name : id);
-    button.addEventListener("click", () => jumpTo(id));
+    button.addEventListener("click", () => {
+      update((s) => (s.at = id));
+      jumpTo(id);
+    });
     return button;
   };
+
+  // Puts this card in the URL so a copied link opens on it.
+  function here(id) {
+    const button = el("button", { type: "button", class: "link here", "aria-label": `Link to ${benchmarks[id].name}` }, "link");
+    button.addEventListener("click", () => {
+      update((s) => (s.at = id));
+      jumpTo(id);
+    });
+    return button;
+  }
 
   function lineage(b) {
     const parts = [];
@@ -380,7 +495,7 @@
     });
     const version = b.version && b.version !== "unversioned" && !b.name.includes(b.version) ? el("span", { class: "muted" }, ` ${b.version}`) : null;
     return el("article", { class: inRadar ? "entry" : "entry retired", id: `bench-${b.id}` },
-      el("h3", {}, swatch(b.family), b.name, version),
+      el("h3", {}, swatch(b.family), b.name, version, " ", here(b.id)),
       el("dl", { class: "spec" },
         el("dt", {}, "Family"), el("dd", {}, fam.name),
         el("dt", {}, "A task"), el("dd", {}, b.explainer ||
@@ -422,7 +537,13 @@
     );
   }
 
+  function renderControls() {
+    if ($("text").value !== state.text) $("text").value = state.text;
+    $("canonical-only").checked = state.canonicalOnly;
+  }
+
   function render() {
+    renderControls();
     renderSummary();
     renderSystems();
     renderFilters();
@@ -455,7 +576,24 @@
     const root = document.documentElement;
     const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     root.dataset.theme = dark ? "light" : "dark";
+    update((s) => (s.theme = root.dataset.theme));
   });
+  $("copy-link").addEventListener("click", () => {
+    const button = $("copy-link");
+    const box = $("copy-box");
+    const done = () => {
+      button.textContent = "Link copied";
+      setTimeout(() => (button.textContent = "Copy link to this view"), 2000);
+    };
+    const fallback = () => { // the clipboard is often blocked on file://
+      box.value = location.href;
+      box.hidden = false;
+      box.select();
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(location.href).then(done, fallback);
+    else fallback();
+  });
+  window.addEventListener("hashchange", applyHash); // a pasted link, or back/forward
 
-  render();
+  applyHash();
 })();

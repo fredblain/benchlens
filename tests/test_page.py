@@ -1,4 +1,4 @@
-"""The page renders from the data and its controls work, opened from file:// (P4.3-P4.5)."""
+"""The page renders from the data and its controls work, opened from file:// (P4.3-P4.6)."""
 
 import json
 import os
@@ -87,13 +87,13 @@ def chromium(*args: str) -> str:
     return out
 
 
-def drive(site: Path, tmp_path: Path) -> dict:
+def drive(site: Path, tmp_path: Path, script: str = SCRIPT, hash: str = "") -> dict:
     harness = tmp_path / "harness.html"
     page = (site / "index.html").as_uri()
     harness.write_text(
         '<!doctype html><body><pre id="out"></pre>'
-        f'<iframe id="f" src="{page}" width="1200" height="800"></iframe>'
-        f"<script>{SCRIPT}</script></body>"
+        f'<iframe id="f" src="{page}{hash}" width="1200" height="800"></iframe>'
+        f'<script>const PAGE = "{page}";{script}</script></body>'
     )
     dom = chromium(
         "--allow-file-access-from-files",
@@ -263,3 +263,102 @@ def test_lineage_links_and_saturating_card(tmp_path):
     assert "not used in radar scores" in cards["sat"]["text"]
     assert not cards["swe-bench-next"]["retired"]
     assert "first in its line" in cards["commit0"]["text"]
+
+
+# P4.6: the view is read back from a fresh page opened on the copied hash.
+VIEW = """
+const snap = (d) => ({
+  rows: [...d.querySelectorAll("#results-body tbody tr")].map((tr) => tr.textContent),
+  count: d.getElementById("count").textContent,
+  preset: d.getElementById("preset").value,
+  models: [...d.querySelectorAll("#models input:checked")].map((x) => x.value),
+  families: [...d.querySelectorAll("#families input:checked")].map((x) => x.value),
+  hideSelf: d.getElementById("hide-self").checked,
+  one: d.getElementById("canonical-only").checked,
+  text: d.getElementById("text").value,
+  note: d.getElementById("hash-note").hidden ? "" : d.getElementById("hash-note").textContent,
+});
+const f = document.getElementById("f"), out = {};
+f.onload = () => {
+  const d = f.contentDocument, w = f.contentWindow;
+  out.startHash = w.location.hash;
+  out.start = snap(d);
+  if (typeof ACT === "function") ACT(d);
+  out.hash = w.location.hash;
+  out.before = snap(d);
+  const g = document.createElement("iframe");
+  g.width = 1200; g.height = 800;
+  g.onload = () => {
+    out.after = snap(g.contentDocument);
+    out.afterHash = g.contentWindow.location.hash;
+    document.getElementById("out").textContent = JSON.stringify(out);
+  };
+  g.src = PAGE + out.hash;
+  document.body.append(g);
+};
+"""
+
+ACT = """
+function ACT(d) {
+  const change = (sel, value) => {
+    const x = d.querySelector(sel);
+    if (x.type === "checkbox") x.checked = value; else x.value = value;
+    x.dispatchEvent(new Event(x.type === "text" || x.type === "search" ? "input" : "change"));
+  };
+  change("#preset", "teaching");
+  change('#models input[value="minimax-m2-5"]', false);
+  change('#families input[value="issue-resolution"]', true);
+  change("#hide-self", true);
+  change("#text", "opus");
+  const score = () => [...d.querySelectorAll("button.sort")].find((b) => b.textContent.startsWith("Score"));
+  score().click(); score().click();
+  change("#canonical-only", true);
+}
+"""
+
+
+@needs_browser
+def test_copied_hash_reproduces_the_view(tmp_path):
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, ACT + VIEW)
+    assert out["startHash"] == ""  # the default view has an empty hash
+    before, after = out["before"], out["after"]
+    assert before["rows"], "the chosen view should show some rows"
+    assert after == before
+    assert out["afterHash"] == out["hash"]
+    for part in (
+        "p=teaching",
+        "m=",
+        "fam=issue-resolution",
+        "self=0",
+        "q=opus",
+        "sort=-score",
+        "one=1",
+    ):
+        assert part in out["hash"], part
+    assert before["preset"] == "teaching"
+    assert "minimax-m2-5" not in before["models"]
+
+
+@needs_browser
+def test_unknown_ids_in_a_link_are_dropped_with_a_note(tmp_path):
+    build(DATA, tmp_path / "site")
+    hash = "#v=1&m=claude-opus-4-5,no-such-model&fam=nope&sort=-score"
+    out = drive(tmp_path / "site", tmp_path, VIEW, hash)
+    assert out["start"]["models"] == ["claude-opus-4-5"]
+    assert "1 model that is no longer tracked (no-such-model)" in out["start"]["note"]
+    assert "Unknown families were ignored (nope)" in out["start"]["note"]
+    assert "no-such-model" not in out["hash"]  # the page rewrites the hash without them
+
+
+@needs_browser
+def test_empty_hash_gives_the_default_view(tmp_path):
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, VIEW)
+    watch = DATA["watchlist"]
+    assert out["start"]["preset"] == watch.default_preset
+    assert sorted(out["start"]["models"]) == sorted(
+        watch.presets[watch.default_preset].models
+    )
+    assert out["start"]["note"] == ""
+    assert out["hash"] == ""
