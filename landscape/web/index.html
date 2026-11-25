@@ -45,6 +45,14 @@
 
 <section id="results" aria-labelledby="results-h">
   <h2 id="results-h">Results</h2>
+  <div class="row">
+    <label>Find <input type="search" id="text" placeholder="model, harness, benchmark or source"></label>
+    <label><input type="checkbox" id="canonical-only"> One score per system and benchmark</label>
+    <label class="show-sm">Sort by <select id="sort-by">
+      <option value="benchmark">benchmark</option><option value="score">score</option><option value="system">system</option>
+      <option value="reported_by">reporter</option><option value="date">date</option><option value="source">source</option>
+    </select></label>
+  </div>
   <p class="count" id="count"></p>
   <div id="results-body"></div>
   <p class="legend"><span><i></i>reported by the benchmark's maintainer or an independent group</span><span><i class="self"></i>self-reported by the vendor</span><span>whiskers: confidence interval, where published</span></p>

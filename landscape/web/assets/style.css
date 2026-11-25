@@ -91,7 +91,17 @@ dl.spec dt { color: var(--muted); }
 ul.plain { list-style: none; padding: 0; margin: 0; font-size: 0.875rem; columns: 2 22rem; column-gap: 2rem; }
 ul.plain li { padding: 0.3rem 0; border-bottom: 1px solid var(--grid); break-inside: avoid; }
 
+input[type="search"] { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--grid);
+  border-radius: 3px; padding: 0.15rem 0.4rem; width: 18rem; max-width: 100%; }
+button.sort { all: unset; cursor: pointer; font-weight: 600; color: var(--muted); }
+button.sort:focus-visible { outline: 3px solid var(--bar); outline-offset: 2px; }
+th[aria-sort] button.sort { color: var(--ink); }
+.note { display: block; font-size: 0.8rem; color: var(--muted); font-style: italic; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.show-sm { display: none !important; }
+
 @media (max-width: 700px) {
+  .show-sm { display: inline-flex !important; }
   .panel { grid-template-columns: 1fr; }
   .table-scroll { border: 0; }
   table, tbody, tr, td, caption { display: block; }

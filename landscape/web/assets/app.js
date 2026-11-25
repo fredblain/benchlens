@@ -21,6 +21,9 @@
     preset: watch.default_preset,
     models: new Set(watch.presets[watch.default_preset].models),
     showAll: false,
+    sort: { key: "benchmark", dir: 1 }, // P4.4
+    text: "",
+    canonicalOnly: false,
     filters: {
       families: new Set(), // empty = every family
       hideSelf: false,
@@ -68,15 +71,76 @@
     return true;
   }
 
+  // A row whose metric measures a quality (D3f) is shown in its main row's column, not as a score row.
+  const RELIABILITY = ["worst@k", "pass^k"];
+  function qualityOf(r) {
+    const b = benchmarks[r.benchmark_id];
+    if (b.quality_metrics && b.quality_metrics[r.metric]) return b.quality_metrics[r.metric];
+    if (RELIABILITY.includes(r.metric) && r.metric !== b.primary_metric) return "reliability";
+    return null;
+  }
+  const sameSetting = (a, b) =>
+    ["benchmark_id", "benchmark_version", "split", "model_id", "effort", "scaffold_id", "source_url"].every(
+      (k) => (a[k] || null) === (b[k] || null)
+    );
+  const qualityRows = data.results.filter((r) => r.latest && qualityOf(r));
+  function qualities(r) {
+    const out = {};
+    for (const q of qualityRows) {
+      if (!sameSetting(q, r)) continue;
+      const label = q.k ? q.metric.replace("k", String(q.k)) : q.metric;
+      out[qualityOf(q)] = `${label} ${q.score}`;
+    }
+    if (r.cost_per_task !== undefined) out.cost = `$${r.cost_per_task}`;
+    if (r.time_per_task !== undefined) out.time = `${Math.round(r.time_per_task / 60)} min`;
+    return out;
+  }
+  const QUALITY_COLUMNS = [
+    ["reliability", "Reliability"],
+    ["code_quality", "Code quality"],
+    ["integrity", "Integrity"],
+    ["cost", "Cost per task"],
+    ["time", "Time per task"],
+  ];
+
+  const systemText = (r) =>
+    [models[r.model_id].name, r.effort, scaffoldName(r)].filter(Boolean).join(" ");
+  function scaffoldName(r) {
+    return r.scaffold_id === "unspecified" ? "harness not stated" : scaffolds[r.scaffold_id].name;
+  }
+
   function visibleResults() {
     const f = state.filters;
+    const needle = state.text.trim().toLowerCase();
     return data.results.filter((r) => {
-      if (!r.latest) return false; // older rows from the same source are history (D4)
+      if (!r.latest || qualityOf(r)) return false; // older rows are history (D4); quality rows join their main row
       if (!state.showAll && !state.models.has(r.model_id)) return false; // a model selects all its variants
       if (f.hideSelf && r.reported_by === "self") return false;
       if (f.openWeights && !models[r.model_id].open_weights) return false;
+      if (state.canonicalOnly && !(f.hideSelf ? r.canonical_no_self : r.canonical)) return false;
+      if (needle) {
+        const hay = [systemText(r), benchmarks[r.benchmark_id].name, r.source_url].join(" ").toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
       return benchmarkPasses(benchmarks[r.benchmark_id]);
     });
+  }
+
+  const SORTS = {
+    system: (a, b) => systemText(a).localeCompare(systemText(b)) || benchmarks[a.benchmark_id].name.localeCompare(benchmarks[b.benchmark_id].name),
+    benchmark: (a, b) => benchmarks[a.benchmark_id].name.localeCompare(benchmarks[b.benchmark_id].name) || b.score - a.score,
+    score: (a, b) => b.score - a.score,
+    reported_by: (a, b) => a.reported_by.localeCompare(b.reported_by),
+    date: (a, b) => b.date_reported.localeCompare(a.date_reported),
+    source: (a, b) => host(a.source_url).localeCompare(host(b.source_url)),
+  };
+  const SORT_LABELS = { system: "system", benchmark: "benchmark", score: "score", reported_by: "reporter", date: "date", source: "source" };
+  function sorted(rows) {
+    const cmp = SORTS[state.sort.key];
+    return rows
+      .map((r, i) => [r, i])
+      .sort((x, y) => state.sort.dir * cmp(x[0], y[0]) || x[1] - y[1]) // stable
+      .map((x) => x[0]);
   }
 
   // ---- views ---------------------------------------------------------------
@@ -143,16 +207,30 @@
 
   function scoreCell(r) {
     const track = el("div", { class: "track" }, el("div", { class: r.reported_by === "self" ? "fill self" : "fill", style: `--v: ${r.score}` }));
+    let range = "";
     if (r.ci_low !== undefined && r.ci_high !== undefined) {
-      track.append(el("div", { class: "whisker", style: `--lo: ${r.ci_low}; --hi: ${r.ci_high}`, title: `${r.ci_low} to ${r.ci_high}` }));
+      range = `${r.ci_low}–${r.ci_high}`;
+      track.append(el("div", { class: "whisker", style: `--lo: ${r.ci_low}; --hi: ${r.ci_high}`, "aria-hidden": "true" }));
     }
-    return el("td", { class: "score" }, el("div", { class: "bar" }, track, el("span", { class: "val" }, String(r.score))));
+    const value = el("span", { class: "val" }, String(r.score));
+    if (range) value.append(el("span", { class: "sr-only" }, ` (confidence interval ${range})`));
+    return el("td", { class: "score", title: range ? `confidence interval ${range}` : "" }, el("div", { class: "bar" }, track, value));
+  }
+
+  function conflictNote(r) {
+    if (r.conflict_gap === null || r.conflict_gap === undefined) return null;
+    if (r.canonical) return el("span", { class: "note" }, `other sources differ by up to ${r.conflict_gap}`);
+    const best = data.results.find((o) => o.canonical && o.latest && sameSetting({ ...o, source_url: null }, { ...r, source_url: null }));
+    const where = best ? ` (${best.score}, ${best.reported_by}, ${host(best.source_url)})` : "";
+    return el("span", { class: "note" }, `differs from the canonical score${where} by ${r.conflict_gap}`);
   }
 
   function whyEmpty() {
     const f = state.filters;
     const active = [];
     if (!state.showAll && !state.models.size) active.push("no model is selected");
+    if (state.text.trim()) active.push(`text "${state.text.trim()}"`);
+    if (state.canonicalOnly) active.push("one score per system and benchmark");
     if (f.families.size) active.push("the family filter");
     if (f.hideSelf) active.push("hiding self-reported results");
     if (f.openWeights) active.push("open weights only");
@@ -162,35 +240,54 @@
   }
 
   function renderResults() {
-    const rows = visibleResults().sort(
-      (a, b) => a.benchmark_id.localeCompare(b.benchmark_id) || b.score - a.score
-    );
-    const total = data.results.filter((r) => r.latest).length;
-    $("count").textContent = `Showing ${rows.length} of ${total} results${state.showAll ? "" : ` for the ${state.preset} preset`}.`;
+    const rows = sorted(visibleResults());
+    const total = data.results.filter((r) => r.latest && !qualityOf(r)).length;
+    const scope = state.showAll ? "" : ` for the ${state.preset} preset`;
+    const hidden = state.filters.hideSelf ? ", self-reported hidden" : "";
+    $("count").textContent = `Showing ${rows.length} of ${total} results${scope}${hidden}, sorted by ${SORT_LABELS[state.sort.key]}.`;
+    $("sort-by").value = state.sort.key;
     if (!rows.length) {
       $("results-body").replaceChildren(el("p", { class: "empty" }, whyEmpty()));
       return;
     }
-    const head = el("tr", {}, ...["Benchmark", "System", "Score (%)", "Reported by", "Date", "Source"].map((h, i) =>
-      el("th", { scope: "col", class: i >= 4 ? "hide-sm" : "" }, h)));
-    const body = rows.map((r) => {
+    const extra = rows.map(qualities);
+    const qcols = QUALITY_COLUMNS.filter(([key]) => extra.some((q) => q[key]));
+    const columns = [
+      ["system", "System"], ["benchmark", "Benchmark"], ["score", "Score (%)"],
+      ["reported_by", "Reported by"], ["date", "Date"], ["source", "Source"],
+    ];
+    const head = el("tr", {},
+      ...columns.map(([key, label]) => {
+        const active = state.sort.key === key;
+        const descending = (state.sort.dir > 0) === (key === "score" || key === "date");
+        const button = el("button", { type: "button", class: "sort" }, label, el("span", { class: "arrow", "aria-hidden": "true" }, active ? (descending ? " ▼" : " ▲") : ""));
+        button.addEventListener("click", () =>
+          update((s) => (s.sort = { key, dir: s.sort.key === key ? -s.sort.dir : 1 }))
+        );
+        const attrs = { scope: "col", class: key === "date" || key === "source" ? "hide-sm" : "" };
+        if (active) attrs["aria-sort"] = descending ? "descending" : "ascending";
+        return el("th", attrs, button);
+      }),
+      ...qcols.map(([, label]) => el("th", { scope: "col" }, label))
+    );
+    const body = rows.map((r, i) => {
       const b = benchmarks[r.benchmark_id];
       const setting = [r.split, r.metric !== b.primary_metric ? r.metric : null].filter(Boolean).join(", ");
-      const harness = r.scaffold_id === "unspecified" ? "harness not stated" : scaffolds[r.scaffold_id].name;
-      const detail = [r.effort, harness].filter(Boolean).join(", ");
+      const detail = [r.effort, scaffoldName(r)].filter(Boolean).join(", ");
       return el("tr", {},
+        el("td", { class: "sys" }, el("span", { class: "m" }, models[r.model_id].name), " ", el("span", { class: "s" }, detail), conflictNote(r)),
         el("td", { class: "bench" }, swatch(b.family), b.name, setting ? el("span", { class: "muted" }, `, ${setting}`) : null),
-        el("td", { class: "sys" }, el("span", { class: "m" }, models[r.model_id].name), " ", el("span", { class: "s" }, detail)),
         scoreCell(r),
         el("td", { class: "nowrap" }, r.reported_by === "self" ? "self-reported" : r.reported_by),
         el("td", { class: "hide-sm nowrap" }, r.date_reported),
-        el("td", { class: "hide-sm" }, el("a", { href: r.source_url }, host(r.source_url)))
+        el("td", { class: "hide-sm" }, el("a", { href: r.source_url }, host(r.source_url))),
+        ...qcols.map(([key]) => el("td", { class: "nowrap" }, extra[i][key] || "—"))
       );
     });
     $("results-body").replaceChildren(
       el("div", { class: "table-scroll" },
         el("table", {},
-          el("caption", {}, "Latest result from each source; scores in percent."),
+          el("caption", {}, "Latest result from each source; scores in percent. Click a column heading to sort."),
           el("thead", {}, head),
           el("tbody", {}, ...body)))
     );
@@ -249,6 +346,11 @@
     })
   );
   $("show-all").addEventListener("change", (e) => update((s) => (s.showAll = e.target.checked)));
+  $("text").addEventListener("input", (e) => update((s) => (s.text = e.target.value)));
+  $("canonical-only").addEventListener("change", (e) => update((s) => (s.canonicalOnly = e.target.checked)));
+  $("sort-by").addEventListener("change", (e) =>
+    update((s) => (s.sort = { key: e.target.value, dir: 1 }))
+  );
   $("hide-self").addEventListener("change", (e) => update((s) => (s.filters.hideSelf = e.target.checked)));
   $("open-weights").addEventListener("change", (e) => update((s) => (s.filters.openWeights = e.target.checked)));
   $("contamination").addEventListener("change", (e) => update((s) => (s.filters.contamination = e.target.checked)));
