@@ -199,6 +199,12 @@ class Source(Entity):
     notes: str = ""
 
 
+def load_sources(path: Path) -> tuple[list[Source], list[str]]:
+    """Just the registry, without needing data/ to be valid (used by fetch)."""
+    errors: list[str] = []
+    return _load(path, Source, errors), errors
+
+
 def results_for(model_id: str, results: list) -> list:
     """Only this model's own rows, never its base's or its variants' (D16)."""
     return [r for r in results if r.model_id == model_id]

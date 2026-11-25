@@ -2,17 +2,11 @@ import argparse
 import sys
 from pathlib import Path
 
-from landscape.schema import load_and_validate
+from landscape.fetch import FetchError, fetch, save_snapshot
+from landscape.schema import load_and_validate, load_sources
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="landscape")
-    commands = parser.add_subparsers(dest="command", required=True)
-    validate = commands.add_parser("validate", help="check the curated files in data/")
-    validate.add_argument("--data", type=Path, default=Path("data"))
-    validate.add_argument("--sources", type=Path, default=Path("sources.yaml"))
-    args = parser.parse_args(argv)
-
+def validate(args) -> int:
     data, errors = load_and_validate(args.data, args.sources)
     if errors:
         print("\n".join(errors), file=sys.stderr)
@@ -21,3 +15,50 @@ def main(argv: list[str] | None = None) -> int:
     counts = ", ".join(f"{len(v)} {k}" for k, v in data.items() if isinstance(v, list))
     print(f"ok: {counts}, watchlist: {len(w.models)} models, {len(w.presets)} presets")
     return 0
+
+
+def fetch_source(args) -> int:
+    sources, errors = load_sources(args.sources)
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+    by_id = {s.id: s for s in sources}
+    source = by_id.get(args.source)
+    if source is None:
+        known = ", ".join(sorted(by_id)) or "none"
+        print(f"unknown source '{args.source}'; known: {known}", file=sys.stderr)
+        return 1
+    if not source.enabled:
+        print(f"{source.id} is disabled in {args.sources}", file=sys.stderr)
+        return 1
+    try:
+        fetched = fetch(source)
+    except FetchError as e:
+        print(e, file=sys.stderr)
+        return 1
+    path = save_snapshot(fetched, root=args.snapshots)
+    size = len(fetched.content) / 1e6
+    print(
+        f"{source.id}: {fetched.status}, {size:.1f} MB, "
+        f"sha256 {fetched.content_hash[:8]}… -> {path}"
+    )
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="landscape")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    v = commands.add_parser("validate", help="check the curated files in data/")
+    v.add_argument("--data", type=Path, default=Path("data"))
+    v.add_argument("--sources", type=Path, default=Path("sources.yaml"))
+    v.set_defaults(run=validate)
+
+    f = commands.add_parser("fetch", help="fetch one source into snapshots/")
+    f.add_argument("source", help="a source id from sources.yaml")
+    f.add_argument("--sources", type=Path, default=Path("sources.yaml"))
+    f.add_argument("--snapshots", type=Path, default=Path("snapshots"))
+    f.set_defaults(run=fetch_source)
+
+    args = parser.parse_args(argv)
+    return args.run(args)
