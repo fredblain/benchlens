@@ -1,0 +1,27 @@
+# Source registry (P2.1). Fetchers read from here; see `landscape validate`.
+- id: swe-bench-leaderboards
+  name: SWE-bench leaderboards (data file)
+  url: https://raw.githubusercontent.com/SWE-bench/swe-bench.github.io/master/data/leaderboards.json
+  homepage: https://www.swebench.com/
+  kind: leaderboard
+  method: github
+  benchmarks: [swe-bench-verified]
+  trust: primary
+  notes: Static JSON (~4 MB) behind swebench.com, whose page renders it with JavaScript. Bash-only rows carry mini-swe-agent_version.
+- id: terminal-bench
+  name: Terminal-Bench leaderboard
+  url: https://www.tbench.ai/
+  kind: leaderboard
+  method: html
+  benchmarks: [terminal-bench-4-1]
+  trust: primary
+  notes: The home page's lead table is the current version (4.1 on 2026-11-25); older version pages load rows with JavaScript. The row date column is the model release date, not the result date.
+- id: mle-bench
+  name: MLE-bench leaderboard (README)
+  url: https://raw.githubusercontent.com/openai/mle-bench/main/README.md
+  homepage: https://github.com/openai/mle-bench
+  kind: leaderboard
+  method: github
+  benchmarks: [mle-bench]
+  trust: primary
+  notes: Closed to new submissions since 2026-04-24. Rows are submitted by agent builders (results reported_by self). A separate table of "not directly comparable" submissions follows the main one.

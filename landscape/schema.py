@@ -185,6 +185,20 @@ class Result(Strict):
         )
 
 
+class Source(Entity):
+    """A place results come from (P2.1); fetchers are driven by this registry."""
+
+    name: str
+    url: HttpUrl
+    homepage: HttpUrl | None = None
+    kind: Literal["leaderboard", "aggregator", "model-card", "paper", "feed"]
+    method: Literal["hf-dataset", "json-api", "github", "html", "llm-extract"]
+    benchmarks: list[Id]
+    trust: Literal["primary", "aggregator", "self-reported"]  # D2
+    enabled: bool = True
+    notes: str = ""
+
+
 def results_for(model_id: str, results: list) -> list:
     """Only this model's own rows, never its base's or its variants' (D16)."""
     return [r for r in results if r.model_id == model_id]
@@ -405,7 +419,9 @@ def _check_watchlist(w: Watchlist, data: dict[str, list], errors: list[str]) -> 
         )
 
 
-def load_and_validate(data_dir: Path) -> tuple[dict, list[str]]:
+def load_and_validate(
+    data_dir: Path, sources_path: Path | None = None
+) -> tuple[dict, list[str]]:
     """Load every curated file in data_dir; return the entities and readable errors."""
     errors: list[str] = []
     data = {
@@ -420,4 +436,14 @@ def load_and_validate(data_dir: Path) -> tuple[dict, list[str]]:
     data["watchlist"] = _load_watchlist(data_dir / "watchlist.yaml", errors)
     if data["watchlist"]:
         _check_watchlist(data["watchlist"], data, errors)
+    if sources_path is not None:
+        data["sources"] = _load(sources_path, Source, errors)
+        benchmarks = {b.id for b in data["benchmarks"]}
+        for src in data["sources"]:
+            for b in src.benchmarks:
+                if b not in benchmarks:
+                    errors.append(
+                        f"{sources_path.name}: entry {src.id}: benchmarks: "
+                        f"unknown benchmark '{b}'"
+                    )
     return data, errors
