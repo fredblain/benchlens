@@ -56,3 +56,27 @@ def test_fetch_error_writes_nothing(server, tmp_path, capsys):
     assert code == 1
     assert "HTTP 404" in capsys.readouterr().err
     assert not snaps.exists()
+
+
+def test_fetch_all_continues_past_a_failure(server, tmp_path, capsys):
+    good = {
+        "id": "good",
+        "name": "Good",
+        "url": f"{server}/board.json",
+        "kind": "leaderboard",
+        "method": "json-api",
+        "benchmarks": [],
+        "trust": "primary",
+    }
+    broken = {**good, "id": "broken", "url": f"{server}/missing.json"}
+    sources = tmp_path / "sources.yaml"
+    sources.write_text(yaml.safe_dump([broken, good]))
+    snaps = tmp_path / "snapshots"
+    code = main(
+        ["fetch", "--all", "--sources", str(sources), "--snapshots", str(snaps)]
+    )
+    out = capsys.readouterr()
+    assert code == 1
+    assert "broken:" in out.err and "HTTP 404" in out.err
+    assert "1 fetched, 1 failed" in out.out
+    assert (snaps / "good").is_dir() and not (snaps / "broken").exists()
