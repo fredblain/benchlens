@@ -117,3 +117,19 @@ def test_volatile_parts_do_not_count_as_changes(server, tmp_path):
 
 def test_unasked_gzip_is_decompressed(server):
     assert fetch(source(f"{server}/gzipped.json")).content == BODY
+
+
+def test_hash_on_text_ignores_script_changes(server, tmp_path):
+    page = tmp_path / "site" / "prices.html"
+    page.write_text("<p>Pro $20</p><script>session=1</script>")
+    src = source(f"{server}/prices.html", method="html")
+    src = src.model_copy(update={"hash_on": "text"})
+    root = tmp_path / "snapshots"
+    save_snapshot(fetch(src), root=root)
+    meta = latest_meta(root, "dummy")
+    assert meta["hash_on"] == "text"
+    meta.pop("etag"), meta.pop("last_modified")  # force a full download
+    page.write_text("<p>Pro $20</p><script>session=2</script>")
+    assert fetch(src, meta).unchanged == "same hash"
+    page.write_text("<p>Pro $25</p><script>session=3</script>")
+    assert fetch(src, meta).unchanged is None

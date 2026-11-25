@@ -72,3 +72,78 @@
   benchmarks: []
   trust: aggregator
   match: agent|benchmark|leaderboard|cod(e|ing)|open model
+
+# Model metadata and pricing (P2.7): feed data/models.yaml and data/access.yaml via review.
+- id: anthropic-pricing
+  name: Anthropic API pricing
+  url: https://platform.claude.com/docs/en/about-claude/pricing
+  kind: pricing
+  method: html
+  benchmarks: []
+  trust: primary
+  hash_on: text
+  notes: Scripts carry a per-request visitor id, session id and timestamp, so only the visible text is hashed.
+- id: claude-plans
+  name: Claude plans (Pro, Max, Team)
+  url: https://claude.com/pricing
+  kind: pricing
+  method: html
+  benchmarks: []
+  trust: primary
+  hash_on: text
+  notes: Names the Opus family, not a version (see access.yaml usage_limits).
+- id: openai-pricing
+  name: OpenAI API pricing
+  url: https://developers.openai.com/api/docs/pricing
+  kind: pricing
+  method: html
+  benchmarks: []
+  trust: primary
+  hash_on: text
+- id: gemini-3-1-pro-page
+  name: Gemini 3.1 Pro model page (pricing)
+  url: https://aistudio.google.com/docs/models/gemini-3.1-pro-preview
+  kind: pricing
+  method: html
+  benchmarks: []
+  trust: primary
+  notes: Prices are in script data (no visible text). The page carries per-request nonces, UUIDs, session blobs and experiment-flag ids, so it gets a fresh snapshot each run (~46 KB); Phase 3 compares parsed prices, not bytes.
+- id: gemini-3-flash-page
+  name: Gemini 3 Flash model page (pricing)
+  url: https://aistudio.google.com/docs/models/gemini-3-flash-preview
+  kind: pricing
+  method: html
+  benchmarks: []
+  trust: primary
+  notes: Same page layout as gemini-3-1-pro-page; also re-snapshotted each run.
+- id: bedrock-pricing
+  name: AWS Bedrock pricing (EU regions)
+  url: https://aws.amazon.com/bedrock/pricing/
+  kind: pricing
+  method: html
+  benchmarks: []
+  trust: primary
+  hash_on: text
+  notes: Large page (~900 KB); we use the MiniMax M2.5 EU rows. A per-request nonce sits in the page header.
+- id: hf-deepseek-r1
+  name: Hugging Face model API, DeepSeek-R1
+  url: https://huggingface.co/api/models/deepseek-ai/DeepSeek-R1
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-minimax-m2-5
+  name: Hugging Face model API, MiniMax M2.5
+  url: https://huggingface.co/api/models/MiniMaxAI/MiniMax-M2.5
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: ollama-deepseek-r1
+  name: Ollama library, deepseek-r1
+  url: https://ollama.com/library/deepseek-r1
+  kind: model-card
+  method: html
+  benchmarks: []
+  trust: primary
+  notes: Tags below 671b are distilled variants (separate models under D16).

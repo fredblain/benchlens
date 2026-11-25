@@ -1,0 +1,14 @@
+{
+  "url": "https://aistudio.google.com/docs/models/gemini-3-flash-preview",
+  "fetched_at": "2026-11-25T11:08:38+00:00",
+  "status": 200,
+  "content_hash": "80a0ef9134e5508d6f68530eaa02bb1a23f098ed6fa19761bb11a0d5c73942f8",
+  "size": 45061,
+  "etag": null,
+  "last_modified": null,
+  "hash_ignores": [
+    "nonce=\"[^\"]+\"",
+    "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+    "\\\\\"CAMS[A-Za-z0-9+/=]+\\\\\""
+  ]
+}

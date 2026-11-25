@@ -38,6 +38,7 @@ class Fetched:
     etag: str | None = None
     last_modified: str | None = None
     volatile: tuple[str, ...] = ()
+    hash_on: str = "raw"
 
 
 def _ext(url: str, method: str) -> str:
@@ -45,8 +46,18 @@ def _ext(url: str, method: str) -> str:
     return suffix if suffix in KNOWN_SUFFIXES else METHOD_EXT.get(method, "bin")
 
 
-def content_hash(content: bytes, volatile: list[str] = ()) -> str:
-    """sha256 of the content with the source's volatile parts blanked out."""
+def visible_text(html: bytes) -> bytes:
+    """What a reader sees: scripts, styles, comments and tags removed."""
+    text = re.sub(rb"(?is)<(script|style|noscript|template)\b.*?</\1>", b" ", html)
+    text = re.sub(rb"(?s)<!--.*?-->", b" ", text)
+    text = re.sub(rb"(?s)<[^>]+>", b" ", text)
+    return re.sub(rb"\s+", b" ", text).strip()
+
+
+def content_hash(content: bytes, volatile=(), hash_on: str = "raw") -> str:
+    """sha256 of the content (or its visible text), volatile parts blanked out."""
+    if hash_on == "text":
+        content = visible_text(content)
     for pattern in volatile:
         content = re.sub(pattern.encode(), b"", content)
     return hashlib.sha256(content).hexdigest()
@@ -81,7 +92,7 @@ def fetch(source, previous: dict | None = None) -> Fetched:
     if status == 304:
         new_hash, unchanged = prev["content_hash"], "304"
     else:
-        new_hash = content_hash(content, source.volatile)
+        new_hash = content_hash(content, source.volatile, source.hash_on)
         unchanged = "same hash" if new_hash == prev.get("content_hash") else None
     return Fetched(
         source_id=source.id,
@@ -95,6 +106,7 @@ def fetch(source, previous: dict | None = None) -> Fetched:
         etag=caching.get("etag"),
         last_modified=caching.get("last_modified"),
         volatile=tuple(source.volatile),
+        hash_on=source.hash_on,
     )
 
 
@@ -130,5 +142,7 @@ def save_snapshot(fetched: Fetched, root: Path = Path("snapshots")) -> Path | No
     }
     if fetched.volatile:
         meta["hash_ignores"] = list(fetched.volatile)
+    if fetched.hash_on != "raw":
+        meta["hash_on"] = fetched.hash_on
     (folder / f"{day}.meta.json").write_text(json.dumps(meta, indent=2) + "\n")
     return path

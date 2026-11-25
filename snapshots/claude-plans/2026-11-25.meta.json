@@ -1,0 +1,10 @@
+{
+  "url": "https://claude.com/pricing",
+  "fetched_at": "2026-11-25T11:08:26+00:00",
+  "status": 200,
+  "content_hash": "f13fc028b905105190a177bf5e5378aef733c17709aa2d7cc2f482ce0d2b596d",
+  "size": 1448601,
+  "etag": null,
+  "last_modified": null,
+  "hash_on": "text"
+}

@@ -193,7 +193,7 @@ class Source(Entity):
     name: str
     url: HttpUrl
     homepage: HttpUrl | None = None
-    kind: Literal["leaderboard", "aggregator", "model-card", "paper", "feed"]
+    kind: Literal["leaderboard", "aggregator", "model-card", "paper", "feed", "pricing"]
     method: Literal["hf-dataset", "json-api", "github", "html", "llm-extract", "rss"]
     benchmarks: list[Id]
     trust: Literal["primary", "aggregator", "self-reported"]  # D2
@@ -203,6 +203,9 @@ class Source(Entity):
     # that differs only in those parts counts as unchanged (P2.5). Snapshots keep
     # the content exactly as downloaded.
     volatile: list[str] = []
+    # "text" hashes only the visible text of an HTML page (scripts, styles and tags
+    # removed), for pages whose scripts change on every request (P2.7).
+    hash_on: Literal["raw", "text"] = "raw"
     # Feeds only (P2.6): keep items whose title, summary or categories match
     # (case-insensitive; categories appear as "category:<name>").
     match: str | None = None
