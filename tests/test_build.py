@@ -16,6 +16,8 @@ def test_build_writes_site_with_identical_json_and_js(tmp_path):
         "assets/style.css",
         "assets/fonts/PublicSans-Variable.ttf",
         "assets/fonts/OFL.txt",
+        "assets/vendor/chart.umd.min.js",
+        "assets/vendor/CHART-LICENSE.txt",
         "data.json",
         "data.js",
     }

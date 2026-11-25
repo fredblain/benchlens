@@ -48,6 +48,17 @@
   </section>
 </div>
 
+<section id="profiles" aria-labelledby="profiles-h">
+  <h2 id="profiles-h">Profiles</h2>
+  <p class="lead">Each system's score per task family, as a share of the best score any tracked system reached on that family's benchmarks. A family is drawn on the radar once it has at least two active benchmarks.</p>
+  <div class="row" id="radar-pick"></div>
+  <div class="profiles">
+    <div class="radar-box" id="radar-box"></div>
+    <div class="table-x" id="profile-table"></div>
+  </div>
+  <div class="note" id="radar-off"></div>
+</section>
+
 <section id="requirements" aria-labelledby="req-h">
   <h2 id="req-h">Find models that fit</h2>
   <p class="lead">Say what you need. The list shows which models qualify, how they rank on the benchmarks they share, and what could not be checked. Everything runs in your browser.</p>
@@ -130,6 +141,7 @@
   <div id="changes"></div>
 </section>
 </div>
+<script src="assets/vendor/chart.umd.min.js"></script>
 <script src="data.js"></script>
 <script src="assets/app.js"></script>
 </body>

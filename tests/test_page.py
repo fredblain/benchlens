@@ -502,3 +502,93 @@ def test_next_steps_show_access_and_links_for_every_model(tmp_path):
         in api["sentence"]
     )
     assert "not legal advice" in out["notice"]
+
+
+# P5.1: radar of family profiles (D3a, D5).
+RADAR = """
+const f = document.getElementById("f");
+f.onload = () => {
+  const d = f.contentDocument;
+  const canvas = d.querySelector("#radar-box canvas");
+  const table = [...d.querySelectorAll("#profile tbody tr")].map((tr) => [...tr.children].map((c) => c.textContent));
+  const off = d.getElementById("radar-off").textContent;
+  const notYet = [...d.querySelectorAll("#radar-not-yet li")].map((li) => li.textContent);
+  document.getElementById("out").textContent = JSON.stringify({
+    radar: canvas ? JSON.parse(canvas.dataset.series) : null, table, off, notYet,
+  });
+};
+"""
+
+
+def radar_data():
+    tb = next(b for b in DATA["benchmarks"] if b.id == "terminal-bench-4-1")
+    cz = next(b for b in DATA["benchmarks"] if b.id == "commit0")
+    extra = [
+        type(tb).model_validate({**tb.model_dump(mode="json", exclude_none=True),
+                                 "id": "term-two", "name": "Term Two", "lineage": "term-two"}),
+        type(cz).model_validate({**cz.model_dump(mode="json", exclude_none=True),
+                                 "id": "build-two", "name": "Build Two", "lineage": "build-two"}),
+    ]  # fmt: skip
+    board = next(r for r in DATA["results"] if r.benchmark_id == "swe-bench-verified")
+    row = board.model_dump(mode="json", exclude_none=True)
+    models = [
+        Model.model_validate(
+            {"id": m, "name": n, "provider": "x", "open_weights": False}
+        )
+        for m, n in (("sys-a", "System A"), ("sys-b", "System B"))
+    ]
+    scores = {
+        "sys-a": {"swe-bench-verified": 76.0, "swe-bench-pro": 50.0, "terminal-bench-4-1": 10.0, "term-two": 12.0},
+        "sys-b": {"swe-bench-verified": 30.0, "swe-bench-pro": 20.0, "terminal-bench-4-1": 65.0,
+                  "term-two": 80.0, "commit0": 18.0},
+    }  # fmt: skip
+    by_id = {b.id: b for b in [*DATA["benchmarks"], *extra]}
+    results = [
+        Result.model_validate({**row, "model_id": m, "benchmark_id": b, "benchmark_version": by_id[b].version,
+                               "metric": by_id[b].primary_metric, "score": s, "split": None,
+                               "source_url": f"https://example.org/{b}"})
+        for m, per in scores.items() for b, s in per.items()
+    ]  # fmt: skip
+    return {
+        **DATA,
+        "benchmarks": [*DATA["benchmarks"], *extra],
+        "models": [*DATA["models"], *models],
+        "results": [*DATA["results"], *results],
+    }
+
+
+@needs_browser
+def test_radar_shows_different_shapes_and_gaps(tmp_path):
+    build(radar_data(), tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, RADAR, "#v=1&m=sys-a,sys-b")
+    radar = out["radar"]
+    assert radar["labels"] == [
+        "Issue resolution",
+        "Build from a specification",
+        "Terminal and environment",
+    ]
+    series = {s["key"].split("~")[0]: s for s in radar["series"]}
+    a, b = series["sys-a"]["data"], series["sys-b"]["data"]
+    assert a[2] is not None and a[1] is None  # A has no build result: a gap, not a zero
+    assert series["sys-a"]["coverage"][1] == [0, 2]
+    assert max(range(3), key=lambda i: a[i] or 0) == 0  # A: issue resolution
+    assert max(range(3), key=lambda i: b[i] or 0) == 2  # B: terminal
+    assert series["sys-b"]["coverage"][1] == [1, 2]
+    rows = {r[0].strip(): r for r in out["table"]}
+    a_row = next(v for k, v in rows.items() if k.startswith("System A"))
+    assert a_row[2].startswith("— · 0/2")
+    assert a_row[1].startswith(f"{round(a[0])}% · 2/2")
+
+
+@needs_browser
+def test_radar_explains_why_it_is_missing_on_real_data(tmp_path):
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, RADAR)
+    assert out["radar"] is None
+    assert (
+        "needs at least 3 families with 2 or more benchmarks; today 1 qualifies"
+        in out["off"]
+    )
+    assert len(out["notYet"]) == 4
+    assert all("(1 active benchmark)" in x for x in out["notYet"])
+    assert out["table"]  # the table is always there
