@@ -29,6 +29,10 @@ SAMPLE = {
             "homepage": "https://example.org/bench",
             "lineage": "example-bench",
             "primary_metric": "resolve_rate",
+            "contamination_resistant": False,
+            "horizon": "multi-step",
+            "interaction": "autonomous",
+            "quality_metrics": {"pass^k": "reliability"},
         }
     ],
     "models": [
@@ -119,6 +123,7 @@ def test_misspelt_field_fails(tmp_path):
         ({"score": 140}, "line 1: score: Input should be less than or equal to 100"),
         ({"ci_low": 60.0}, "line 1: -: Value error, ci_low: 60.0 is above score 50.0"),
         ({"metric": "pass@k"}, "line 1: -: Value error, k: pass@k needs k"),
+        ({"metric": "pass^k"}, "line 1: -: Value error, k: pass^k needs k"),
         ({"model_id": "nope"}, "line 1: model_id: unknown 'nope'"),
     ],
 )

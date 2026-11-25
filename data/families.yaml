@@ -1,0 +1,41 @@
+- id: issue-resolution
+  name: Issue resolution
+  description: Fix a reported bug in an existing repo.
+  axis_order: 1
+- id: feature-evolution
+  name: Feature work and evolution
+  description: Add or change behaviour in an existing codebase, possibly over many steps.
+  axis_order: 2
+- id: build-from-spec
+  name: Build from a specification
+  description: Create a program or library from a spec.
+  axis_order: 3
+- id: terminal-environment
+  name: Terminal and environment
+  description: Set up, configure and operate a system through the shell.
+  axis_order: 4
+- id: codebase-understanding
+  name: Codebase understanding
+  description: Answer questions about an unfamiliar repo.
+  axis_order: 5
+- id: testing
+  name: Testing
+  description: Write tests that catch real bugs.
+  axis_order: 6
+- id: performance
+  name: Performance engineering
+  description: Make existing code faster without breaking it.
+  axis_order: 7
+- id: frontend-apps
+  name: Front-end and apps
+  description: Build or fix interfaces judged visually or by behaviour.
+  axis_order: 8
+- id: data-ml-science
+  name: Data, ML and scientific code
+  description: Analysis, ML experiments, research code.
+  axis_order: 9
+- id: function-level
+  name: Function-level baseline
+  description: Write a single function.
+  axis_order: 10
+  on_radar: false

@@ -18,7 +18,9 @@ from pydantic import (
 from landscape.identity import index_errors
 
 Id = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9.-]*$")]
-Metric = Literal["resolve_rate", "pass@1", "pass@k", "mean@k"]
+Metric = Literal["resolve_rate", "pass@1", "pass@k", "mean@k", "worst@k", "pass^k"]
+K_METRICS = ("pass@k", "mean@k", "worst@k", "pass^k")
+Quality = Literal["reliability", "code_quality", "integrity", "efficiency"]  # D3f
 
 
 class Strict(BaseModel):
@@ -52,6 +54,12 @@ class Benchmark(Entity):
     tags: list[str] = []
     lineage: str
     primary_metric: Metric
+    # D3e: how the benchmark is built; tags and filters, never families
+    contamination_resistant: bool
+    horizon: Literal["single-step", "multi-step", "long-horizon"]
+    interaction: Literal["autonomous", "simulated-user"]
+    # D3f: which reported metrics measure which quality
+    quality_metrics: dict[Metric, Quality] = {}
 
 
 class LocalRuntime(Strict):
@@ -127,11 +135,11 @@ class Result(Strict):
 
     @model_validator(mode="after")
     def _consistent(self):
-        needs_k = self.metric in ("pass@k", "mean@k")
+        needs_k = self.metric in K_METRICS
         if needs_k and self.k is None:
             raise ValueError(f"k: {self.metric} needs k")
         if not needs_k and self.k is not None:
-            raise ValueError("k: only allowed with pass@k or mean@k")
+            raise ValueError(f"k: only allowed with {', '.join(K_METRICS)}")
         if self.ci_low is not None and self.ci_low > self.score:
             raise ValueError(f"ci_low: {self.ci_low} is above score {self.score}")
         if self.ci_high is not None and self.ci_high < self.score:
