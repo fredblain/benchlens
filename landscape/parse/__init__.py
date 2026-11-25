@@ -1,0 +1,127 @@
+"""Parsers (P3.1): a source's latest snapshot becomes candidate Result rows. Never data/.
+
+Each board module turns a snapshot into Raw rows, spelled as the source spells them.
+`resolve()` maps names through the alias tables (P1.3). A row whose model or
+scaffold is unknown is held, and the name goes to unresolved.yaml for review.
+"""
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import yaml
+from pydantic import ValidationError
+
+from landscape.identity import Resolver, UnknownName
+from landscape.parse import mle_bench, swe_bench, terminal_bench
+from landscape.schema import Result
+
+PARSERS = {
+    "swe-bench-leaderboards": swe_bench.parse,
+    "terminal-bench": terminal_bench.parse,
+    "mle-bench": mle_bench.parse,
+}
+
+
+@dataclass
+class Raw:
+    model: str | list[str]  # a list means a multi-model system (held, D1)
+    fields: dict  # every Result field except model_id and scaffold_id
+    scaffold: str | None = None  # as spelled by the source
+    scaffold_id: str | None = None  # when the parser already knows the canonical id
+
+
+@dataclass
+class Parsed:
+    candidates: list[Result] = field(default_factory=list)
+    held: dict[tuple[str, str], int] = field(
+        default_factory=dict
+    )  # (kind, name) -> rows
+    invalid: list[str] = field(default_factory=list)
+
+
+def latest_snapshot(root: Path, source_id: str) -> tuple[Path, dict] | None:
+    metas = sorted((root / source_id).glob("*.meta.json"))
+    if not metas:
+        return None
+    meta_path = metas[-1]
+    day = meta_path.name.removesuffix(".meta.json")
+    [content] = [p for p in meta_path.parent.glob(f"{day}.*") if p != meta_path]
+    return content, json.loads(meta_path.read_text())
+
+
+def resolve(raws: list[Raw], data: dict) -> Parsed:
+    models = Resolver("model", data["models"])
+    scaffolds = Resolver("scaffold", data["scaffolds"])
+    out = Parsed()
+
+    def hold(kind: str, name: str) -> None:
+        out.held[(kind, name)] = out.held.get((kind, name), 0) + 1
+
+    for raw in raws:
+        if isinstance(raw.model, list):
+            hold("multi-model", " + ".join(raw.model))
+            continue
+        ids = {}
+        for kind, resolver, name in (
+            ("model", models, raw.model),
+            ("scaffold", scaffolds, raw.scaffold),
+        ):
+            if kind == "scaffold" and raw.scaffold_id:
+                ids[kind] = raw.scaffold_id
+                continue
+            try:
+                ids[kind] = resolver.resolve(name or "")
+            except UnknownName:
+                hold(kind, name or "(none)")
+        if len(ids) < 2:
+            continue
+        try:
+            out.candidates.append(
+                Result.model_validate(
+                    {
+                        **raw.fields,
+                        "model_id": ids["model"],
+                        "scaffold_id": ids["scaffold"],
+                    }
+                )
+            )
+        except ValidationError as e:
+            first = e.errors()[0]
+            out.invalid.append(f"{raw.model}: {first['loc']}: {first['msg']}")
+    return out
+
+
+def parse_source(source, data: dict, snapshots: Path) -> Parsed | None:
+    found = latest_snapshot(snapshots, source.id)
+    if found is None:
+        return None
+    content_path, meta = found
+    raws = PARSERS[source.id](
+        content_path.read_bytes(), source, meta["fetched_at"][:10]
+    )
+    return resolve(raws, data)
+
+
+def write_candidates(path: Path, rows: list[Result]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lines = [json.dumps(r.model_dump(mode="json", exclude_none=True)) for r in rows]
+    path.write_text("".join(line + "\n" for line in lines))
+
+
+def update_unresolved(path: Path, source_id: str, held: dict, today: str) -> None:
+    """Replace this source's entries; keep other sources' and each name's first_seen."""
+    old = (yaml.safe_load(path.read_text()) or []) if path.exists() else []
+    first_seen = {(e["kind"], e["name"], e["source"]): e["first_seen"] for e in old}
+    entries = [e for e in old if e["source"] != source_id]
+    for (kind, name), rows in sorted(held.items(), key=lambda kv: (-kv[1], kv[0])):
+        entries.append(
+            {
+                "kind": kind,
+                "name": name,
+                "source": source_id,
+                "rows": rows,
+                "first_seen": first_seen.get((kind, name, source_id), today),
+            }
+        )
+    path.write_text(yaml.safe_dump(entries, sort_keys=False, allow_unicode=True))

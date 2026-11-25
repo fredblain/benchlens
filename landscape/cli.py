@@ -5,6 +5,7 @@ from pathlib import Path
 
 from landscape.discover import add_to_inbox, load_seen, new_items, recent, save_seen
 from landscape.fetch import FetchError, fetch, latest_meta, save_snapshot
+from landscape.parse import PARSERS, parse_source, update_unresolved, write_candidates
 from landscape.schema import load_and_validate, load_sources
 
 
@@ -93,6 +94,42 @@ def discover(args) -> int:
     return 1 if failed else 0
 
 
+def parse(args) -> int:
+    data, errors = load_and_validate(args.data, args.sources)
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+    by_id = {s.id: s for s in data["sources"]}
+    if args.all:
+        targets = [s for s in data["sources"] if s.enabled and s.id in PARSERS]
+    elif args.source in by_id and args.source in PARSERS:
+        targets = [by_id[args.source]]
+    else:
+        print(
+            f"no parser for '{args.source}'; parsers: {', '.join(PARSERS)}",
+            file=sys.stderr,
+        )
+        return 1
+    today = date.today().isoformat()
+    bad = 0
+    for source in targets:
+        parsed = parse_source(source, data, args.snapshots)
+        if parsed is None:
+            print(f"{source.id}: no snapshot yet (run `landscape fetch {source.id}`)")
+            continue
+        write_candidates(args.candidates / f"{source.id}.jsonl", parsed.candidates)
+        update_unresolved(args.unresolved, source.id, parsed.held, today)
+        held = sum(parsed.held.values())
+        print(
+            f"{source.id}: {len(parsed.candidates)} candidates, {held} held "
+            f"({len(parsed.held)} unknown names), {len(parsed.invalid)} invalid"
+        )
+        for problem in parsed.invalid:
+            print(f"  invalid: {problem}", file=sys.stderr)
+        bad += len(parsed.invalid)
+    return 1 if bad else 0
+
+
 def _size(content: bytes) -> str:
     n = len(content)
     return f"{n / 1e6:.1f} MB" if n >= 1e6 else f"{n / 1e3:.0f} KB"
@@ -123,7 +160,21 @@ def main(argv: list[str] | None = None) -> int:
     )
     d.set_defaults(run=discover)
 
+    pa = commands.add_parser(
+        "parse", help="snapshots -> candidate rows + unresolved names"
+    )
+    pa.add_argument("source", nargs="?", help="a source id with a parser")
+    pa.add_argument(
+        "--all", action="store_true", help="every enabled source with a parser"
+    )
+    pa.add_argument("--data", type=Path, default=Path("data"))
+    pa.add_argument("--sources", type=Path, default=Path("sources.yaml"))
+    pa.add_argument("--snapshots", type=Path, default=Path("snapshots"))
+    pa.add_argument("--candidates", type=Path, default=Path("candidates"))
+    pa.add_argument("--unresolved", type=Path, default=Path("unresolved.yaml"))
+    pa.set_defaults(run=parse)
+
     args = parser.parse_args(argv)
-    if args.command == "fetch" and bool(args.source) == args.all:
-        parser.error("fetch: give one source id or --all")
+    if args.command in ("fetch", "parse") and bool(args.source) == args.all:
+        parser.error(f"{args.command}: give one source id or --all")
     return args.run(args)
