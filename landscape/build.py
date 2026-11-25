@@ -1,0 +1,111 @@
+"""`landscape build` (P4.1): data/ -> site/, a static page that opens with no server.
+
+site/data.json holds everything the page needs, denormalised. site/data.js holds
+the same data as `window.LANDSCAPE = …;`, because a page opened from the
+filesystem (file://) may not fetch() a JSON file but may load a script. The
+canonical flags (D17, D3c) are computed here so the page never re-implements them.
+Output is deterministic: the same data gives byte-identical files.
+"""
+
+import json
+import shutil
+from pathlib import Path
+
+from landscape.conflicts import canonical, comparison_key, find_conflicts, group
+
+WEB = Path(__file__).parent / "web"
+SCHEMA_VERSION = 1
+
+
+def _dump(entity) -> dict:
+    return entity.model_dump(mode="json", exclude_none=True)
+
+
+def _results(results: list) -> list[dict]:
+    groups = group(results)
+    latest = {id(r) for rows in groups.values() for r in rows}
+    best = {key: canonical(rows) for key, rows in groups.items()}
+    best_no_self = {
+        key: canonical(rows, hide_self=True) for key, rows in groups.items()
+    }
+    gaps = {c.key: c.gap for c in find_conflicts(results)}
+    out = []
+    for r in results:
+        key = comparison_key(r)
+        row = _dump(r)
+        row["system"] = " · ".join(filter(None, [r.model_id, r.effort, r.scaffold_id]))
+        row["latest"] = id(r) in latest
+        row["canonical"] = best[key] is r
+        row["canonical_no_self"] = best_no_self[key] is r
+        row["conflict_gap"] = gaps.get(key)
+        out.append(row)
+    return sorted(
+        out,
+        key=lambda x: (
+            x["benchmark_id"],
+            x["system"],
+            x["metric"],
+            x.get("split") or "",
+            x["date_reported"],
+            x["source_url"],
+        ),
+    )
+
+
+def site_data(data: dict) -> dict:
+    families = {f.id: f for f in data["families"]}
+    models = {m.id: m for m in data["models"]}
+    benchmarks = []
+    for b in sorted(data["benchmarks"], key=lambda b: b.id):
+        row = _dump(b)
+        row["family_name"] = families[b.family].name
+        benchmarks.append(row)
+    model_rows = []
+    for m in sorted(data["models"], key=lambda m: m.id):
+        row = _dump(m)
+        if m.base_model:
+            row["base_model_name"] = models[m.base_model].name
+        model_rows.append(row)
+    dates = [r.date_fetched for r in data["results"]]
+    dates += [a.as_of for a in data["access"]]
+    w = data["watchlist"]
+    return {
+        "meta": {
+            "schema_version": SCHEMA_VERSION,
+            "as_of": max(dates).isoformat() if dates else None,
+            "counts": {
+                k: len(data[k])
+                for k in ("families", "benchmarks", "models", "scaffolds", "access")
+            }
+            | {"results": len(data["results"])},
+        },
+        "families": [
+            _dump(f) for f in sorted(data["families"], key=lambda f: f.axis_order)
+        ],
+        "benchmarks": benchmarks,
+        "models": model_rows,
+        "scaffolds": [_dump(s) for s in sorted(data["scaffolds"], key=lambda s: s.id)],
+        "access": [_dump(a) for a in sorted(data["access"], key=lambda a: a.id)],
+        "watchlist": w.model_dump(mode="json"),
+        "sources": [
+            {k: getattr(s, k) for k in ("id", "name", "kind", "trust")}
+            | {"url": str(s.url)}
+            for s in sorted(data.get("sources", []), key=lambda s: s.id)
+        ],
+        "results": _results(data["results"]),
+    }
+
+
+def build(data: dict, out: Path) -> dict[str, int]:
+    """Write site/ from validated data; returns file sizes in bytes."""
+    payload = json.dumps(site_data(data), sort_keys=True, ensure_ascii=False, indent=1)
+    if out.exists():
+        shutil.rmtree(out)
+    shutil.copytree(WEB, out)
+    (out / "data.json").write_text(payload + "\n")
+    (out / "data.js").write_text(f"window.LANDSCAPE = {payload};\n")
+    return {
+        str(p.relative_to(out)): p.stat().st_size
+        for p in sorted(out.rglob("*"))
+        if p.is_file()
+    }

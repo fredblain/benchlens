@@ -1,0 +1,62 @@
+import json
+from pathlib import Path
+
+from landscape.build import build, site_data
+from landscape.conflicts import find_conflicts, group
+from landscape.schema import load_and_validate
+
+DATA = load_and_validate(Path("data"), Path("sources.yaml"))[0]
+
+
+def test_build_writes_site_with_identical_json_and_js(tmp_path):
+    files = build(DATA, tmp_path / "site")
+    assert set(files) == {"index.html", "assets/app.js", "data.json", "data.js"}
+    js = (tmp_path / "site" / "data.js").read_text()
+    assert js.startswith("window.LANDSCAPE = ") and js.endswith(";\n")
+    from_js = json.loads(js.removeprefix("window.LANDSCAPE = ").removesuffix(";\n"))
+    from_json = json.loads((tmp_path / "site" / "data.json").read_text())
+    assert from_js == from_json
+    assert from_json["meta"]["counts"]["results"] == len(DATA["results"])
+    html = (tmp_path / "site" / "index.html").read_text()
+    assert '<script src="data.js">' in html  # file:// can load a script, not fetch()
+
+
+def test_two_builds_are_byte_identical(tmp_path):
+    build(DATA, tmp_path / "a")
+    build(DATA, tmp_path / "b")
+    for name in ("data.json", "data.js"):
+        assert (tmp_path / "a" / name).read_bytes() == (
+            tmp_path / "b" / name
+        ).read_bytes()
+
+
+def test_build_removes_stale_files(tmp_path):
+    out = tmp_path / "site"
+    out.mkdir()
+    (out / "old.html").write_text("stale")
+    build(DATA, out)
+    assert not (out / "old.html").exists()
+
+
+def test_canonical_flags_match_conflicts():
+    board = DATA["results"][0]
+    vendor = type(board).model_validate(
+        {
+            **board.model_dump(),
+            "score": board.score + 3,
+            "reported_by": "self",
+            "source_type": "blog",
+            "source_url": "https://example.org/launch",
+        }
+    )
+    results = [*DATA["results"], vendor]
+    rows = site_data({**DATA, "results": results})["results"]
+    groups = group(results)
+    assert sum(r["canonical"] for r in rows) == len(groups)  # one per comparison
+    [c] = find_conflicts(results)
+    pair = [r for r in rows if r["conflict_gap"] is not None]
+    assert [r["conflict_gap"] for r in pair] == [c.gap, c.gap]
+    by_source = {r["reported_by"]: r for r in pair}
+    assert by_source[board.reported_by]["canonical"] is (c.canonical is board)
+    assert by_source["self"]["canonical_no_self"] is False
+    assert all(r["system"].startswith(r["model_id"]) for r in rows)

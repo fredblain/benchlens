@@ -11,6 +11,7 @@ from landscape.accept import (
     remember_rejections,
     select,
 )
+from landscape.build import build
 from landscape.conflicts import corroborated, find_conflicts
 from landscape.diff import (
     build_report,
@@ -258,6 +259,22 @@ def accept_changes(args) -> int:
     return 0
 
 
+def build_site(args) -> int:
+    data, errors = load_and_validate(args.data, args.sources)
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+    files = build(data, args.out)
+    for name, size in files.items():
+        print(f"  {name}  {_size_n(size)}")
+    print(f"built {args.out}/ ({len(files)} files); open {args.out}/index.html")
+    return 0
+
+
+def _size_n(n: int) -> str:
+    return f"{n / 1e3:.0f} KB" if n >= 1e3 else f"{n} B"
+
+
 def _size(content: bytes) -> str:
     n = len(content)
     return f"{n / 1e6:.1f} MB" if n >= 1e6 else f"{n / 1e3:.0f} KB"
@@ -305,6 +322,12 @@ def main(argv: list[str] | None = None) -> int:
     di.add_argument("--out", type=Path, default=Path("CHANGES.md"))
     di.add_argument("--rejected", type=Path, default=Path("review/rejected.txt"))
     di.set_defaults(run=diff)
+
+    b = commands.add_parser("build", help="data/ -> site/ (static page, no server)")
+    b.add_argument("--data", type=Path, default=Path("data"))
+    b.add_argument("--sources", type=Path, default=Path("sources.yaml"))
+    b.add_argument("--out", type=Path, default=Path("site"))
+    b.set_defaults(run=build_site)
 
     ac = commands.add_parser("accept", help="merge ticked CHANGES.md lines into data/")
     ac.add_argument("--dry-run", action="store_true", help="show, write nothing")
