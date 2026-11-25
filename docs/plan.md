@@ -1,0 +1,255 @@
+# Agentic Coding Landscape — Build Plan
+
+Nov 25, 2026 · Fred Blain
+
+The project is built in 9 phases (0–8), and no step runs until you have confirmed its configuration. Phases 0–6 give a working, publishable tracker; 7–8 add the teaching layer and publishing polish.
+
+## How to use this plan
+
+Every step follows the same five-beat gate. Claude Code enforces it through a rule in `CLAUDE.md` and a small project skill (`/next-step`, built in Phase 0).
+
+1. **Config.** Claude Code prints the step's config block: the choices it is about to make, with defaults.
+2. **Confirm.** You reply `ok`, or edit values. Nothing is written before this.
+3. **Run.** Claude Code executes in plan mode first, then applies the change.
+4. **Check.** The step's done-when test runs (a command, a validation, or a page you look at).
+5. **Commit.** One commit per step, message prefixed with the step id (e.g. `P2.3 fetcher: terminal-bench`).
+
+Each step below uses this template:
+
+```yaml
+step: P2.3
+goal: Fetch Terminal-Bench 2.0 results
+config:            # what you confirm
+  source_id: terminal-bench-2
+  method: hf-dataset   # hf-dataset | json-api | html | llm-extract
+  cadence: manual
+done_when: uv run landscape fetch terminal-bench-2 writes a dated snapshot
+commit: "P2.3 fetcher: terminal-bench-2"
+```
+
+This file lives in the repo as `docs/plan.md`, with a checkbox per step. `/next-step` reads the first unticked step, prints its config, and waits.
+
+## Decisions to lock before building
+
+Ten decisions shape the code; each has a recommended default. They are kept in `docs/decisions.md`, which is the authoritative version if the two files ever differ.
+
+| # | Decision | Recommended default | Why |
+| --- | --- | --- | --- |
+| D1 | Unit of comparison | System = model + effort setting + scaffold; views can aggregate to model | Scaffold changes scores; it can't be recovered later |
+| D2 | Self-reported vendor numbers | Include, flagged; a filter hides them | Coverage for discovery, rigour on demand |
+| D3 | Radar axes | One axis per capability family; click an axis to drill down to its benchmarks | Stable shape; per-benchmark axes leave holes |
+| D4 | History | Store every dated result from day one; show trends in v2 | Free via git; can't be backfilled reliably |
+| D5 | Score normalisation for radar | Min-max per benchmark over current systems, family = mean of available benchmarks, coverage shown on the axis | Simple, explainable to students |
+| D6 | Language and environment | Python 3.12 with uv | Matches your teaching stack; one lockfile |
+| D7 | Data format | YAML for curated entities, JSON Lines for results, pydantic validation | Hand-editable where you curate, diffable everywhere |
+| D8 | Page tech | Static HTML + vanilla JS + Chart.js; no framework | Same spirit as LoopLab; no build toolchain |
+| D9 | LLM extraction engine | Claude Code headless (`claude -p`); local Ollama as fallback | Strong at messy tables; Ollama for free reruns |
+| D10 | Repo and URL | Own repo, published under your GitHub Pages site | Keeps the data history separate from the website repo |
+
+Open question for D10: the exact path (e.g. a research section next to `edu/looplab`).
+
+## Tools and skills map
+
+Decisions and research stay in Claude chat; everything that touches the repo happens in Claude Code. The skills that matter most are frontend-design, skill-creator, ponytail, and four project skills you create yourself.
+
+### Where each kind of work happens
+
+| Work | Where | How |
+| --- | --- | --- |
+| Decisions, benchmark research, reviewing this plan | Claude chat (a Project) | Web search, the chat doc as decisions log |
+| Turning a phase into concrete files | Claude Code | Plan mode, one step at a time |
+| Writing code, fetchers, page | Claude Code | Terminal or claudecode.nvim |
+| Messy-source extraction during updates | Claude Code headless | `claude -p` with the `extract-results` skill |
+| Reviewing what changed | You | `CHANGES.md` + `git diff` |
+
+### Handoff between chat and Claude Code
+
+- Phase 0: files are carried by hand. Decisions made in chat are written into `docs/decisions.md`.
+- From Phase 1: the chat conversation is linked to this project folder through the Claude desktop app ("Add folder"), so it can read and update `docs/` directly.
+- Claude Code writes design questions it cannot settle into `docs/open-questions.md`; answers go into `docs/decisions.md`.
+
+### Existing skills to use
+
+| Skill | Source | Use it for | Phase |
+| --- | --- | --- | --- |
+| frontend-design | Anthropic | A deliberate visual direction for the page, so it doesn't look like a template | 4–5 |
+| skill-creator | Anthropic | Writing and testing the four project skills below | 0, 2, 3, 6 |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | Community (MIT) | Keeping the codebase small: reuse stdlib and native browser features before adding code or dependencies | All |
+| /ponytail-review | Comes with ponytail | One-line report of what can be deleted in each diff, ending with a net line count | Each commit |
+
+### Ponytail: what it is and how to install it
+
+Ponytail makes Claude Code climb a ladder before writing anything: skip it, reuse existing code, use the stdlib or a native platform feature, then write the minimum. It keeps validation, error handling, security and accessibility off the chopping block.
+
+An independent JetBrains test over 80 paired tasks measured about 15% less code and 10% lower cost, against advertised figures of 54% and 20%, with no detectable quality difference ([JetBrains](https://blog.jetbrains.com/ai/2026/07/ponytail-skill-claude-tested/)). Savings concentrate on tasks where the agent would over-build.
+
+Install it as a plugin, not as a copied SKILL.md: in the JetBrains test, the plain skill self-activated zero times in ten sessions. Send these as two separate prompts in Claude Code, with Node on your PATH ([guide](https://skillselion.com/guides/ponytail-skill-claude-code-guide)):
+
+```
+/plugin marketplace add DietrichGebert/ponytail
+/plugin install ponytail@ponytail
+```
+
+`/ponytail-review` ignores correctness and security bugs, so it complements a normal review rather than replacing it.
+
+### Project skills to create (with skill-creator)
+
+| Skill | What it does | Created in |
+| --- | --- | --- |
+| `next-step` | Reads `docs/plan.md`, prints the next step's config block, waits for confirmation | P0.4 |
+| `add-source` | Registers a new leaderboard in `sources.yaml` and scaffolds its fetcher and test | P2.1 |
+| `extract-results` | Turns an unstructured page (model card, blog, paper table) into schema-valid result rows, each with its source URL and the cell it came from | P3.2 |
+| `landscape-update` | Runs fetch, normalise, diff; summarises what is new for your review | P6.1 |
+
+### Claude Code features to set up
+
+- **`CLAUDE.md`**: stack, folder layout, the gate rule, and "never edit `data/` without showing a diff".
+- **Plan mode**: every step starts there.
+- **A hook** that runs schema validation and tests after edits, so broken data never reaches a commit.
+
+## Target architecture and repo layout
+
+The tool is a local Python pipeline with three stages and one human gate. It runs on your laptop, writes a static site, and you push that site when you're happy.
+
+```
+Collect (Phase 2):      Sources (sources.yaml) -> Fetch -> Snapshots (dated raw files)
+Curate  (Phase 3):      Parse + LLM extract -> YOU REVIEW (CHANGES.md) -> Data (data/, history in git)
+Publish (Phases 4-8):   Build (landscape build) -> Site (site/, static) -> GitHub Pages (you push)
+```
+
+Fetchers only write raw snapshots; parsed rows become data only after you accept them in `CHANGES.md`.
+
+```text
+agentic-landscape/
+├── CLAUDE.md            # rules for Claude Code, incl. the gate
+├── CHANGES.md           # review report of the latest run
+├── sources.yaml         # registry of sources (P2.1)
+├── docs/                # plan.md, decisions.md, open-questions.md
+├── data/                # reviewed, curated data
+│   ├── families.yaml  benchmarks.yaml  models.yaml  scaffolds.yaml
+│   └── results.jsonl
+├── snapshots/           # dated raw fetches, the evidence behind each number
+├── landscape/           # Python package: schema, fetch/, parse/, build, cli
+├── site/                # generated page: index.html, data.json, assets/
+├── tests/
+└── .claude/skills/      # next-step, add-source, extract-results, landscape-update
+```
+
+Commit `snapshots/` so every number traces back to the raw page; move it to Git LFS or ignore it if it grows large.
+
+## Phase 0 — Repository and environment setup
+
+Phase 0 ends with an empty but working repo: tooling installed, `CLAUDE.md` written, and the gate skill running. No project code yet.
+
+- [x] **P0.1 Create the repo.** Confirm: repo name (e.g. `agentic-landscape`), public or private, licence for code (MIT) and for data (CC BY 4.0). Done when: `git init` done, README stub committed.
+- [x] **P0.2 Python environment.** Confirm: Python 3.12, uv, dev tools (ruff, pytest). Done when: `uv run pytest` passes on an empty test.
+- [x] **P0.3 Write `CLAUDE.md`.** Confirm: stack (D6–D8), folder layout (see architecture), the gate rule, "never edit `data/` without a diff", commit convention. Done when: you have read and approved the file.
+- [x] **P0.4 Create `/next-step`.** Confirm: it reads `docs/plan.md`, prints the first unticked step's config block, stops. Built with skill-creator. Done when: running it shows the next unticked step.
+- [x] **P0.5 Install ponytail.** Confirm: mode `full` (default) or `lite` (builds what you asked, then names the lazier option). Done when: `/ponytail-help` responds and a test prompt shows the ladder applied.
+- [x] **P0.6 Validation hook.** Confirm: run `ruff` + `pytest` + schema validation after edits; block commits on failure. Done when: a deliberately broken file is caught.
+- [x] **P0.7 Commit the plan.** Commit `docs/plan.md` and `docs/decisions.md`. Done when: both are in git.
+
+## Phase 1 — Data model and seed data
+
+Phase 1 builds the schema and fills it by hand with about 5 benchmarks and 30 results, before any fetching. A tracker whose data model is right can be fed by anything; one whose model is wrong can't be fixed by better fetchers.
+
+- [ ] **P1.1 Entity schemas.** Confirm the fields of four entities, as pydantic models in `landscape/schema.py`:
+    - `Benchmark`: id, name, family, version, task_count, languages, grading (tests / rubric / llm-judge), status (active / saturating / archived), successor_of, homepage, explainer.
+    - `Model`: id, provider, open_weights, release_date, aliases.
+    - `Scaffold`: id, name, vendor, open_source, aliases.
+    - `Family`: id, name, description (the radar axes, D3).
+    Done when: `uv run landscape validate` passes on empty files.
+- [ ] **P1.2 Result schema.** Confirm: benchmark_id, benchmark_version, split, model_id, effort, scaffold_id, metric (resolve_rate / pass@1 / pass@k / mean@k), score, ci_low, ci_high, n_trials, cost_per_task, time_per_task, reported_by (self / independent / maintainer), source_url, source_type, date_reported, date_fetched. Done when: a sample row validates and a bad one fails with a readable error.
+- [ ] **P1.3 Identity resolution.** Confirm: every model and scaffold has a canonical id plus aliases, so "Opus 5.5", "claude-opus-5-5" and "Claude Opus 5.5" resolve to one id. Unknown names stop the pipeline rather than create new entities. Done when: a test with three alias spellings passes.
+- [ ] **P1.4 Families.** Confirm the radar axes: issue resolution, terminal and environment, long-horizon build, iterative and maintainability, codebase understanding, contamination-resistant (function-level kept as a baseline, not an axis). Done when: `data/families.yaml` exists.
+- [ ] **P1.5 Seed data.** Confirm the starter set: SWE-bench Verified, SWE-Bench Pro, Terminal-Bench 2.0, one long-horizon and one iterative benchmark; 5–8 systems. Entered by hand with sources, which also tests whether the schema fits real numbers. Done when: about 30 rows validate.
+
+## Phase 2 — Source registry and fetchers
+
+Phase 2 makes data arrive automatically from structured sources only. Fetchers never write to `data/` directly: they save dated raw snapshots, and Phase 3 decides what becomes data.
+
+- [ ] **P2.1 Source registry.** Confirm the `sources.yaml` fields: id, name, url, kind (leaderboard / aggregator / model-card / paper / feed), method (hf-dataset / json-api / github / html / llm-extract), benchmarks covered, trust (primary / aggregator / self-reported), enabled. Create the `add-source` skill here. Done when: 3 sources registered.
+- [ ] **P2.2 Fetcher interface.** Confirm: one module per method in `landscape/fetch/`, each returning raw content plus metadata (url, fetched_at, http status, content hash). Snapshots go to `snapshots/<source>/<date>.<ext>`. Done when: a dummy fetcher passes its test.
+- [ ] **P2.3 First structured fetcher.** Confirm the source. Prefer one that publishes data rather than a rendered page, e.g. the Terminal-Bench submissions dataset on Hugging Face or an aggregator's data export. Done when: a dated snapshot is written.
+- [ ] **P2.4 Second and third fetchers.** Confirm sources, one per method type (json-api, github, html). Done when: all three fetch in one command.
+- [ ] **P2.5 Politeness and caching.** Confirm: user agent naming the project, rate limit, skip if content hash unchanged, respect robots.txt, no fetching behind logins. Done when: a second run downloads nothing new.
+- [ ] **P2.6 Discovery feeds.** Confirm 3–5 feeds watched for new models and benchmarks (e.g. arXiv cs.SE search, major lab news pages, aggregator changelogs). These produce a "to look at" list, not data. Done when: the run lists new items since the last run.
+
+## Phase 3 — Normalisation, diff and review
+
+Phase 3 turns snapshots into proposed result rows and shows you a readable diff before anything is merged. This is the human-in-the-loop point that keeps the data trustworthy for research use.
+
+- [ ] **P3.1 Parsers.** Confirm: one parser per source, snapshot in, candidate result rows out, using alias resolution from P1.3. Unknown model or scaffold names go to an `unresolved.yaml` queue for you, never silently into data. Done when: each Phase 2 source yields valid rows.
+- [ ] **P3.2 LLM extraction for messy sources.** Confirm: engine (D9), the prompt contract, and the rule that every extracted row carries its source URL and the exact table cell or sentence it came from. Create the `extract-results` skill here. Done when: one model card produces rows you can verify against the page in under a minute.
+- [ ] **P3.3 Conflict rules.** Confirm what happens when two sources disagree for the same system and benchmark: keep both, mark the primary source as canonical, and surface the gap. The gap is a feature, because it is exactly what explains ranking differences. Done when: a test with two conflicting sources keeps both rows.
+- [ ] **P3.4 Diff report.** Confirm the `CHANGES.md` layout: new systems, new benchmarks, changed scores, conflicts, unresolved names, each line linking to its source. Done when: a run on seed data plus one fetch produces a report you find easy to read.
+- [ ] **P3.5 Accept and merge.** Confirm the review gesture: you tick or delete lines in the report, then `landscape accept` merges ticked rows into `data/results.jsonl`. Done when: an accepted change shows up in `git diff` of the data file and nothing else does.
+
+## Phase 4 — Static page generator
+
+Phase 4 produces a page you could already publish: one HTML file plus one JSON file, built by a single command, with tables before any charts. Charts come in Phase 5 on top of a page that already works.
+
+- [ ] **P4.1 Build command.** Confirm: `landscape build` reads `data/`, writes `site/data.json` (denormalised, everything the page needs) and copies static assets to `site/`. Done when: `site/` opens locally from the filesystem with no server.
+- [ ] **P4.2 Visual direction.** Use the frontend-design skill to settle typography, colour and layout before writing CSS. Confirm: one direction from 2–3 options, plus light and dark mode. Done when: you approve a static mockup.
+- [ ] **P4.3 Page skeleton.** Confirm sections: header with as-of date, filters (family, reported_by, open weights), main view, benchmark directory, sources, changelog. Done when: all sections render from `data.json`.
+- [ ] **P4.4 Results table.** Confirm columns: system (model · effort · scaffold), benchmark, score with CI, reported by, date, source link. Sortable and filterable in plain JS. Done when: sorting and the self-reported filter (D2) work.
+- [ ] **P4.5 Benchmark directory.** Confirm the card fields: family, what a task looks like, grading, status, lineage (successor of), top systems. Done when: every seeded benchmark has a card.
+- [ ] **P4.6 Shareable state.** Confirm: filters and selected systems are kept in the URL hash, so a colleague opens exactly your view. Done when: a copied link reproduces the view.
+
+## Phase 5 — Visualisations: radar, tables, trends
+
+Phase 5 adds four views, each answering one question. The radar compares profiles, but it is never the only view: a table always sits next to it, because a radar's shape depends on axis order and normalisation.
+
+- [ ] **P5.1 Radar: system profiles.** Confirm: axes = families (D3), scores normalised as D5, up to 4 systems overlaid, coverage shown per axis (e.g. "2/4 benchmarks"), missing axes drawn as gaps, not zeros. Fixed axis order shared by all radars. Done when: two systems with different strengths show visibly different shapes.
+- [ ] **P5.2 Radar: same model, different scaffolds.** Confirm: one model, each scaffold as a polygon. This is the view that makes D1 visible to students. Done when: a model with two or more scaffolds renders.
+- [ ] **P5.3 Disagreement view.** Confirm: for one benchmark, the same system's score as reported by each source, side by side, with who reported it and when. Done when: the SWE-bench Verified case (self-reported vs independent vs official) renders.
+- [ ] **P5.4 Trends.** Confirm: best score per benchmark over time, one line per benchmark, saturation marked. Can wait until a few update runs have built history (D4). Done when: seed data plus one update shows two points per line.
+- [ ] **P5.5 Accessibility.** Confirm: every chart has a table alternative and text summary; colours meet contrast in both themes. Done when: the page is usable with charts hidden.
+
+## Phase 6 — The update run (monitoring)
+
+Phase 6 wraps Phases 2–4 into one command you run by hand every week or two. Automation stays manual for now; scheduling is a later, separate step.
+
+- [ ] **P6.1 One command.** Confirm: `landscape update` runs fetch → parse → extract → diff, stops at `CHANGES.md` for your review; `landscape accept` then merges, and `landscape build` regenerates the page. Create the `landscape-update` skill so Claude Code can run it and summarise the result in plain words. Done when: a full cycle runs end to end.
+- [ ] **P6.2 Run log.** Confirm: each run appends to `runs.log` (date, sources fetched, rows proposed, accepted, conflicts, failures). Done when: two runs appear in the log.
+- [ ] **P6.3 Failure handling.** Confirm: a source that fails or changes layout is reported and skipped, never blocks the run, and never deletes existing data. Done when: a deliberately broken source produces a warning and the rest completes.
+- [ ] **P6.4 Public changelog.** Confirm: accepted changes become dated entries on the page ("new: Benchmark X v2", "Model Y added on 3 benchmarks"). Done when: the changelog section shows the last run.
+- [ ] **P6.5 Scheduling (optional, later).** Confirm when ready: a scheduled task or a local launchd job that runs `landscape update` and leaves `CHANGES.md` waiting for you. Merging always stays manual. Done when: a scheduled run produces a report without your involvement.
+
+## Phase 7 — Education layer
+
+Phase 7 turns the tracker into something you can teach with: short explanations of what each benchmark measures and why scores disagree. The data model already holds most of it (explainer, lineage, scaffold, reported_by).
+
+- [ ] **P7.1 Benchmark explainers.** Confirm the format per benchmark: 3–5 sentences, one example task described in plain words, what a score of X% means, known caveats (contamination, saturation, version changes). Written and checked in Claude chat, stored in `data/benchmarks.yaml`. Done when: every active benchmark has one.
+- [ ] **P7.2 "Why rankings disagree" page.** Confirm the structure: one section per cause (scaffold, version or split, budget, who reported it, date and contamination), each illustrated with a live example drawn from the data. Done when: each section shows a real case from the data.
+- [ ] **P7.3 Glossary.** Confirm the terms: scaffold, harness, pass@k, resolve rate, contamination, saturation, effort setting. Done when: terms on the page link to the glossary.
+- [ ] **P7.4 Teaching export (optional).** Confirm: a frozen, dated snapshot of the page for a given course week, so slides and exercises refer to fixed numbers. Done when: `landscape snapshot 2027-W06` produces a static copy.
+
+## Phase 8 — Publishing
+
+Phase 8 puts the page online at the URL from D10. Publishing stays a deliberate act by you: the build is local, and pushing is the only step that makes it public.
+
+- [ ] **P8.1 Hosting target.** Confirm: GitHub Pages from this repo's `site/` folder or a `gh-pages` branch, and the final path. Done when: a test page is reachable.
+- [ ] **P8.2 Publish command.** Confirm: `landscape publish` runs validation and build, shows what will change on the live page, and asks before pushing. Done when: a publish updates the live page.
+- [ ] **P8.3 Citation and licence.** Confirm: `CITATION.cff`, data licence on the page, and an as-of date in the header. Done when: GitHub shows a "Cite this repository" button.
+- [ ] **P8.4 Feedback route.** Confirm: a link to GitHub issues for "this number is wrong" reports from colleagues, with a template asking for the source. Done when: a test issue uses the template.
+
+## Risks and open questions
+
+The biggest risk is maintenance: sources change layout and benchmarks change versions faster than one person can follow. The plan answers that with structured sources first, failures that skip instead of block, and review before merge.
+
+| Risk | Mitigation | Where |
+| --- | --- | --- |
+| Leaderboards render with JavaScript or change layout | Prefer published datasets and exports; HTML scraping last; LLM extraction as fallback | P2.3, P3.2 |
+| Model and scaffold names spelled many ways | Canonical ids + aliases; unknown names queued, never invented | P1.3 |
+| Benchmark versions and splits churn | Version and split are part of every result; never mixed in one score | P1.2 |
+| Self-reported numbers dominate some boards | Flagged and filterable; disagreement view makes it visible | D2, P5.3 |
+| Radar shapes mislead | Fixed axis order, coverage shown, table next to every radar | P5.1 |
+| LLM extraction hallucinates a number | Every row carries its source cell; you review before merge | P3.2, P3.5 |
+| Terms of use of some sites | Respect robots.txt and rate limits; link rather than copy where unclear | P2.5 |
+
+Open questions:
+
+- Final URL path (D10).
+- Which long-horizon and iterative benchmarks go into the seed set (P1.5).
+- Whether colleagues should be able to suggest data directly (pull requests) or only report issues (P8.4).
