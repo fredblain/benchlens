@@ -1,0 +1,17 @@
+[project]
+name = "agentic-landscape"
+version = "0.1.0"
+description = "Tracker of agentic coding benchmarks and system results"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
