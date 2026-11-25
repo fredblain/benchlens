@@ -2,7 +2,7 @@
 
 Nov 25, 2026 · Fred Blain
 
-The project is built in 9 phases (0–8), and no step runs until you have confirmed its configuration. Phases 0–6 give a working, publishable tracker; 7–8 add the teaching layer and publishing polish.
+The project is built in 10 phases (0–9), and no step runs until you have confirmed its configuration. Phases 0–6 give a working, publishable tracker; 7–8 add the teaching layer and publishing polish; 9 documents the project for whoever runs or extends it.
 
 ## How to use this plan
 
@@ -259,6 +259,14 @@ Phase 8 puts the page online at the URL from D10. Publishing stays a deliberate 
 - [ ] **P8.2 Publish command.** Confirm: `landscape publish` runs validation and build, shows what will change on the live page, and asks before pushing. Done when: a publish updates the live page.
 - [ ] **P8.3 Citation and licence.** Confirm: `CITATION.cff`, data licence on the page, an as-of date in the header, a privacy statement (no tracking, nothing leaves the browser) and a 'not legal advice' note for licence and data-region information. Done when: GitHub shows a "Cite this repository" button.
 - [ ] **P8.4 Feedback route.** Confirm: a link to GitHub issues for "this number is wrong" reports from colleagues, with a template asking for the source. Done when: a test issue uses the template.
+
+## Phase 9 — Project documentation
+
+Phase 9 documents the project itself, for whoever runs, maintains or extends it (Fred, a colleague taking over, a contributor). Phase 7 explains the *page* to its readers; this phase explains the *repo*. It comes last so it describes what was actually built, not what was planned.
+
+- [ ] **P9.1 README.** Confirm the sections: what the tracker is and isn't (D12), setup, the update cycle in one diagram (fetch → parse → review `CHANGES.md` → accept → build → publish), every `landscape` command with one example, where the page lives, licences and citation. Done when: following the README on a fresh clone runs a full cycle without other help.
+- [ ] **P9.2 Maintainer guide.** Confirm the recipes in `docs/maintaining.md`, each pointing to its command or skill: add a source, a benchmark, a model or an alias; clear `unresolved.yaml` and held benchmarks; read conflicts (D17); handle a failed or changed source; usage-limit waits; lecture snapshots; publishing. Done when: each recipe has been followed once as written.
+- [ ] **P9.3 Data and architecture reference.** Confirm: `docs/data-model.md` with each entity's fields generated from the pydantic schema (so it can't drift, checked by a test), and `docs/architecture.md` with the pipeline, folders and where each decision (D1–D17) is enforced in code. Done when: the generated reference matches the schema and every decision links to its code or is marked "page only".
 
 ## Risks and open questions
 
