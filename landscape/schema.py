@@ -15,7 +15,7 @@ from pydantic import (
     model_validator,
 )
 
-from landscape.identity import index_errors
+from landscape.identity import Resolver, UnknownName, index_errors
 
 Id = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9.-]*$")]
 Metric = Literal[
@@ -295,7 +295,83 @@ def _check_results(
         first_line.setdefault(r.key(), n)
 
 
-def load_and_validate(data_dir: Path) -> tuple[dict[str, list], list[str]]:
+class Preset(Strict):
+    description: str = ""
+    models: list[str]  # plain str so an alias reaches the canonical-id hint
+    scaffolds: list[str] = []
+
+
+class Watchlist(Strict):
+    """D11: the systems the page opens on, plus named presets."""
+
+    models: list[str]
+    scaffolds: list[str] = []  # empty = every scaffold variant of the models
+    presets: dict[str, Preset]
+    default_preset: str
+
+
+def _load_watchlist(path: Path, errors: list[str]) -> Watchlist | None:
+    if not path.exists():
+        errors.append(f"{path.name}: missing")
+        return None
+    try:
+        raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        return Watchlist.model_validate(raw)
+    except yaml.YAMLError as e:
+        errors.append(f"{path.name}: not valid YAML: {e}")
+    except ValidationError as e:
+        for err in e.errors():
+            field = ".".join(str(p) for p in err["loc"]) or "-"
+            errors.append(f"{path.name}: {field}: {err['msg']}")
+    return None
+
+
+def _check_watchlist(w: Watchlist, data: dict[str, list], errors: list[str]) -> None:
+    kinds = {
+        "model": (Resolver("model", data["models"]), {m.id for m in data["models"]}),
+        "scaffold": (
+            Resolver("scaffold", data["scaffolds"]),
+            {s.id for s in data["scaffolds"]},
+        ),
+    }
+
+    def check(where: str, kind: str, ids: list[str]) -> None:
+        resolver, canonical = kinds[kind]
+        for i in ids:
+            if i in canonical:
+                continue
+            try:
+                hint = resolver.resolve(i)
+            except UnknownName:
+                errors.append(f"watchlist.yaml: {where}: unknown {kind} '{i}'")
+                continue
+            errors.append(
+                f"watchlist.yaml: {where}: use canonical id '{hint}' (not '{i}')"
+            )
+
+    check("models", "model", w.models)
+    check("scaffolds", "scaffold", w.scaffolds)
+    for name, p in w.presets.items():
+        check(f"presets.{name}.models", "model", p.models)
+        check(f"presets.{name}.scaffolds", "scaffold", p.scaffolds)
+        for m in p.models:
+            if m not in w.models:
+                errors.append(
+                    f"watchlist.yaml: presets.{name}.models: '{m}' is not in the watchlist"
+                )
+        for sc in p.scaffolds:
+            if w.scaffolds and sc not in w.scaffolds:
+                errors.append(
+                    f"watchlist.yaml: presets.{name}.scaffolds: "
+                    f"'{sc}' is not in the watchlist"
+                )
+    if w.default_preset not in w.presets:
+        errors.append(
+            f"watchlist.yaml: default_preset: no preset named '{w.default_preset}'"
+        )
+
+
+def load_and_validate(data_dir: Path) -> tuple[dict, list[str]]:
     """Load every curated file in data_dir; return the entities and readable errors."""
     errors: list[str] = []
     data = {
@@ -307,4 +383,7 @@ def load_and_validate(data_dir: Path) -> tuple[dict[str, list], list[str]]:
     data["results"] = [r for _, r in rows]
     _check_refs(data, errors)
     _check_results(rows, data, errors)
+    data["watchlist"] = _load_watchlist(data_dir / "watchlist.yaml", errors)
+    if data["watchlist"]:
+        _check_watchlist(data["watchlist"], data, errors)
     return data, errors

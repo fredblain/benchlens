@@ -16,5 +16,7 @@ def main(argv: list[str] | None = None) -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    print("ok: " + ", ".join(f"{len(items)} {key}" for key, items in data.items()))
+    w = data["watchlist"]
+    counts = ", ".join(f"{len(v)} {k}" for k, v in data.items() if isinstance(v, list))
+    print(f"ok: {counts}, watchlist: {len(w.models)} models, {len(w.presets)} presets")
     return 0

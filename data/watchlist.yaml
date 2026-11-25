@@ -1,0 +1,16 @@
+models:
+  - claude-opus-4-6
+  - gemini-3-pro-preview
+  - gpt-5-2-codex
+  - minimax-m2-5
+  - deepseek-r1
+  - claude-opus-4-5
+scaffolds: []  # all scaffold variants of these models (D11)
+presets:
+  research:
+    description: Frontier and open-weight models with the most results.
+    models: [claude-opus-4-6, gemini-3-pro-preview, gpt-5-2-codex, minimax-m2-5, deepseek-r1]
+  teaching:
+    description: Models that show why scaffold and version matter (D1), and open vs closed weights.
+    models: [claude-opus-4-5, gemini-3-pro-preview, minimax-m2-5]
+default_preset: research

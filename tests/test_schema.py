@@ -81,9 +81,18 @@ RESULT = {
 SAMPLE["results"] = [RESULT]
 
 
+WATCHLIST = {
+    "models": ["example-model"],
+    "presets": {"all": {"models": ["example-model"]}},
+    "default_preset": "all",
+}
+
+
 def write(tmp_path, data):
     for key in FILES:
         (tmp_path / f"{key}.yaml").write_text(yaml.safe_dump(data.get(key, [])))
+    watchlist = data.get("watchlist", WATCHLIST)
+    (tmp_path / "watchlist.yaml").write_text(yaml.safe_dump(watchlist))
     rows = data.get("results", [])
     (tmp_path / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     return tmp_path
