@@ -113,3 +113,7 @@ def test_volatile_parts_do_not_count_as_changes(server, tmp_path):
     assert fetch(src, meta).unchanged == "same hash"
     page.write_text('<p>score 51</p><script>{"renderedAt":3}</script>')
     assert fetch(src, meta).unchanged is None
+
+
+def test_unasked_gzip_is_decompressed(server):
+    assert fetch(source(f"{server}/gzipped.json")).content == BODY

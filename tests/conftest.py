@@ -1,3 +1,4 @@
+import gzip
 import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -12,6 +13,17 @@ BODY = b'{"rows": [1, 2, 3]}\n'
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, format, *args):  # keep test output quiet
         pass
+
+    def do_GET(self):
+        if self.path == "/gzipped.json":  # compressed although we never asked
+            body = gzip.compress(BODY)
+            self.send_response(200)
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        super().do_GET()
 
 
 @pytest.fixture

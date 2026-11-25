@@ -194,7 +194,7 @@ class Source(Entity):
     url: HttpUrl
     homepage: HttpUrl | None = None
     kind: Literal["leaderboard", "aggregator", "model-card", "paper", "feed"]
-    method: Literal["hf-dataset", "json-api", "github", "html", "llm-extract"]
+    method: Literal["hf-dataset", "json-api", "github", "html", "llm-extract", "rss"]
     benchmarks: list[Id]
     trust: Literal["primary", "aggregator", "self-reported"]  # D2
     enabled: bool = True
@@ -203,16 +203,19 @@ class Source(Entity):
     # that differs only in those parts counts as unchanged (P2.5). Snapshots keep
     # the content exactly as downloaded.
     volatile: list[str] = []
+    # Feeds only (P2.6): keep items whose title, summary or categories match
+    # (case-insensitive; categories appear as "category:<name>").
+    match: str | None = None
 
-    @field_validator("volatile")
+    @field_validator("volatile", "match")
     @classmethod
-    def _valid_regexes(cls, patterns: list[str]) -> list[str]:
-        for pattern in patterns:
+    def _valid_regexes(cls, value):
+        for pattern in [value] if isinstance(value, str) else value or []:
             try:
                 re.compile(pattern)
             except re.error as e:
                 raise ValueError(f"not a valid regex {pattern!r}: {e}") from None
-        return patterns
+        return value
 
 
 def load_sources(path: Path) -> tuple[list[Source], list[str]]:

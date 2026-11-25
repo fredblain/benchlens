@@ -27,3 +27,48 @@
   benchmarks: [mle-bench]
   trust: primary
   notes: Closed to new submissions since 2026-04-24. Rows are submitted by agent builders (results reported_by self). A separate table of "not directly comparable" submissions follows the main one.
+
+# Discovery feeds (P2.6): a "to look at" list via `landscape discover`, never data.
+- id: arxiv-cs-se
+  name: arXiv cs.SE (new submissions)
+  url: https://rss.arxiv.org/rss/cs.SE
+  kind: feed
+  method: rss
+  benchmarks: []
+  trust: aggregator
+  match: agent|benchmark|SWE-bench|leaderboard|code generation
+  notes: arXiv's API host (export.arxiv.org) disallows all robots; this RSS host has no rules.
+- id: swe-bench-data-changes
+  name: SWE-bench leaderboard data changes (GitHub commits)
+  url: https://api.github.com/repos/SWE-bench/swe-bench.github.io/commits?path=data/leaderboards.json&per_page=20
+  homepage: https://github.com/SWE-bench/swe-bench.github.io
+  kind: feed
+  method: json-api
+  benchmarks: [swe-bench-verified]
+  trust: primary
+  notes: GitHub REST API, unauthenticated (60 requests per hour). GitHub's .atom feeds are disallowed by its robots.txt.
+- id: openai-news
+  name: OpenAI news
+  url: https://openai.com/news/rss.xml
+  kind: feed
+  method: rss
+  benchmarks: []
+  trust: self-reported
+  match: ^Introducing|category:(Research|Product|Publication|API)\b  # launches and research only
+  notes: Feed holds the whole archive (~1,400 items) with a category per item. Customer stories (/business/customer-stories/, no category) are filtered out; revisit if adoption stories become useful.
+- id: deepmind-blog
+  name: Google DeepMind blog
+  url: https://deepmind.google/blog/rss.xml
+  kind: feed
+  method: rss
+  benchmarks: []
+  trust: self-reported
+  match: Gemini|agent|cod(e|ing)|benchmark
+- id: hf-blog
+  name: Hugging Face blog
+  url: https://huggingface.co/blog/feed.xml
+  kind: feed
+  method: rss
+  benchmarks: []
+  trust: aggregator
+  match: agent|benchmark|leaderboard|cod(e|ing)|open model

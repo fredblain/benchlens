@@ -1,7 +1,9 @@
 import argparse
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
+from landscape.discover import add_to_inbox, load_seen, new_items, recent, save_seen
 from landscape.fetch import FetchError, fetch, latest_meta, save_snapshot
 from landscape.schema import load_and_validate, load_sources
 
@@ -23,7 +25,7 @@ def fetch_source(args) -> int:
         print("\n".join(errors), file=sys.stderr)
         return 1
     if args.all:
-        targets = [s for s in sources if s.enabled]
+        targets = [s for s in sources if s.enabled and s.kind != "feed"]
     else:
         by_id = {s.id: s for s in sources}
         source = by_id.get(args.source)
@@ -33,6 +35,9 @@ def fetch_source(args) -> int:
             return 1
         if not source.enabled:
             print(f"{source.id} is disabled in {args.sources}", file=sys.stderr)
+            return 1
+        if source.kind == "feed":
+            print(f"{source.id} is a feed; use `landscape discover`", file=sys.stderr)
             return 1
         targets = [source]
 
@@ -59,6 +64,35 @@ def fetch_source(args) -> int:
     return 1 if failed else 0
 
 
+def discover(args) -> int:
+    sources, errors = load_sources(args.sources)
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+    seen = load_seen(args.state)
+    found, failed = {}, 0
+    for source in [s for s in sources if s.enabled and s.kind == "feed"]:
+        try:
+            items, all_ids = new_items(source, set(seen.get(source.id, [])))
+        except FetchError as e:  # report and carry on with the other feeds
+            print(e, file=sys.stderr)
+            failed += 1
+            continue
+        if source.id not in seen:  # first run for this feed: only recent items
+            since = date.today() - timedelta(days=args.first_run_days)
+            items = recent(items, since.isoformat())
+        found[source.id] = items
+        seen[source.id] = sorted(set(seen.get(source.id, [])) | set(all_ids))
+        for item in items:
+            print(f"{source.id}: {item.date} {item.title}\n    {item.link}")
+    save_seen(args.state, seen)
+    total = sum(len(v) for v in found.values())
+    if total:  # a run with nothing new leaves the inbox untouched
+        add_to_inbox(args.out, date.today().isoformat(), found)
+    print(f"{total} new, {failed} feeds failed -> {args.out}")
+    return 1 if failed else 0
+
+
 def _size(content: bytes) -> str:
     n = len(content)
     return f"{n / 1e6:.1f} MB" if n >= 1e6 else f"{n / 1e3:.0f} KB"
@@ -79,6 +113,15 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--sources", type=Path, default=Path("sources.yaml"))
     f.add_argument("--snapshots", type=Path, default=Path("snapshots"))
     f.set_defaults(run=fetch_source)
+
+    d = commands.add_parser("discover", help="list new items from the feeds")
+    d.add_argument("--sources", type=Path, default=Path("sources.yaml"))
+    d.add_argument("--state", type=Path, default=Path("discovery/seen.json"))
+    d.add_argument("--out", type=Path, default=Path("discovery/to-look-at.md"))
+    d.add_argument(
+        "--first-run-days", type=int, default=60, help="a new feed lists this far back"
+    )
+    d.set_defaults(run=discover)
 
     args = parser.parse_args(argv)
     if args.command == "fetch" and bool(args.source) == args.all:

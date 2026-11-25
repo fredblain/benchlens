@@ -5,6 +5,7 @@ ETag / Last-Modified are sent so an unchanged file is not downloaded again, and
 anything behind a login is refused. No cookies or credentials are ever sent.
 """
 
+import gzip
 import re
 import time
 import urllib.request
@@ -77,6 +78,8 @@ def get(
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
             final_url = response.geturl()
             status, content = response.status, response.read()
+            if response.headers.get("Content-Encoding") == "gzip":
+                content = gzip.decompress(content)  # some servers compress unasked
             caching = {
                 "etag": response.headers.get("ETag"),
                 "last_modified": response.headers.get("Last-Modified"),

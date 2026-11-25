@@ -16,8 +16,8 @@ from urllib.parse import urlparse
 from landscape.fetch import http
 
 # method -> function(url, etag, last_modified) -> (status, content, caching headers)
-FETCHERS = {"github": http.get, "html": http.get, "json-api": http.get}
-METHOD_EXT = {"html": "html", "json-api": "json", "github": "txt"}
+FETCHERS = {"github": http.get, "html": http.get, "json-api": http.get, "rss": http.get}
+METHOD_EXT = {"html": "html", "json-api": "json", "github": "txt", "rss": "xml"}
 KNOWN_SUFFIXES = {"json", "jsonl", "md", "csv", "yaml", "html", "txt"}
 
 
