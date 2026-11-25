@@ -63,7 +63,7 @@ f.onload = () => {
   out.cardsNoSelf = cards();
   toggle("#hide-self");
   const t = d.getElementById("text");
-  t.value = "opus"; t.dispatchEvent(new Event("input")); out.opus = rows();
+  t.value = "opus 4.6"; t.dispatchEvent(new Event("input")); out.opus = rows();
   t.value = ""; t.dispatchEvent(new Event("input"));
   out.headers = [...d.querySelectorAll("#results-body th")].map((th) => th.textContent.trim());
   out.text = d.getElementById("results-body").textContent;
@@ -144,7 +144,8 @@ def test_sorting_self_reported_filter_and_text_filter(tmp_path):
     assert all(r["by"] != "self-reported" for r in out["noSelf"])
     assert "self-reported hidden" in out["noSelfCount"]
     assert out["opus"]
-    assert all("Claude Opus" in r["model"] for r in out["opus"])
+    # the Find box also matches sources, so a model name with its version is used
+    assert all(r["model"] == "Claude Opus 4.6" for r in out["opus"])
     headers = [h.rstrip(" ▲▼") for h in out["headers"]]
     assert headers[:3] == ["System", "Benchmark", "Score (%)"]
 
@@ -618,17 +619,32 @@ f.onload = () => {
 """
 
 
+OPUS_45 = ",".join(
+    f"claude-opus-4-5~{e}~{s}"
+    for e, s in (
+        ("high", "mini-swe-agent-v2"),
+        ("medium", "mini-swe-agent-v1"),
+        ("no thinking", "unspecified"),
+    )
+)
+
+
 @needs_browser
 def test_same_model_view_shows_the_harness_effect(tmp_path):
     build(DATA, tmp_path / "site")
-    out = drive(tmp_path / "site", tmp_path, MODEL_VIEW, "#v=1&hm=claude-opus-4-5")
+    out = drive(
+        tmp_path / "site", tmp_path, MODEL_VIEW, "#v=1&hm=claude-opus-4-5&hs=" + OPUS_45
+    )
     assert out["model"] == "claude-opus-4-5"
     assert len(out["checked"]) == 3
     col = out["head"].index("SWE-bench Verified")
     by_label = {r[0]: r[col] for r in out["raw"]}
     assert by_label["mini-SWE-agent 2.x, high"] == "76.8"
     assert by_label["mini-SWE-agent 1.x, medium"] == "74.4"
-    assert by_label["Spread (points)"] == "2.4"
+    assert (
+        by_label["harness not stated, no thinking"] == "80.9"
+    )  # the vendor's own number (P5.3)
+    assert by_label["Spread (points)"] == "6.5"
 
 
 @needs_browser
@@ -666,7 +682,10 @@ function ACT(d) {
 def test_same_model_choice_round_trips_through_the_hash(tmp_path):
     build(DATA, tmp_path / "site")
     out = drive(
-        tmp_path / "site", tmp_path, ACT_MODEL + MODEL_VIEW, "#v=1&hm=claude-opus-4-5"
+        tmp_path / "site",
+        tmp_path,
+        ACT_MODEL + MODEL_VIEW,
+        "#v=1&hm=claude-opus-4-5&hs=" + OPUS_45,
     )
     assert "hm=claude-opus-4-5" in out["hash"] and "hs=" in out["hash"]
     assert len(out["checkedAfter"]) == 2

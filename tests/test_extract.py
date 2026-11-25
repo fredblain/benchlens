@@ -176,6 +176,9 @@ def test_llm_extract_parse_checks_resolves_and_holds(tmp_path, monkeypatch):
         "unspecified",
     )
     assert candidate.reported_by == "self"
+    assert (
+        candidate.source_type == "model-card"
+    )  # from the source's kind, not always "blog"
     assert str(candidate.date_reported) == "2026-11-17"
     assert candidate.source_quote.startswith("Astra scores 62.1%")
     assert len(invalid) == 1 and invalid[0].startswith("unverified")

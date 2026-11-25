@@ -139,3 +139,39 @@ def test_visible_text_decodes_entities():
     from landscape.fetch import visible_text
 
     assert visible_text(b"<p>Fable 5.2&#x27;s score</p>") == b"Fable 5.2's score"
+
+
+def tiny_pdf(text: str) -> bytes:
+    """A one-page PDF with `text` in its text layer, built by hand (no writer needed)."""
+    stream = f"BT /F1 12 Tf 72 720 Td ({text}) Tj ET".encode()
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        (
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R"
+            b" /Resources << /Font << /F1 5 0 R >> >> >>"
+        ),
+        b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    out, offsets = b"%PDF-1.4\n", []
+    for i, body in enumerate(objects, 1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n" % i + body + b"\nendobj\n"
+    xref = len(out)
+    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1)
+    out += b"".join(b"%010d 00000 n \n" % o for o in offsets)
+    out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (
+        len(objects) + 1,
+        xref,
+    )
+    return out
+
+
+def test_pdf_pages_become_text_and_pdf_snapshots():
+    from landscape.fetch import _ext, visible_text
+
+    pdf = tiny_pdf("SWE-bench Verified 80.9%")
+    assert visible_text(pdf) == b"SWE-bench Verified 80.9%"
+    assert _ext("https://example.org/system-card", "llm-extract", pdf) == "pdf"
+    assert _ext("https://example.org/post", "llm-extract", b"<html>") == "html"

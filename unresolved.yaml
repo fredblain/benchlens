@@ -1228,3 +1228,168 @@
   source: openai-gpt-6-2-launch
   rows: 1
   first_seen: '2026-11-25'
+- kind: benchmark
+  name: τ2-bench
+  source: anthropic-opus-4-5-system-card
+  rows: 12
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: τ²-Bench
+  source: anthropic-opus-4-5-system-card
+  rows: 11
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: WebArena
+  source: anthropic-opus-4-5-system-card
+  rows: 10
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: BrowseComp-Plus
+  source: anthropic-opus-4-5-system-card
+  rows: 8
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: GPQA Diamond
+  source: anthropic-opus-4-5-system-card
+  rows: 6
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: MMMLU
+  source: anthropic-opus-4-5-system-card
+  rows: 6
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: Terminal-bench 2.0
+  source: anthropic-opus-4-5-system-card
+  rows: 6
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: ARC-AGI-2
+  source: anthropic-opus-4-5-system-card
+  rows: 5
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: MMMU
+  source: anthropic-opus-4-5-system-card
+  rows: 5
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: Multi-agent search (internal)
+  source: anthropic-opus-4-5-system-card
+  rows: 5
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: LAB-Bench FigQA
+  source: anthropic-opus-4-5-system-card
+  rows: 4
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: OSWorld
+  source: anthropic-opus-4-5-system-card
+  rows: 4
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: FinanceAgent
+  source: anthropic-opus-4-5-system-card
+  rows: 3
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: MCP Atlas
+  source: anthropic-opus-4-5-system-card
+  rows: 3
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: Terminal-Bench 2.0
+  source: anthropic-opus-4-5-system-card
+  rows: 3
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: AIME 2025
+  source: anthropic-opus-4-5-system-card
+  rows: 2
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: MCP-Atlas
+  source: anthropic-opus-4-5-system-card
+  rows: 2
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: SWE-bench Multilingual
+  source: anthropic-opus-4-5-system-card
+  rows: 2
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: ARC-AGI-1
+  source: anthropic-opus-4-5-system-card
+  rows: 1
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: CyberGym
+  source: anthropic-opus-4-5-system-card
+  rows: 1
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: SpreadsheetBench
+  source: anthropic-opus-4-5-system-card
+  rows: 1
+  first_seen: '2026-11-25'
+- kind: model
+  name: Claude Opus 4.1
+  source: anthropic-opus-4-5-system-card
+  rows: 1
+  first_seen: '2026-11-25'
+- kind: model
+  name: GPT-5.1
+  source: anthropic-opus-4-5-system-card
+  rows: 1
+  first_seen: '2026-11-25'
+- kind: model
+  name: GPT-5.1 w/ Codex-Max
+  source: anthropic-opus-4-5-system-card
+  rows: 1
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: GPQA Diamond
+  source: google-gemini-3-launch
+  rows: 2
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: Humanity’s Last Exam
+  source: google-gemini-3-launch
+  rows: 2
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: ARC-AGI-2
+  source: google-gemini-3-launch
+  rows: 1
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: MMMU-Pro
+  source: google-gemini-3-launch
+  rows: 1
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: MathArena Apex
+  source: google-gemini-3-launch
+  rows: 1
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: SimpleQA Verified
+  source: google-gemini-3-launch
+  rows: 1
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: Terminal-Bench 2.0 2.0
+  source: google-gemini-3-launch
+  rows: 1
+  first_seen: '2026-11-25'
+- kind: benchmark
+  name: Video-MMMU
+  source: google-gemini-3-launch
+  rows: 1
+  first_seen: '2026-11-25'
+- kind: model
+  name: Gemini 3
+  source: google-gemini-3-launch
+  rows: 1
+  first_seen: '2026-11-25'

@@ -31,7 +31,8 @@ METHOD_EXT = {
     "rss": "xml",
     "llm-extract": "html",
 }
-KNOWN_SUFFIXES = {"json", "jsonl", "md", "csv", "yaml", "html", "txt"}
+KNOWN_SUFFIXES = {"json", "jsonl", "md", "csv", "yaml", "html", "txt", "pdf"}
+PDF_MAGIC = b"%PDF-"
 
 
 class FetchError(RuntimeError):
@@ -54,13 +55,30 @@ class Fetched:
     hash_on: str = "raw"
 
 
-def _ext(url: str, method: str) -> str:
+def _ext(url: str, method: str, content: bytes = b"") -> str:
+    if content.startswith(
+        PDF_MAGIC
+    ):  # e.g. a system card served without .pdf in the URL
+        return "pdf"
     suffix = PurePosixPath(urlparse(url).path).suffix.lstrip(".").lower()
     return suffix if suffix in KNOWN_SUFFIXES else METHOD_EXT.get(method, "bin")
 
 
+def pdf_text(content: bytes) -> bytes:
+    """The text layer of a PDF (charts drawn as images have none)."""
+    from io import BytesIO
+
+    from pypdf import PdfReader
+
+    pages = PdfReader(BytesIO(content)).pages
+    text = " ".join(page.extract_text() or "" for page in pages)
+    return re.sub(r"\s+", " ", text).strip().encode()
+
+
 def visible_text(html: bytes) -> bytes:
-    """What a reader sees: scripts, styles, comments and tags removed."""
+    """What a reader sees: scripts, styles, comments and tags removed (P5.3: PDFs too)."""
+    if html.startswith(PDF_MAGIC):
+        return pdf_text(html)
     text = re.sub(rb"(?is)<(script|style|noscript|template)\b.*?</\1>", b" ", html)
     text = re.sub(rb"(?s)<!--.*?-->", b" ", text)
     text = re.sub(rb"(?s)<[^>]+>", b" ", text)
@@ -115,7 +133,7 @@ def fetch(source, previous: dict | None = None) -> Fetched:
         status=status,
         content_hash=new_hash,
         content=content,
-        ext=_ext(url, source.method),
+        ext=_ext(url, source.method, content),
         unchanged=unchanged,
         etag=caching.get("etag"),
         last_modified=caching.get("last_modified"),

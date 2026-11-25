@@ -2,48 +2,33 @@
 
 Tick lines to accept (`[x]`), mark `[-]` to reject for good, leave or delete the rest; then run `landscape accept`. Lines without a checkbox are information only. Nothing in `data/` has changed yet.
 
-Sources: anthropic-pricing (2026-11-25), bedrock-pricing (2026-11-25), claude-plans (2026-11-25), hf-deepseek-r1 (2026-11-25), hf-minimax-m2-5 (2026-11-25), mle-bench (2026-11-25), ollama-deepseek-r1 (2026-11-25), openai-gpt-6-2-launch (2026-11-25), openai-pricing (2026-11-25), swe-bench-leaderboards (2026-11-25), terminal-bench (2026-11-25)
+Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11-25), bedrock-pricing (2026-11-25), claude-plans (2026-11-25), google-gemini-3-launch (2026-11-25), hf-deepseek-r1 (2026-11-25), hf-minimax-m2-5 (2026-11-25), mle-bench (2026-11-25), ollama-deepseek-r1 (2026-11-25), openai-gpt-6-2-launch (2026-11-25), openai-pricing (2026-11-25), swe-bench-leaderboards (2026-11-25), terminal-bench (2026-11-25)
+
+3 rejected ids hidden (`review/rejected.txt`).
 
 | | Watched | Others |
 | --- | --- | --- |
-| new result | 16 | 0 |
-| price change | 2 | 0 |
-| metadata change | 2 | 0 |
+| new result | 6 | 1 |
+| metadata change | 1 | 0 |
 | new access | 0 | 2 |
 
 ## Watched systems
 
-### claude-opus-4-6
+### claude-opus-4-5
 
-- [x] `694e01d9` **mle-bench** (v1, low, medal_rate) · claude-opus-4-6 · aibuildai: 77.27 · **self-reported** · 2026-03-06 · [source](https://github.com/openai/mle-bench)
-- [x] `7ad4f123` **mle-bench** (v1, medium, medal_rate) · claude-opus-4-6 · aibuildai: 61.4 · **self-reported** · 2026-03-06 · [source](https://github.com/openai/mle-bench)
-- [x] `e2d69852` **mle-bench** (v1, high, medal_rate) · claude-opus-4-6 · aibuildai: 46.67 · **self-reported** · 2026-03-06 · [source](https://github.com/openai/mle-bench)
+- [-] `140f6be7` **swe-bench-verified** (unversioned, resolve_rate) · claude-opus-4-5 · no extended thinking · unspecified: 80.9 · new system · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
+- [x] `5984420d` **swe-bench-verified** (unversioned, resolve_rate) · claude-opus-4-5 · 64k thinking · unspecified: 80.6 · new system · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
+- [-] `ffd47ff5` **swe-bench-pro** (unversioned, resolve_rate) · claude-opus-4-5 · 64k thinking · unspecified: 51.6 · new system · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
+- [x] `be43c1a0` **swe-bench-verified** (unversioned, resolve_rate) · claude-opus-4-5 · no thinking · unspecified: 80.9 · new system · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
+- [-] `acb29118` **swe-bench-pro** (unversioned, resolve_rate) · claude-opus-4-5 · no thinking · unspecified: 52 · new system · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
 
 ### deepseek-r1
 
-- [x] `b9062e16` **mle-bench** (v1, low, medal_rate) · deepseek-r1 · 12h · internagent: 62.12 · **self-reported** · 2025-09-12 · [source](https://github.com/openai/mle-bench)
-- [x] `51ea84ef` **mle-bench** (v1, medium, medal_rate) · deepseek-r1 · 12h · internagent: 26.32 · **self-reported** · 2025-09-12 · [source](https://github.com/openai/mle-bench)
-- [x] `c150fdac` **mle-bench** (v1, high, medal_rate) · deepseek-r1 · 12h · internagent: 24.44 · **self-reported** · 2025-09-12 · [source](https://github.com/openai/mle-bench)
-- [-] `58c65d6a` deepseek-r1 params_total 671 → 684.49 · `"total":684489845504` · [source](https://huggingface.co/api/models/deepseek-ai/DeepSeek-R1)
 - [ ] `498676c7` deepseek-r1 context_length 128000 → 160000 · `deepseek-r1:671b 404GB · 160K context window` · [source](https://ollama.com/library/deepseek-r1)
 
 ### gemini-3-pro-preview
 
-- [x] `087f0d4d` **mle-bench** (v1, low, medal_rate) · gemini-3-pro-preview · famou-agent-2: 80.3 · **self-reported** · 2026-02-23 · [source](https://github.com/openai/mle-bench)
-- [x] `0fad9a1b` **mle-bench** (v1, medium, medal_rate) · gemini-3-pro-preview · famou-agent-2: 64.04 · **self-reported** · 2026-02-23 · [source](https://github.com/openai/mle-bench)
-- [x] `38b3978e` **mle-bench** (v1, high, medal_rate) · gemini-3-pro-preview · famou-agent-2: 42.22 · **self-reported** · 2026-02-23 · [source](https://github.com/openai/mle-bench)
-- [x] `60d6760a` **mle-bench** (v1, low, medal_rate) · gemini-3-pro-preview · cair-mars-plus: 78.79 · **self-reported** · 2026-02-17 · [source](https://github.com/openai/mle-bench)
-- [x] `6e9ee353` **mle-bench** (v1, medium, medal_rate) · gemini-3-pro-preview · cair-mars-plus: 60.53 · **self-reported** · 2026-02-17 · [source](https://github.com/openai/mle-bench)
-- [x] `b50b17e3` **mle-bench** (v1, high, medal_rate) · gemini-3-pro-preview · cair-mars-plus: 44.44 · **self-reported** · 2026-02-17 · [source](https://github.com/openai/mle-bench)
-- [x] `30db2d27` **mle-bench** (v1, low, medal_rate) · gemini-3-pro-preview · 12h · mlevolve: 80.3 · **self-reported** · 2026-02-14 · [source](https://github.com/openai/mle-bench)
-- [x] `c1cd47fe` **mle-bench** (v1, medium, medal_rate) · gemini-3-pro-preview · 12h · mlevolve: 57.89 · **self-reported** · 2026-02-14 · [source](https://github.com/openai/mle-bench)
-- [x] `c5954b75` **mle-bench** (v1, high, medal_rate) · gemini-3-pro-preview · 12h · mlevolve: 42.22 · **self-reported** · 2026-02-14 · [source](https://github.com/openai/mle-bench)
-- [x] `6be0f2a9` **swe-bench-verified** (unversioned, resolve_rate) · gemini-3-pro-preview · high · mini-swe-agent-v2: 69.6 · new system · maintainer · 2026-02-26 · [source](https://www.swebench.com/)
-
-### minimax-m2-5
-
-- [-] `966eb122` minimax-m2-5-bedrock-eu price.per_mtok_in 0.36 → 0.3 · `MiniMax M2.5 $ 0.30 $ 1.20` · [source](https://aws.amazon.com/bedrock/pricing/) · check the region: this option is Europe (Frankfurt), Europe (Stockholm), Europe (Ireland), Europe (Milan), as listed on the Bedrock pricing page
-- [-] `b20a28fe` minimax-m2-5-bedrock-eu price.per_mtok_out 1.44 → 1.2 · `MiniMax M2.5 $ 0.30 $ 1.20` · [source](https://aws.amazon.com/bedrock/pricing/) · check the region: this option is Europe (Frankfurt), Europe (Stockholm), Europe (Ireland), Europe (Milan), as listed on the Bedrock pricing page
+- [-] `c18c01e3` **swe-bench-verified** (unversioned, resolve_rate) · gemini-3-pro-preview · unspecified: 76.2 · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
 
 ## Other systems: accept in bulk
 
@@ -54,14 +39,47 @@ Sources: anthropic-pricing (2026-11-25), bedrock-pricing (2026-11-25), claude-pl
 - not tracked: claude-opus-5-5 api per_mtok_in 4 · `Input $4 / MTok` · [source](https://claude.com/pricing)
 - not tracked: claude-opus-5-5 api per_mtok_out 20 · `Output $20 / MTok` · [source](https://claude.com/pricing)
 
+### claude-sonnet-4-5
+
+- [x] `b253ad33` **swe-bench-verified** (unversioned, resolve_rate) · claude-sonnet-4-5 · unspecified: 77.2 · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
+
 ## Benchmarks
 
 - held benchmark 'AA‑AnalystAgent' from openai-gpt-6-2-launch (1 rows): add it (family D3a, properties D3e) or leave it out
 - held benchmark 'Terminal-Bench-Science 0.1' from openai-gpt-6-2-launch (1 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'τ2-bench' from anthropic-opus-4-5-system-card (12 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'τ²-Bench' from anthropic-opus-4-5-system-card (11 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'WebArena' from anthropic-opus-4-5-system-card (10 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'BrowseComp-Plus' from anthropic-opus-4-5-system-card (8 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'GPQA Diamond' from anthropic-opus-4-5-system-card (6 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'MMMLU' from anthropic-opus-4-5-system-card (6 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'Terminal-bench 2.0' from anthropic-opus-4-5-system-card (6 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'ARC-AGI-2' from anthropic-opus-4-5-system-card (5 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'MMMU' from anthropic-opus-4-5-system-card (5 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'Multi-agent search (internal)' from anthropic-opus-4-5-system-card (5 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'LAB-Bench FigQA' from anthropic-opus-4-5-system-card (4 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'OSWorld' from anthropic-opus-4-5-system-card (4 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'FinanceAgent' from anthropic-opus-4-5-system-card (3 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'MCP Atlas' from anthropic-opus-4-5-system-card (3 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'Terminal-Bench 2.0' from anthropic-opus-4-5-system-card (3 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'AIME 2025' from anthropic-opus-4-5-system-card (2 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'MCP-Atlas' from anthropic-opus-4-5-system-card (2 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'SWE-bench Multilingual' from anthropic-opus-4-5-system-card (2 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'ARC-AGI-1' from anthropic-opus-4-5-system-card (1 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'CyberGym' from anthropic-opus-4-5-system-card (1 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'SpreadsheetBench' from anthropic-opus-4-5-system-card (1 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'GPQA Diamond' from google-gemini-3-launch (2 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'Humanity’s Last Exam' from google-gemini-3-launch (2 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'ARC-AGI-2' from google-gemini-3-launch (1 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'MMMU-Pro' from google-gemini-3-launch (1 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'MathArena Apex' from google-gemini-3-launch (1 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'SimpleQA Verified' from google-gemini-3-launch (1 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'Terminal-Bench 2.0 2.0' from google-gemini-3-launch (1 rows): add it (family D3a, properties D3e) or leave it out
+- held benchmark 'Video-MMMU' from google-gemini-3-launch (1 rows): add it (family D3a, properties D3e) or leave it out
 
 ## Unresolved names
 
-243 names held in `unresolved.yaml` (488 rows); the top 20:
+247 names held in `unresolved.yaml` (492 rows); the top 20:
 
 - model 'Undisclosed' · swe-bench-leaderboards · 24 rows
 - model 'Gemini-2.5-Pro' · mle-bench · 16 rows
@@ -86,6 +104,6 @@ Sources: anthropic-pricing (2026-11-25), bedrock-pricing (2026-11-25), claude-pl
 
 ## Unchanged
 
-- mle-bench: 5 rows already in data
-- swe-bench-leaderboards: 9 rows already in data
+- mle-bench: 20 rows already in data
+- swe-bench-leaderboards: 10 rows already in data
 - terminal-bench: 3 rows already in data

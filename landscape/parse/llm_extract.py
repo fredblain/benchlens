@@ -8,6 +8,11 @@ from landscape.fetch import visible_text
 from landscape.identity import Resolver, UnknownName
 from landscape.schema import Metric
 
+SOURCE_TYPE = {
+    "model-card": "model-card",
+    "paper": "paper",
+}  # other pages are blog posts
+
 
 def parse(content: bytes, source, fetched: str, data: dict, engine: str, cache: Path):
     """Return (raws, held, invalid) for one llm-extract page."""
@@ -46,7 +51,7 @@ def parse(content: bytes, source, fetched: str, data: dict, engine: str, cache: 
             "effort": row.get("effort"),
             "reported_by": "self",  # a vendor's own page (D2)
             "source_url": str(source.url),
-            "source_type": "blog",
+            "source_type": SOURCE_TYPE.get(source.kind, "blog"),  # ranks rows (D17)
             "source_quote": row["source_quote"],
             "date_reported": published,
             "date_fetched": fetched,

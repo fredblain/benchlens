@@ -1,0 +1,10 @@
+{
+  "url": "https://www.anthropic.com/claude-opus-4-5-system-card",
+  "fetched_at": "2026-11-25T22:52:02+00:00",
+  "status": 200,
+  "content_hash": "75e1d1c04f52102f3a144922a8e9e5c7e5c098b726aa8f235e85cb232f9cc7a1",
+  "size": 11499930,
+  "etag": "\"4437371bf7f13d5281e4227bf11f78f2\"",
+  "last_modified": null,
+  "hash_on": "text"
+}
