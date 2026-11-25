@@ -3,6 +3,7 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
+from landscape.conflicts import corroborated, find_conflicts
 from landscape.discover import add_to_inbox, load_seen, new_items, recent, save_seen
 from landscape.fetch import FetchError, fetch, latest_meta, save_snapshot
 from landscape.parse import PARSERS, parse_source, update_unresolved, write_candidates
@@ -17,6 +18,36 @@ def validate(args) -> int:
     w = data["watchlist"]
     counts = ", ".join(f"{len(v)} {k}" for k, v in data.items() if isinstance(v, list))
     print(f"ok: {counts}, watchlist: {len(w.models)} models, {len(w.presets)} presets")
+    print(
+        f"conflicts: {len(find_conflicts(data['results']))} (see `landscape conflicts`)"
+    )
+    return 0
+
+
+def _row(r) -> str:
+    when = f"{r.reported_by}, {r.source_type}, {r.date_reported}"
+    return f"{r.score:g} ({when}) {r.source_url}"
+
+
+def conflicts(args) -> int:
+    data, errors = load_and_validate(args.data, args.sources)
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+    results = data["results"]
+    if args.benchmark:
+        results = [r for r in results if r.benchmark_id == args.benchmark]
+    found = find_conflicts(results)
+    for c in found:
+        r = c.canonical
+        system = " · ".join(filter(None, [r.model_id, r.effort, r.scaffold_id]))
+        setting = " ".join(filter(None, [r.benchmark_id, r.benchmark_version, r.split]))
+        print(f"{system} on {setting} ({r.metric}): gap {c.gap:g} points")
+        print(f"  canonical: {_row(r)}")
+        for o in c.others:
+            print(f"  also:      {_row(o)}")
+    agree = len(corroborated(results))
+    print(f"{len(found)} conflicts, {agree} corroborated")
     return 0
 
 
@@ -169,6 +200,14 @@ def main(argv: list[str] | None = None) -> int:
         "--first-run-days", type=int, default=60, help="a new feed lists this far back"
     )
     d.set_defaults(run=discover)
+
+    c = commands.add_parser(
+        "conflicts", help="sources that disagree, with the canonical row (D17)"
+    )
+    c.add_argument("--benchmark", help="only this benchmark id")
+    c.add_argument("--data", type=Path, default=Path("data"))
+    c.add_argument("--sources", type=Path, default=Path("sources.yaml"))
+    c.set_defaults(run=conflicts)
 
     pa = commands.add_parser(
         "parse", help="snapshots -> candidate rows + unresolved names"
