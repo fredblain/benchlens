@@ -31,21 +31,29 @@ This file lives in the repo as `docs/plan.md`, with a checkbox per step. `/next-
 
 ## Decisions to lock before building
 
-Eleven decisions shape the code; each has a recommended default. They are kept in `docs/decisions.md`, which is the authoritative version if the two files ever differ.
+Fifteen decisions shape the code (D3 is detailed in D3a–d); each has a recommended default. They are kept in `docs/decisions.md`, which is the authoritative version if the two files ever differ.
 
 | # | Decision | Recommended default | Why |
 | --- | --- | --- | --- |
 | D1 | Unit of comparison | System = model + effort setting + scaffold; views can aggregate to model | Scaffold changes scores; it can't be recovered later |
 | D2 | Self-reported vendor numbers | Include, flagged; a filter hides them | Coverage for discovery, rigour on demand |
 | D3 | Radar axes | One axis per capability family; click an axis to drill down to its benchmarks | Stable shape; per-benchmark axes leave holes |
+| D3a | Families | A family is the kind of task an agent must complete to succeed (not grading method, language or maintainer). Families are defined by us, never taken from sources; a property of benchmarks only. Fields: id, name, description, axis_order (fixed radar order), on_radar (false for function-level baseline). The pipeline may suggest a family for a new benchmark; Fred confirms in review; new families are added only by a recorded decision. | — |
+| D3b | One family per benchmark | Exactly one. Suites with distinct parts are split into separate benchmark entries linked by `suite`. Secondary aspects go into `tags`, used for filtering and explanation, never in scores. | — |
+| D3c | Eligibility | Radar and family scores use only benchmarks with status active, the current version of each `lineage`, and each benchmark's `primary_metric`. One score per system and benchmark: the canonical one (P3.3); if self-reported results are hidden, the next independent result, else missing. | — |
+| D3d | Drill-down | Clicking a family axis shows that family's benchmarks × selected systems with RAW scores, CI, reporter, version, coverage per system; older versions and saturated benchmarks greyed out. State kept in the URL. | — |
 | D4 | History | Store every dated result from day one; show trends in v2 | Free via git; can't be backfilled reliably |
-| D5 | Score normalisation for radar | Min-max per benchmark over ALL tracked systems, never over the current selection; family = mean of available benchmarks; coverage shown on the axis | A system's radar shape must not change when other systems are added to or removed from the view |
+| D5 | Score normalisation for radar | Fraction of best, i.e. score ÷ best tracked score on that benchmark (over ALL tracked systems, never the selection). Family score = equal-weight mean over eligible benchmarks (D3c). Coverage: 0% → gap; under 50% → hollow point with "n/m" label. | A system's radar shape must not change when other systems are added to or removed from the view |
 | D6 | Language and environment | Python 3.12 with uv | Matches your teaching stack; one lockfile |
 | D7 | Data format | YAML for curated entities, JSON Lines for results, pydantic validation | Hand-editable where you curate, diffable everywhere |
 | D8 | Page tech | Static HTML + vanilla JS + Chart.js; no framework | Same spirit as LoopLab; no build toolchain |
 | D9 | LLM extraction engine | Claude Code headless (`claude -p`); local Ollama as fallback | Strong at messy tables; Ollama for free reruns |
 | D10 | Repo and URL | Own repo, published under your GitHub Pages site | Keeps the data history separate from the website repo |
 | D11 | Watchlist and selection | Collect every system the sources report; display a subset. data/watchlist.yaml names models and scaffolds of interest plus named presets (e.g. research, teaching). The page opens on the watchlist, with a 'show all' toggle. One shared selection drives every view; selecting a model selects all its scaffold variants. | Aggregators list 100+ models; only some matter for a given use |
+| D12 | Audience and stance | Public, neutral reference for students, lecturers and researchers to find tools that fit their needs and understand why. The page shows data and never states recommendations or institutional verdicts. No exercises; explanations available throughout; lecturers can make dated snapshots. Privacy: all filtering runs in the browser; no accounts, analytics, cookies or server; user settings live only in the URL hash (and optionally browser local storage). | — |
+| D13 | Requirements | Model fields params_total, params_active, licence, licence_type (permissive / restricted / proprietary), download_size_gb per quantisation, local_runtime (Ollama tag, Hugging Face id), context_length. A requirements panel with (a) hard constraints: open weights, licence type and permitted use (research / commercial), max active params, data must stay local or in the EU (as stated by the provider), budget cap per month, released after; (b) user-side settings: my hardware memory (GB), tools I already have access to; (c) rank by: a family, a benchmark, or the mean of families. Ranking uses only benchmarks shared by all candidates, shown as "ranked on k shared benchmarks"; candidates without that coverage are listed separately. Each model shows its best reported system with the scaffold named; the user can fix a scaffold. The result becomes the shared selection (D11) and can be saved as a preset. | — |
+| D14 | Access options and cost | New entity AccessOption: id, model_id or system ref, type (local / api / subscription), provider, price, price_unit (per Mtok in/out, per month), usage_limits (text), data_region (as stated by provider), data_policy_url, docs_url, setup_url, as_of date, source_url. Four cost bases: free-local; already-have (user-marked, counts as 0); subscription per month; API $/task where a leaderboard reports it (estimates from tokens × price only if flagged as estimates). Pareto chart: quality (family score per D5) vs cost; continuous axis for API $/task; ordinal axis for access tiers (local, already have, subscription with monthly price, API). Non-dominated systems highlighted. | — |
+| D15 | Next steps | For each selected system, a panel listing its access options with: how to get access in one or two sentences, links to the official model docs, scaffold docs, data policy and pricing pages; for local models, the Ollama / Hugging Face id plus a link to one generic "run a model locally" page on the site. Link out rather than copy vendor docs. Data-region and licence information shown as "as stated by provider", with a note that the page is not legal advice. | — |
 
 Open question for D10: the exact path (e.g. a research section next to `edu/looplab`).
 
@@ -155,17 +163,19 @@ Phase 0 ends with an empty but working repo: tooling installed, `CLAUDE.md` writ
 
 Phase 1 builds the schema and fills it by hand with about 5 benchmarks and 30 results, before any fetching. A tracker whose data model is right can be fed by anything; one whose model is wrong can't be fixed by better fetchers.
 
-- [ ] **P1.1 Entity schemas.** Confirm the fields of four entities, as pydantic models in `landscape/schema.py`:
-    - `Benchmark`: id, name, family, version, task_count, languages, grading (tests / rubric / llm-judge), status (active / saturating / archived), successor_of, homepage, explainer.
-    - `Model`: id, provider, open_weights, release_date, aliases.
+- [ ] **P1.1 Entity schemas.** Confirm the fields of five entities, as pydantic models in `landscape/schema.py`:
+    - `Benchmark`: id, name, family, version, task_count, languages, grading (tests / rubric / llm-judge), status (active / saturating / archived), successor_of, homepage, explainer, suite, tags, lineage, primary_metric (D3b, D3c).
+    - `Model`: id, provider, open_weights, release_date, aliases, params_total, params_active, licence, licence_type (permissive / restricted / proprietary), download_size_gb per quantisation, local_runtime (Ollama tag, Hugging Face id), context_length (D13).
     - `Scaffold`: id, name, vendor, open_source, aliases.
-    - `Family`: id, name, description (the radar axes, D3).
+    - `Family`: id, name, description, axis_order, on_radar (the radar axes, D3, D3a).
+    - `AccessOption`: id, model_id or system ref, type (local / api / subscription), provider, price, price_unit, usage_limits, data_region, data_policy_url, docs_url, setup_url, as_of, source_url (D14).
     Done when: `uv run landscape validate` passes on empty files.
 - [ ] **P1.2 Result schema.** Confirm: benchmark_id, benchmark_version, split, model_id, effort, scaffold_id, metric (resolve_rate / pass@1 / pass@k / mean@k), score, ci_low, ci_high, n_trials, cost_per_task, time_per_task, reported_by (self / independent / maintainer), source_url, source_type, date_reported, date_fetched. Done when: a sample row validates and a bad one fails with a readable error.
 - [ ] **P1.3 Identity resolution.** Confirm: every model and scaffold has a canonical id plus aliases, so "Opus 5.5", "claude-opus-5-5" and "Claude Opus 5.5" resolve to one id. Unknown names stop the pipeline rather than create new entities. Done when: a test with three alias spellings passes.
 - [ ] **P1.4 Families.** Confirm the radar axes: issue resolution, terminal and environment, long-horizon build, iterative and maintainability, codebase understanding, contamination-resistant (function-level kept as a baseline, not an axis). Done when: `data/families.yaml` exists.
 - [ ] **P1.5 Seed data.** Confirm the starter set: SWE-bench Verified, SWE-Bench Pro, Terminal-Bench 2.0, one long-horizon and one iterative benchmark; 5–8 systems. Entered by hand with sources, which also tests whether the schema fits real numbers. Done when: about 30 rows validate.
 - [ ] **P1.6 Watchlist.** Confirm the data/watchlist.yaml format: models and scaffolds by canonical id, named presets, a default preset. Validated against the alias table from P1.3. Done when: a watchlist naming 5 systems validates and an unknown id fails.
+- [ ] **P1.7 Seed access options.** Confirm: one or more access options per seeded system (local, API, subscription), each dated and sourced. Done when: every seeded system has at least one valid access option with docs_url.
 
 ## Phase 2 — Source registry and fetchers
 
@@ -177,6 +187,7 @@ Phase 2 makes data arrive automatically from structured sources only. Fetchers n
 - [ ] **P2.4 Second and third fetchers.** Confirm sources, one per method type (json-api, github, html). Done when: all three fetch in one command.
 - [ ] **P2.5 Politeness and caching.** Confirm: user agent naming the project, rate limit, skip if content hash unchanged, respect robots.txt, no fetching behind logins. Done when: a second run downloads nothing new.
 - [ ] **P2.6 Discovery feeds.** Confirm 3–5 feeds watched for new models and benchmarks (e.g. arXiv cs.SE search, major lab news pages, aggregator changelogs). These produce a "to look at" list, not data. Done when: the run lists new items since the last run.
+- [ ] **P2.7 Model metadata and pricing sources.** Confirm sources for model facts (Hugging Face model cards and config, Ollama library) and prices and plans (provider pricing pages). Changes go through the same review as results. Done when: a price change appears in CHANGES.md.
 
 ## Phase 3 — Normalisation, diff and review
 
@@ -185,7 +196,7 @@ Phase 3 turns snapshots into proposed result rows and shows you a readable diff 
 - [ ] **P3.1 Parsers.** Confirm: one parser per source, snapshot in, candidate result rows out, using alias resolution from P1.3. Unknown model or scaffold names go to an `unresolved.yaml` queue for you, never silently into data. Done when: each Phase 2 source yields valid rows.
 - [ ] **P3.2 LLM extraction for messy sources.** Confirm: engine (D9), the prompt contract, and the rule that every extracted row carries its source URL and the exact table cell or sentence it came from. Create the `extract-results` skill here. Done when: one model card produces rows you can verify against the page in under a minute.
 - [ ] **P3.3 Conflict rules.** Confirm what happens when two sources disagree for the same system and benchmark: keep both, mark the primary source as canonical, and surface the gap. The gap is a feature, because it is exactly what explains ranking differences. Done when: a test with two conflicting sources keeps both rows.
-- [ ] **P3.4 Diff report.** Confirm the `CHANGES.md` layout: new systems, new benchmarks, changed scores, conflicts, unresolved names, each line linking to its source. Rows are grouped by watchlist: watched systems first for careful review, the rest in a section that can be accepted in bulk. Done when: a run on seed data plus one fetch produces a report you find easy to read.
+- [ ] **P3.4 Diff report.** Confirm the `CHANGES.md` layout: new systems, new benchmarks, changed scores, conflicts, unresolved names, each line linking to its source. Rows are grouped by watchlist: watched systems first for careful review, the rest in a section that can be accepted in bulk. Includes changes to model metadata and access options (prices, limits, regions). Done when: a run on seed data plus one fetch produces a report you find easy to read.
 - [ ] **P3.5 Accept and merge.** Confirm the review gesture: you tick or delete lines in the report, then `landscape accept` merges ticked rows into `data/results.jsonl`. Done when: an accepted change shows up in `git diff` of the data file and nothing else does.
 
 ## Phase 4 — Static page generator
@@ -197,17 +208,21 @@ Phase 4 produces a page you could already publish: one HTML file plus one JSON f
 - [ ] **P4.3 Page skeleton.** Confirm sections: header with as-of date, filters (family, reported_by, open weights), main view, benchmark directory, sources, changelog. One shared selection state (selected systems + active preset) that every view reads from; model-level selection includes all scaffold variants; 'show all' toggle. Done when: all sections render from `data.json`.
 - [ ] **P4.4 Results table.** Confirm columns: system (model · effort · scaffold), benchmark, score with CI, reported by, date, source link. Sortable and filterable in plain JS. Shows the shared selection by default. Done when: sorting and the self-reported filter (D2) work.
 - [ ] **P4.5 Benchmark directory.** Confirm the card fields: family, what a task looks like, grading, status, lineage (successor of), top systems. Done when: every seeded benchmark has a card.
-- [ ] **P4.6 Shareable state.** Confirm: filters and selected systems are kept in the URL hash, so a colleague opens exactly your view. The URL hash also carries the active preset. Done when: a copied link reproduces the view.
+- [ ] **P4.6 Shareable state.** Confirm: filters and selected systems are kept in the URL hash, so a colleague opens exactly your view. The URL hash also carries the active preset. The URL hash also carries the requirements and user-side settings; nothing is sent anywhere. Done when: a copied link reproduces the view.
+- [ ] **P4.7 Requirements panel.** Confirm the constraints, user-side settings and rank-by options (D13). Done when: 'open weights, permissive licence, under 16 GB at 4-bit, ranked on issue resolution' returns a ranked list with coverage and scaffold shown.
+- [ ] **P4.8 Next-steps panel.** Confirm the panel content (D15). Done when: each seeded system shows working links and access instructions.
 
 ## Phase 5 — Visualisations: radar, tables, trends
 
 Phase 5 adds four views, each answering one question. The radar compares profiles, but it is never the only view: a table always sits next to it, because a radar's shape depends on axis order and normalisation. Every view redraws from the shared selection (D11).
 
-- [ ] **P5.1 Radar: system profiles.** Confirm: axes = families (D3), scores normalised as D5 (over all tracked systems, so shapes don't change with the selection), up to 4 systems overlaid, coverage shown per axis (e.g. "2/4 benchmarks"), missing axes drawn as gaps, not zeros. Fixed axis order shared by all radars. Done when: two systems with different strengths show visibly different shapes.
+- [ ] **P5.1 Radar: system profiles.** Confirm: axes = families (D3), normalised as D5 (fraction of best over all tracked systems); eligibility per D3c, up to 4 systems overlaid, coverage shown per axis (e.g. "2/4 benchmarks"), missing axes drawn as gaps, not zeros. Fixed axis order shared by all radars. Done when: two systems with different strengths show visibly different shapes.
 - [ ] **P5.2 Radar: same model, different scaffolds.** Confirm: one model, each scaffold as a polygon. This is the view that makes D1 visible to students. Done when: a model with two or more scaffolds renders.
 - [ ] **P5.3 Disagreement view.** Confirm: for one benchmark, the same system's score as reported by each source, side by side, with who reported it and when. Done when: the SWE-bench Verified case (self-reported vs independent vs official) renders.
 - [ ] **P5.4 Trends.** Confirm: best score per benchmark over time, one line per benchmark, saturation marked. Can wait until a few update runs have built history (D4). Done when: seed data plus one update shows two points per line.
 - [ ] **P5.5 Accessibility.** Confirm: every chart has a table alternative and text summary; colours meet contrast in both themes. Done when: the page is usable with charts hidden.
+- [ ] **P5.6 Family drill-down.** Confirm the D3d layout. Done when: clicking each family axis shows its benchmarks with raw scores and coverage.
+- [ ] **P5.7 Cost–quality Pareto chart.** Confirm the cost bases and axes (D14). Done when: the frontier is drawn for API $/task and for access tiers, and 'already have' settings move systems to zero cost.
 
 ## Phase 6 — The update run (monitoring)
 
@@ -219,14 +234,15 @@ Phase 6 wraps Phases 2–4 into one command you run by hand every week or two. A
 - [ ] **P6.4 Public changelog.** Confirm: accepted changes become dated entries on the page ("new: Benchmark X v2", "Model Y added on 3 benchmarks"). Done when: the changelog section shows the last run.
 - [ ] **P6.5 Scheduling (optional, later).** Confirm when ready: a scheduled task or a local launchd job that runs `landscape update` and leaves `CHANGES.md` waiting for you. Merging always stays manual. Done when: a scheduled run produces a report without your involvement.
 
-## Phase 7 — Education layer
+## Phase 7 — Explanation layer
 
-Phase 7 turns the tracker into something you can teach with: short explanations of what each benchmark measures and why scores disagree. The data model already holds most of it (explainer, lineage, scaffold, reported_by).
+Phase 7 makes the page a documentation resource: what each benchmark measures, why scores disagree, and how to read the requirements and cost views. No exercises (D12).
 
 - [ ] **P7.1 Benchmark explainers.** Confirm the format per benchmark: 3–5 sentences, one example task described in plain words, what a score of X% means, known caveats (contamination, saturation, version changes). Written and checked in Claude chat, stored in `data/benchmarks.yaml`. Done when: every active benchmark has one.
 - [ ] **P7.2 "Why rankings disagree" page.** Confirm the structure: one section per cause (scaffold, version or split, budget, who reported it, date and contamination), each illustrated with a live example drawn from the data. Done when: each section shows a real case from the data.
 - [ ] **P7.3 Glossary.** Confirm the terms: scaffold, harness, pass@k, resolve rate, contamination, saturation, effort setting. Done when: terms on the page link to the glossary.
-- [ ] **P7.4 Teaching export (optional).** Confirm: a frozen, dated snapshot of the page for a given course week, so slides and exercises refer to fixed numbers. Done when: `landscape snapshot 2027-W06` produces a static copy.
+- [ ] **P7.4 Lecture snapshots.** Confirm: a frozen, dated snapshot of the page for a given course week, so slides and exercises refer to fixed numbers. Done when: `landscape snapshot 2027-W06` produces a static copy.
+- [ ] **P7.5 How-to-choose page.** Confirm: how to read the requirements panel, coverage and the Pareto chart, plus the generic 'run a model locally' guide. Done when: both pages are linked from the panel.
 
 ## Phase 8 — Publishing
 
@@ -234,7 +250,7 @@ Phase 8 puts the page online at the URL from D10. Publishing stays a deliberate 
 
 - [ ] **P8.1 Hosting target.** Confirm: GitHub Pages from this repo's `site/` folder or a `gh-pages` branch, and the final path. Done when: a test page is reachable.
 - [ ] **P8.2 Publish command.** Confirm: `landscape publish` runs validation and build, shows what will change on the live page, and asks before pushing. Done when: a publish updates the live page.
-- [ ] **P8.3 Citation and licence.** Confirm: `CITATION.cff`, data licence on the page, and an as-of date in the header. Done when: GitHub shows a "Cite this repository" button.
+- [ ] **P8.3 Citation and licence.** Confirm: `CITATION.cff`, data licence on the page, an as-of date in the header, a privacy statement (no tracking, nothing leaves the browser) and a 'not legal advice' note for licence and data-region information. Done when: GitHub shows a "Cite this repository" button.
 - [ ] **P8.4 Feedback route.** Confirm: a link to GitHub issues for "this number is wrong" reports from colleagues, with a template asking for the source. Done when: a test issue uses the template.
 
 ## Risks and open questions
@@ -250,6 +266,8 @@ The biggest risk is maintenance: sources change layout and benchmarks change ver
 | Radar shapes mislead | Fixed axis order, coverage shown, table next to every radar | P5.1 |
 | LLM extraction hallucinates a number | Every row carries its source cell; you review before merge | P3.2, P3.5 |
 | Terms of use of some sites | Respect robots.txt and rate limits; link rather than copy where unclear | P2.5 |
+| Prices, plans and usage limits change often | Every access option dated and sourced; changes reviewed like results | P2.7, P3.4 |
+| Provider claims about data region and licence are unverified | Shown as stated by provider, linked, with a not-legal-advice note | D15 |
 
 Open questions:
 
@@ -257,3 +275,5 @@ Open questions:
 - Which long-horizon and iterative benchmarks go into the seed set (P1.5).
 - Whether colleagues should be able to suggest data directly (pull requests) or only report issues (P8.4).
 - Which models and scaffolds go into the first watchlist and presets (P1.6).
+- Which providers and subscription plans to cover first (P1.7).
+- Whether to show estimated API cost when no leaderboard reports it (D14).
