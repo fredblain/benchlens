@@ -31,7 +31,7 @@ This file lives in the repo as `docs/plan.md`, with a checkbox per step. `/next-
 
 ## Decisions to lock before building
 
-Fifteen decisions shape the code (D3 is detailed in D3a–f); each has a recommended default. They are kept in `docs/decisions.md`, which is the authoritative version if the two files ever differ.
+Sixteen decisions shape the code (D3 is detailed in D3a–f); each has a recommended default. They are kept in `docs/decisions.md`, which is the authoritative version if the two files ever differ.
 
 | # | Decision | Recommended default | Why |
 | --- | --- | --- | --- |
@@ -56,6 +56,7 @@ Fifteen decisions shape the code (D3 is detailed in D3a–f); each has a recomme
 | D13 | Requirements | Model fields params_total, params_active, licence, licence_type (permissive / restricted / proprietary), download_size_gb per quantisation, local_runtime (Ollama tag, Hugging Face id), context_length. A requirements panel with (a) hard constraints: open weights, licence type and permitted use (research / commercial), max active params, data must stay local or in the EU (as stated by the provider), budget cap per month, released after; (b) user-side settings: my hardware memory (GB), tools I already have access to; (c) rank by: a family, a benchmark, or the mean of families. Ranking uses only benchmarks shared by all candidates, shown as "ranked on k shared benchmarks"; candidates without that coverage are listed separately. Each model shows its best reported system with the scaffold named; the user can fix a scaffold. The result becomes the shared selection (D11) and can be saved as a preset. | — |
 | D14 | Access options and cost | New entity AccessOption: id, model_id or system ref, type (local / api / subscription), provider, price, price_unit (per Mtok in/out, per month), usage_limits (text), data_region (as stated by provider), data_policy_url, docs_url, setup_url, as_of date, source_url. Four cost bases: free-local; already-have (user-marked, counts as 0); subscription per month; API $/task where a leaderboard reports it (estimates from tokens × price only if flagged as estimates). Pareto chart: quality (family score per D5) vs cost; continuous axis for API $/task; ordinal axis for access tiers (local, already have, subscription with monthly price, API). Non-dominated systems highlighted. | — |
 | D15 | Next steps | For each selected system, a panel listing its access options with: how to get access in one or two sentences, links to the official model docs, scaffold docs, data policy and pricing pages; for local models, the Ollama / Hugging Face id plus a link to one generic "run a model locally" page on the site. Link out rather than copy vendor docs. Data-region and licence information shown as "as stated by provider", with a note that the page is not legal advice. | — |
+| D16 | Model variants | Distilled, quantised and fine-tuned versions are separate models, linked to their base with `base_model` (id), `variant` (distilled / quantised / fine-tuned) and, where it applies, `quantisation`. Results never transfer between a variant and its base: a variant is shown and ranked only on its own results. Download size per quantisation stays on each model (D13). | The models students can run locally are mostly small variants; the base model's scores must not be shown as theirs |
 
 Open question for D10: the exact path (e.g. a research section next to `edu/looplab`).
 
@@ -179,6 +180,7 @@ Phase 1 builds the schema and fills it by hand with about 5 benchmarks and 30 re
 - [x] **P1.5 Seed data.** Confirm the starter set: at least one benchmark each in issue resolution, terminal and environment, build from a specification, feature work and evolution, and data, ML and scientific code; two in issue resolution (e.g. SWE-bench Verified and SWE-Bench Pro) so the radar rule can be tested; 5–8 systems. Entered by hand with sources, which also tests whether the schema fits real numbers. Done when: about 30 rows validate.
 - [x] **P1.6 Watchlist.** Confirm the data/watchlist.yaml format: models and scaffolds by canonical id, named presets, a default preset. Validated against the alias table from P1.3. Done when: a watchlist naming 5 systems validates and an unknown id fails.
 - [ ] **P1.7 Seed access options.** Confirm: one or more access options per seeded system (local, API, subscription), each dated and sourced. Done when: every seeded system has at least one valid access option with docs_url.
+- [ ] **P1.8 Model variants.** Confirm the D16 fields on Model (`base_model`, `variant`, `quantisation`) and the rule that results never transfer between a variant and its base. Variants are added only with their own sourced results or access options. Done when: a variant pointing to an unknown base fails validation, and a variant with no results of its own has no scores.
 
 ## Phase 2 — Source registry and fetchers
 

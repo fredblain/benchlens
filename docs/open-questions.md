@@ -15,3 +15,22 @@ The plan covers only ponytail's mode (`full` / `lite`). The plugin also ships:
 Question: keep the ledger on (default), or install with `--config ledger=false`? The webhook stays empty either way.
 
 Status: answered 2026-11-25. Ledger on, no webhook; installed at user scope. Recorded in decisions.md under "Tooling".
+
+## Q2 (raised at P1.7): model size and required resources
+Raised 2026-11-25 by Fred: do we account for model size and required resources (e.g. memory)?
+
+Current state: D13 gives Model `params_total`, `params_active`, `download_size_gb` per quantisation, `context_length` and `local_runtime`, and the requirements panel (P4.7) has "max active params" and "my hardware memory (GB)". Gaps:
+1. There's no memory requirement. Download size is a lower bound; the KV cache (which grows with context) and runtime overhead come on top, so "fits in 16 GB" based on download size alone gives false positives.
+2. Sources often don't name the quantisation (Ollama: `deepseek-r1:671b` 404 GB), so "at 4-bit" can't be evaluated.
+3. Distilled variants (`deepseek-r1:7b/14b/32b`) are separate models with their own (unreported) scores; only the 671B model carries benchmark results.
+4. Quantised local runs may score below published full-precision results.
+5. Hardware type (GPU VRAM, unified memory, CPU) isn't modelled.
+
+Options:
+- (a) Add `memory_gb` per quantisation **when a source states it**; otherwise compute an estimate (weights + KV cache at a stated context + overhead), with a published formula, flagged as an estimate.
+- (b) Keep `download_size_gb` only, and label the panel "download size", not "fits in memory".
+- (c) Also treat distilled and quantised variants as separate models linked to their base (e.g. `base_model`, `quantisation`), so results never transfer silently.
+
+Needed by P4.7 (requirements panel), and by P2.7 if model-metadata sources should collect these fields.
+
+Status: partly answered 2026-11-25. Option (c) chosen, recorded as D16, built in P1.8. Still open: gaps 1, 2 and 5 (memory requirement, unknown quantisation, hardware type); options (a) and (b) were not chosen.
