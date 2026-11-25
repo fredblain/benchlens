@@ -89,6 +89,18 @@ class Model(Entity):
     download_size_gb: dict[str, float] = {}  # quantisation -> GB
     local_runtime: LocalRuntime | None = None
     context_length: int | None = Field(default=None, gt=0)
+    # D16: distilled / quantised / fine-tuned versions are separate models
+    base_model: Id | None = None
+    variant: Literal["distilled", "quantised", "fine-tuned"] | None = None
+    quantisation: str | None = None
+
+    @model_validator(mode="after")
+    def _variant_fields(self):
+        if (self.base_model is None) != (self.variant is None):
+            raise ValueError("variant: base_model and variant must be set together")
+        if self.quantisation and self.variant is None:
+            raise ValueError("quantisation: only allowed on a variant")
+        return self
 
 
 class Scaffold(Entity):
@@ -173,6 +185,11 @@ class Result(Strict):
         )
 
 
+def results_for(model_id: str, results: list) -> list:
+    """Only this model's own rows, never its base's or its variants' (D16)."""
+    return [r for r in results if r.model_id == model_id]
+
+
 FILES = {
     "families": Family,
     "benchmarks": Benchmark,
@@ -239,6 +256,23 @@ def _check_refs(data: dict[str, list], errors: list[str]) -> None:
                 f"benchmarks.yaml: entry {b.id}: successor_of: "
                 f"unknown benchmark '{b.successor_of}'"
             )
+    by_id = {m.id: m for m in data["models"]}
+    for m in data["models"]:
+        if m.base_model is None:
+            continue
+        where = f"models.yaml: entry {m.id}: base_model:"
+        if m.base_model == m.id:
+            errors.append(f"{where} a model cannot be its own base")
+            continue
+        if m.base_model not in by_id:
+            errors.append(f"{where} unknown model '{m.base_model}'")
+            continue
+        node, seen = m, set()
+        while node.base_model in by_id and node.id not in seen:
+            seen.add(node.id)
+            node = by_id[node.base_model]
+        if node.id in seen:
+            errors.append(f"{where} cycle through '{node.id}'")
     for a in data["access"]:
         if a.model_id not in models:
             errors.append(

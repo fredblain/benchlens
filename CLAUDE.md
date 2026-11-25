@@ -31,6 +31,7 @@ A design question not covered by the plan or decisions: write it to `docs/open-q
 - Fetchers write only to `snapshots/`; parsed rows enter `data/` only after review in `CHANGES.md`.
 - Unknown model or scaffold names stop the pipeline; never invent an entity or a number.
 - Every result row carries its source URL.
+- Never show a base model's results for a variant, or the reverse (D16).
 
 ## Commits
 - One commit per step, message `<step id> <area>: <summary>` (e.g. `P2.3 fetcher: terminal-bench-2`).
