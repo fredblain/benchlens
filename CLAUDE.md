@@ -9,7 +9,7 @@ A tracker of agentic coding benchmarks and system results, built as a local Pyth
 
 ## Layout (target; folders appear as their phase builds them)
 - `docs/`: plan.md, decisions.md, open-questions.md
-- `data/`: reviewed, curated data (families/benchmarks/models/scaffolds .yaml, results.jsonl)
+- `data/`: reviewed, curated data (families/benchmarks/models/scaffolds/watchlist/access .yaml, results.jsonl)
 - `snapshots/<source>/<date>.<ext>`: raw dated fetches, the evidence behind each number
 - `landscape/`: Python package (schema, fetch/, parse/, build, cli)
 - `site/`: generated page; `tests/`: pytest

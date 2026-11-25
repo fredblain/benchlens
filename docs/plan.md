@@ -137,6 +137,7 @@ agentic-landscape/
 ├── data/                # reviewed, curated data
 │   ├── families.yaml  benchmarks.yaml  models.yaml  scaffolds.yaml
 │   ├── watchlist.yaml   # systems of interest + named presets (D11)
+│   ├── access.yaml      # access options per model or system (D14)
 │   └── results.jsonl
 ├── snapshots/           # dated raw fetches, the evidence behind each number
 ├── landscape/           # Python package: schema, fetch/, parse/, build, cli
@@ -212,9 +213,9 @@ Phase 4 produces a page you could already publish: one HTML file plus one JSON f
 - [ ] **P4.7 Requirements panel.** Confirm the constraints, user-side settings and rank-by options (D13). Done when: 'open weights, permissive licence, under 16 GB at 4-bit, ranked on issue resolution' returns a ranked list with coverage and scaffold shown.
 - [ ] **P4.8 Next-steps panel.** Confirm the panel content (D15). Done when: each seeded system shows working links and access instructions.
 
-## Phase 5 — Visualisations: radar, tables, trends
+## Phase 5 — Visualisations: radar, drill-down, trends, cost
 
-Phase 5 adds four views, each answering one question. The radar compares profiles, but it is never the only view: a table always sits next to it, because a radar's shape depends on axis order and normalisation. Every view redraws from the shared selection (D11).
+Phase 5 adds six views, each answering one question. The radar compares profiles, but it is never the only view: a table always sits next to it, because a radar's shape depends on axis order and normalisation. Every view redraws from the shared selection (D11).
 
 - [ ] **P5.1 Radar: system profiles.** Confirm: axes = families (D3), normalised as D5 (fraction of best over all tracked systems); eligibility per D3c, up to 4 systems overlaid, coverage shown per axis (e.g. "2/4 benchmarks"), missing axes drawn as gaps, not zeros. Fixed axis order shared by all radars. Done when: two systems with different strengths show visibly different shapes.
 - [ ] **P5.2 Radar: same model, different scaffolds.** Confirm: one model, each scaffold as a polygon. This is the view that makes D1 visible to students. Done when: a model with two or more scaffolds renders.
@@ -241,7 +242,7 @@ Phase 7 makes the page a documentation resource: what each benchmark measures, w
 - [ ] **P7.1 Benchmark explainers.** Confirm the format per benchmark: 3–5 sentences, one example task described in plain words, what a score of X% means, known caveats (contamination, saturation, version changes). Written and checked in Claude chat, stored in `data/benchmarks.yaml`. Done when: every active benchmark has one.
 - [ ] **P7.2 "Why rankings disagree" page.** Confirm the structure: one section per cause (scaffold, version or split, budget, who reported it, date and contamination), each illustrated with a live example drawn from the data. Done when: each section shows a real case from the data.
 - [ ] **P7.3 Glossary.** Confirm the terms: scaffold, harness, pass@k, resolve rate, contamination, saturation, effort setting. Done when: terms on the page link to the glossary.
-- [ ] **P7.4 Lecture snapshots.** Confirm: a frozen, dated snapshot of the page for a given course week, so slides and exercises refer to fixed numbers. Done when: `landscape snapshot 2027-W06` produces a static copy.
+- [ ] **P7.4 Lecture snapshots.** Confirm: a frozen, dated snapshot of the page for a given course week, so lecture slides refer to fixed numbers. Done when: `landscape snapshot 2027-W06` produces a static copy.
 - [ ] **P7.5 How-to-choose page.** Confirm: how to read the requirements panel, coverage and the Pareto chart, plus the generic 'run a model locally' guide. Done when: both pages are linked from the panel.
 
 ## Phase 8 — Publishing

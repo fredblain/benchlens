@@ -28,7 +28,7 @@ Status: `default` = recommended, not yet confirmed · `locked` = confirmed by Fr
 
 ## Scope and workflow (locked)
 
-- Audience: Fred and colleagues in the department and research centre; two purposes, research and education.
+- Audience: see D12 (public, neutral reference for students, lecturers and researchers). Fred maintains the data.
 - Scope: all agentic coding benchmarks for now; refine later.
 - Automation: Fred runs the update manually and reviews every change before merge.
 - Chat ↔ Claude Code handoff: files carried by hand in Phase 0; from Phase 1 the chat is linked to this folder through the Claude desktop app.
@@ -49,3 +49,4 @@ Status: `default` = recommended, not yet confirmed · `locked` = confirmed by Fr
 | 2026-11-25 | Tooling (Q1) | Locked at P0.5: ponytail at user scope, mode full, ledger on, no webhook |
 | 2026-11-25 | D5, D11 | D5 revised, D11 added |
 | 2026-11-25 | D3a–d, D5, D12–D15 | D3a–d added, D5 revised, D12–D15 added |
+| 2026-11-25 | Scope | Audience line now points to D12 |
