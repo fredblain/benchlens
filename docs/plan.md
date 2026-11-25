@@ -176,7 +176,7 @@ Phase 1 builds the schema and fills it by hand with about 5 benchmarks and 30 re
 - [x] **P1.2 Result schema.** Confirm: benchmark_id, benchmark_version, split, model_id, effort, scaffold_id, metric (resolve_rate / pass@1 / pass@k / mean@k / worst@k / pass^k), score, ci_low, ci_high, n_trials, cost_per_task, time_per_task, reported_by (self / independent / maintainer), source_url, source_type, date_reported, date_fetched. Metrics declared in quality_metrics are stored as results like any other. Done when: a sample row validates and a bad one fails with a readable error.
 - [x] **P1.3 Identity resolution.** Confirm: every model and scaffold has a canonical id plus aliases, so "Opus 5.5", "claude-opus-5-5" and "Claude Opus 5.5" resolve to one id. Unknown names stop the pipeline rather than create new entities. Done when: a test with three alias spellings passes.
 - [x] **P1.4 Families.** Confirm the radar axes, in this axis order (D3a): issue resolution, feature work and evolution, build from a specification, terminal and environment, codebase understanding, testing, performance engineering, front-end and apps, data, ML and scientific code; function-level kept as a baseline, not an axis. Done when: data/families.yaml has 9 radar families + 1 baseline, and a function computes which families meet the 2-benchmark radar rule.
-- [ ] **P1.5 Seed data.** Confirm the starter set: at least one benchmark each in issue resolution, terminal and environment, build from a specification, feature work and evolution, and data, ML and scientific code; two in issue resolution (e.g. SWE-bench Verified and SWE-Bench Pro) so the radar rule can be tested; 5–8 systems. Entered by hand with sources, which also tests whether the schema fits real numbers. Done when: about 30 rows validate.
+- [x] **P1.5 Seed data.** Confirm the starter set: at least one benchmark each in issue resolution, terminal and environment, build from a specification, feature work and evolution, and data, ML and scientific code; two in issue resolution (e.g. SWE-bench Verified and SWE-Bench Pro) so the radar rule can be tested; 5–8 systems. Entered by hand with sources, which also tests whether the schema fits real numbers. Done when: about 30 rows validate.
 - [ ] **P1.6 Watchlist.** Confirm the data/watchlist.yaml format: models and scaffolds by canonical id, named presets, a default preset. Validated against the alias table from P1.3. Done when: a watchlist naming 5 systems validates and an unknown id fails.
 - [ ] **P1.7 Seed access options.** Confirm: one or more access options per seeded system (local, API, subscription), each dated and sourced. Done when: every seeded system has at least one valid access option with docs_url.
 
@@ -277,7 +277,6 @@ The biggest risk is maintenance: sources change layout and benchmarks change ver
 Open questions:
 
 - Final URL path (D10).
-- Which long-horizon and iterative benchmarks go into the seed set (P1.5).
 - Whether colleagues should be able to suggest data directly (pull requests) or only report issues (P8.4).
 - Which models and scaffolds go into the first watchlist and presets (P1.6).
 - Which providers and subscription plans to cover first (P1.7).

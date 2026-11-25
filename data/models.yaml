@@ -1,0 +1,76 @@
+- id: claude-opus-4-5
+  name: Claude Opus 4.5
+  provider: anthropic
+  open_weights: false
+  release_date: '2025-11-24'
+  aliases:
+  - Claude 4.5 Opus
+  - claude-opus-4-5-20251101
+  - claude-4-5-opus
+- id: claude-opus-4-6
+  name: Claude Opus 4.6
+  provider: anthropic
+  open_weights: false
+  release_date: '2026-02-05'
+  aliases:
+  - Claude 4.6 Opus
+- id: claude-sonnet-4-5
+  name: Claude Sonnet 4.5
+  provider: anthropic
+  open_weights: false
+  release_date: '2025-09-29'
+  aliases:
+  - Claude 4.5 Sonnet
+  - claude-4-5-Sonnet
+  - claude-sonnet-4-5-20250929
+- id: gemini-3-pro-preview
+  name: Gemini 3 Pro Preview
+  provider: google
+  open_weights: false
+  release_date: '2025-11-18'
+  aliases:
+  - Gemini 3 Pro
+- id: gemini-3-flash
+  name: Gemini 3 Flash
+  provider: google
+  open_weights: false
+  release_date: '2025-12-17'
+  aliases:
+  - gemini-3-flash-preview
+- id: gpt-5-2-codex
+  name: GPT-5.2 Codex
+  provider: openai
+  open_weights: false
+  release_date: '2025-12-11'
+- id: minimax-m2-5
+  name: MiniMax M2.5
+  provider: minimax
+  open_weights: true
+  release_date: '2026-02-12'
+  aliases:
+  - minimax-2-5
+- id: gemini-3-1-pro
+  name: Gemini 3.1 Pro
+  provider: google
+  open_weights: false
+- id: claude-opus-5-5
+  name: Claude Opus 5.5
+  provider: anthropic
+  open_weights: false
+  aliases:
+  - Opus 5.5
+- id: gpt-6-2-astra
+  name: GPT-6.2 Astra
+  provider: openai
+  open_weights: false
+- id: claude-3-5-sonnet
+  name: Claude 3.5 Sonnet
+  provider: anthropic
+  open_weights: false
+  aliases:
+  - Claude Sonnet 3.5
+- id: deepseek-r1
+  name: DeepSeek-R1
+  provider: deepseek
+  open_weights: true
+  params_total: 671

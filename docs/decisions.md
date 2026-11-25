@@ -60,3 +60,5 @@ Status: `default` = recommended, not yet confirmed · `locked` = confirmed by Fr
 | 2026-11-25 | D3a, D3e, D3f | D3a family list revised; D3e and D3f added |
 | 2026-11-25 | D3 | Locked at P1.4 |
 | 2026-11-25 | Schema (P1.1, P1.2) | Caught up with D3e/D3f at P1.4: Benchmark gains contamination_resistant, horizon, interaction (required) and quality_metrics; Metric gains worst@k and pass^k (both need k). Radar rule counts one benchmark per lineage |
+| 2026-11-25 | Schema (P1.5) | Metric gains medal_rate (MLE-bench Any Medal %) and test_pass_rate (Commit0); grading gains competition-metric |
+| 2026-11-25 | Seed rules (P1.5) | When a source shows no result date, date_reported = the date the page was seen; scaffold major versions that the source calls not comparable are separate scaffolds (mini-swe-agent-v1/-v2); a harness the source doesn't name is `unspecified`; leaderboard submissions by agent builders are reported_by self |

@@ -18,7 +18,16 @@ from pydantic import (
 from landscape.identity import index_errors
 
 Id = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9.-]*$")]
-Metric = Literal["resolve_rate", "pass@1", "pass@k", "mean@k", "worst@k", "pass^k"]
+Metric = Literal[
+    "resolve_rate",
+    "pass@1",
+    "pass@k",
+    "mean@k",
+    "worst@k",
+    "pass^k",
+    "medal_rate",  # MLE-bench "Any Medal %"
+    "test_pass_rate",  # share of unit tests passed (Commit0)
+]
 K_METRICS = ("pass@k", "mean@k", "worst@k", "pass^k")
 Quality = Literal["reliability", "code_quality", "integrity", "efficiency"]  # D3f
 
@@ -45,7 +54,7 @@ class Benchmark(Entity):
     version: str
     task_count: int | None = Field(default=None, ge=1)
     languages: list[str] = []
-    grading: Literal["tests", "rubric", "llm-judge"]
+    grading: Literal["tests", "rubric", "llm-judge", "competition-metric"]
     status: Literal["active", "saturating", "archived"]
     successor_of: Id | None = None
     homepage: HttpUrl
