@@ -4,6 +4,13 @@ A tracker of agentic coding benchmarks and how systems (model + effort setting +
 
 **Status:** Phase 0, repository setup. No project code yet. The build plan is in [`docs/plan.md`](docs/plan.md) and design decisions are in [`docs/decisions.md`](docs/decisions.md).
 
+## Setup
+
+```sh
+uv sync
+git config core.hooksPath .githooks   # run checks before every commit
+```
+
 ## Licence
 
 - Code: [MIT](LICENSE)
