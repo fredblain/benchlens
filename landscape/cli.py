@@ -4,9 +4,17 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from landscape.conflicts import corroborated, find_conflicts
+from landscape.diff import build_report, load_candidates, load_unresolved
 from landscape.discover import add_to_inbox, load_seen, new_items, recent, save_seen
 from landscape.fetch import FetchError, fetch, latest_meta, save_snapshot
-from landscape.parse import PARSERS, parse_source, update_unresolved, write_candidates
+from landscape.parse import (
+    PARSERS,
+    parse_source,
+    update_unresolved,
+    write_candidates,
+    write_facts,
+)
+from landscape.parse.pricing import is_metadata_source
 from landscape.schema import load_and_validate, load_sources
 
 
@@ -126,7 +134,11 @@ def discover(args) -> int:
 
 
 def _parseable(source) -> bool:
-    return source.id in PARSERS or source.method == "llm-extract"
+    return (
+        source.id in PARSERS
+        or source.method == "llm-extract"
+        or is_metadata_source(source)
+    )
 
 
 def parse(args) -> int:
@@ -152,6 +164,19 @@ def parse(args) -> int:
         if parsed is None:
             print(f"{source.id}: no snapshot yet (run `landscape fetch {source.id}`)")
             continue
+        if is_metadata_source(source):
+            write_facts(args.candidates / f"{source.id}.access.jsonl", parsed.facts)
+            print(
+                f"{source.id}: {len(parsed.facts)} facts, {parsed.skipped} for "
+                f"untracked models skipped, {len(parsed.invalid)} invalid"
+            )
+            for problem in parsed.invalid:
+                print(f"  invalid: {problem}", file=sys.stderr)
+            for f in parsed.facts:
+                print(
+                    f'  {f["model_id"]} {f["field"]} {f["value"]} | "{f["source_quote"]}"'
+                )
+            continue
         write_candidates(args.candidates / f"{source.id}.jsonl", parsed.candidates)
         update_unresolved(args.unresolved, source.id, parsed.held, today)
         held = sum(parsed.held.values())
@@ -169,6 +194,26 @@ def parse(args) -> int:
                 )
         bad += sum(not p.startswith("unverified") for p in parsed.invalid)
     return 1 if bad else 0
+
+
+def diff(args) -> int:
+    data, errors = load_and_validate(args.data, args.sources)
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+    candidates, facts = load_candidates(args.candidates)
+    report, counts = build_report(
+        data,
+        candidates,
+        facts,
+        load_unresolved(args.unresolved),
+        args.snapshots,
+        date.today().isoformat(),
+    )
+    args.out.write_text(report)
+    summary = ", ".join(f"{n} {k.replace('_', ' ')}" for k, n in counts.items())
+    print(f"{summary or 'no changes'} -> {args.out}")
+    return 0
 
 
 def _size(content: bytes) -> str:
@@ -208,6 +253,15 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--data", type=Path, default=Path("data"))
     c.add_argument("--sources", type=Path, default=Path("sources.yaml"))
     c.set_defaults(run=conflicts)
+
+    di = commands.add_parser("diff", help="candidates vs data/ -> CHANGES.md")
+    di.add_argument("--data", type=Path, default=Path("data"))
+    di.add_argument("--sources", type=Path, default=Path("sources.yaml"))
+    di.add_argument("--candidates", type=Path, default=Path("candidates"))
+    di.add_argument("--unresolved", type=Path, default=Path("unresolved.yaml"))
+    di.add_argument("--snapshots", type=Path, default=Path("snapshots"))
+    di.add_argument("--out", type=Path, default=Path("CHANGES.md"))
+    di.set_defaults(run=diff)
 
     pa = commands.add_parser(
         "parse", help="snapshots -> candidate rows + unresolved names"

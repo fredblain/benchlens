@@ -59,6 +59,62 @@ SCHEMA = {
     "required": ["rows"],
 }
 
+FACT_FIELDS = [
+    "per_mtok_in",
+    "per_mtok_out",
+    "per_month",
+    "params_total",
+    "params_active",
+    "context_length",
+    "licence",
+    "download_size_gb",
+]
+
+PRICING_PROMPT = """You extract prices and model facts from a provider's web page
+for a research tracker. The page text is on stdin. Report only these models
+(any spelling the page uses): {models}.
+
+Fields:
+- per_mtok_in / per_mtok_out: the standard price for input / output tokens (base
+  tier: not batch, not cached, not a long-context surcharge), in USD.
+- per_month: a subscription plan's monthly price in USD (offering = plan name).
+- params_total / params_active: parameter counts. context_length: context window.
+- licence: the licence name. download_size_gb: a download's size, with
+  quantisation = the tag or file variant it belongs to (e.g. "671b").
+
+Rules:
+- model as the page writes it; type is api, subscription or local.
+- value exactly as printed, without currency symbols; the unit as printed goes in
+  unit (e.g. "per 1M tokens", "per 1K tokens", "K", "B", "GB").
+- source_quote is the exact text the value comes from, copied character for
+  character from the page text.
+- Omit anything the page does not state. Never infer, compute or convert.
+"""
+
+PRICING_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "facts": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "model": {"type": "string"},
+                    "offering": {"type": ["string", "null"]},
+                    "type": {"enum": ["api", "subscription", "local"]},
+                    "field": {"enum": FACT_FIELDS},
+                    "value": {"type": ["number", "string"]},
+                    "unit": {"type": ["string", "null"]},
+                    "quantisation": {"type": ["string", "null"]},
+                    "source_quote": {"type": "string"},
+                },
+                "required": ["model", "type", "field", "value", "source_quote"],
+            },
+        }
+    },
+    "required": ["facts"],
+}
+
 LIMIT_TEXT = re.compile(
     r"usage limit|limit reached|rate limit|limit will reset", re.IGNORECASE
 )
@@ -92,16 +148,18 @@ def reset_time(message: str, now: datetime) -> datetime | None:
     return None
 
 
-def run_claude(text: str, runner=subprocess.run) -> dict:
+def run_claude(
+    text: str, runner=subprocess.run, prompt: str = PROMPT, schema: dict = SCHEMA
+) -> dict:
     proc = runner(
         [
             "claude",
             "-p",
-            PROMPT,
+            prompt,
             "--output-format",
             "json",
             "--json-schema",
-            json.dumps(SCHEMA),
+            json.dumps(schema),
         ],
         input=text,
         capture_output=True,
@@ -123,14 +181,16 @@ def run_claude(text: str, runner=subprocess.run) -> dict:
     return out["structured_output"]
 
 
-def run_ollama(text: str, model: str = "qwen3.5:9b") -> dict:
+def run_ollama(
+    text: str, model: str = "qwen3.5:9b", prompt: str = PROMPT, schema: dict = SCHEMA
+) -> dict:
     body = json.dumps(
         {
             "model": model,
             "stream": False,
-            "format": SCHEMA,
+            "format": schema,
             "messages": [
-                {"role": "system", "content": PROMPT},
+                {"role": "system", "content": prompt},
                 {"role": "user", "content": text},
             ],
         }
@@ -164,25 +224,41 @@ def _norm(s: str) -> str:
     return " ".join(s.split())
 
 
-def quote_check(row: dict, page_text: str) -> str | None:
+def quote_check(row: dict, page_text: str, field: str = "score") -> str | None:
     """None if the row is backed by the page, else the reason it is not."""
     quote = _norm(row.get("source_quote") or "")
     if not quote or quote not in _norm(page_text):
         return "quote not found on the page"
-    score = row["score"]
-    shown = f"{score:g}"
-    if shown not in quote and str(score) not in quote:
-        return f"score {shown} not in its quote"
+    value = row[field]
+    if isinstance(value, str):
+        if _norm(value).casefold() not in quote.casefold():
+            return f"{field} '{value}' not in its quote"
+        return None
+    shown = f"{value:g}"
+    digits = quote.replace(",", "")  # 163,840 -> 163840
+    if not any(v in digits for v in (shown, str(value))):
+        return f"{field} {shown} not in its quote"
     return None
 
 
-def cached_extract(page_text: str, cache: Path, engine: str = "claude") -> dict:
-    """The engine's answer for this exact text, from cache when already done."""
-    key = hashlib.sha256(f"{engine}\n{page_text}".encode()).hexdigest()[:16]
+def cached_extract(
+    page_text: str,
+    cache: Path,
+    engine: str = "claude",
+    prompt: str = PROMPT,
+    schema: dict = SCHEMA,
+) -> dict:
+    """The engine's answer for this exact text and prompt, from cache when done."""
+    asked = page_text if prompt == PROMPT else f"{prompt}\n{page_text}"
+    key = hashlib.sha256(f"{engine}\n{asked}".encode()).hexdigest()[:16]
     path = cache / f"{key}.json"
     if path.exists():
         return json.loads(path.read_text())
-    call = run_claude if engine == "claude" else run_ollama
+    engine_call = run_claude if engine == "claude" else run_ollama
+
+    def call(text):
+        return engine_call(text, prompt=prompt, schema=schema)
+
     answer = with_limit_retry(call, page_text)
     cache.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(answer, indent=1) + "\n")

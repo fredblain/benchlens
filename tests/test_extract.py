@@ -112,7 +112,7 @@ def test_limit_gives_up_after_max_wait():
 def test_cache_means_one_call_per_page(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setattr(
-        extract, "run_claude", lambda text: calls.append(1) or {"rows": []}
+        extract, "run_claude", lambda text, **kw: calls.append(1) or {"rows": []}
     )
     cached_extract("page", tmp_path)
     cached_extract("page", tmp_path)

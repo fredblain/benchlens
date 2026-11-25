@@ -38,6 +38,8 @@ class Parsed:
         default_factory=dict
     )  # (kind, name) -> rows
     invalid: list[str] = field(default_factory=list)
+    facts: list[dict] = field(default_factory=list)  # pricing and metadata (D18)
+    skipped: int = 0  # facts about models we don't track
 
 
 def latest_snapshot(root: Path, source_id: str) -> tuple[Path, dict] | None:
@@ -103,6 +105,18 @@ def parse_source(
     if found is None:
         return None
     content_path, meta = found
+    from landscape.parse import pricing
+
+    if pricing.is_metadata_source(source):
+        facts, skipped, invalid = pricing.parse(
+            content_path.read_bytes(),
+            source,
+            meta["fetched_at"][:10],
+            data,
+            engine,
+            cache,
+        )
+        return Parsed(invalid=invalid, facts=facts, skipped=skipped)
     if source.method == "llm-extract":
         from landscape.parse import llm_extract
 
@@ -123,6 +137,11 @@ def parse_source(
         content_path.read_bytes(), source, meta["fetched_at"][:10]
     )
     return resolve(raws, data)
+
+
+def write_facts(path: Path, facts: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(f) + "\n" for f in facts))
 
 
 def write_candidates(path: Path, rows: list[Result]) -> None:
