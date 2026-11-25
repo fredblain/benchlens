@@ -37,6 +37,7 @@ class Line:
     kind: str  # new_result, changed_score, conflict, price_change, ...
     text: str
     key: str = ""  # what the change is, for the id; empty = not tickable
+    payload: dict | None = None  # what `landscape accept` applies (P3.5)
 
     @property
     def id(self) -> str:
@@ -85,7 +86,7 @@ def _who(r) -> str:
     return f"{who} · {r.date_reported}"
 
 
-def result_lines(data: dict, candidates: dict[str, list[Result]]):
+def result_lines(data: dict, candidates: dict[str, list[Result]], rejected=()):
     """New and changed results, plus counts of unchanged rows per source."""
     latest: dict[tuple, Result] = {}
     for r in data["results"]:
@@ -100,8 +101,10 @@ def result_lines(data: dict, candidates: dict[str, list[Result]]):
             if old is not None and old.score == r.score:
                 unchanged[source_id] += 1
                 continue
-            proposed.append(r)
             key = json.dumps(r.model_dump(mode="json", exclude_none=True))
+            if Line(None, "", "", key).id in rejected:
+                continue
+            proposed.append(r)
             if old is None:
                 new = (r.model_id, r.effort, r.scaffold_id) not in systems
                 tag = " · new system" if new else ""
@@ -112,7 +115,8 @@ def result_lines(data: dict, candidates: dict[str, list[Result]]):
                 text += _fmt(r.score)
                 kind = "changed_score"
             text += f" · {_who(r)} · {_link(r.source_url)}"
-            lines.append(Line(r.model_id, kind, text, key))
+            payload = {"result": r, "old": old}
+            lines.append(Line(r.model_id, kind, text, key, payload))
     return lines, proposed, unchanged
 
 
@@ -203,7 +207,8 @@ def fact_lines(data: dict, facts: list[dict]) -> list[Line]:
         kind = "price_change" if field in PRICE_FIELDS else "metadata_change"
         text = f"{target} {what} {_fmt(old)} → {_fmt(value)} · {tail}"
         key = json.dumps([target, what, value, f["source_url"]])
-        lines.append(Line(f["model_id"], kind, text, key))
+        payload = {"fact": f, "target": target, "what": what}
+        lines.append(Line(f["model_id"], kind, text, key, payload))
     return lines
 
 
@@ -256,6 +261,29 @@ def _by_model(lines: list[Line]) -> list[str]:
     return out
 
 
+def collect(data: dict, candidates, facts: list[dict], rejected=frozenset()):
+    """Every report line (rejected ones left out), the proposed rows, unchanged."""
+    results, proposed, unchanged = result_lines(data, candidates, rejected)
+    lines = results + conflict_lines(data, proposed)
+    lines += [x for x in fact_lines(data, facts) if x.id not in rejected]
+    return lines, proposed, unchanged
+
+
+def split_watched(data: dict, lines: list[Line]) -> tuple[list[Line], list[Line]]:
+    watched = watched_models(data["watchlist"])
+    return (
+        [x for x in lines if x.model_id in watched],
+        [x for x in lines if x.model_id not in watched],
+    )
+
+
+def load_rejected(path: Path) -> set[str]:
+    if not path.exists():
+        return set()
+    lines = (x.split("#")[0].strip() for x in path.read_text().splitlines())
+    return {x for x in lines if x}
+
+
 def build_report(
     data: dict,
     candidates: dict[str, list[Result]],
@@ -263,12 +291,10 @@ def build_report(
     unresolved: list[dict],
     snapshots: Path,
     today: str,
+    rejected=frozenset(),
 ) -> tuple[str, Counter]:
-    results, proposed, unchanged = result_lines(data, candidates)
-    lines = results + conflict_lines(data, proposed) + fact_lines(data, facts)
-    watched = watched_models(data["watchlist"])
-    mine = [x for x in lines if x.model_id in watched]
-    rest = [x for x in lines if x.model_id not in watched]
+    lines, proposed, unchanged = collect(data, candidates, facts, rejected)
+    mine, rest = split_watched(data, lines)
     held_benchmarks = [e for e in unresolved if e["kind"] == "benchmark"]
     names = [e for e in unresolved if e["kind"] != "benchmark"]
     bench = benchmark_lines(data, proposed, held_benchmarks)
@@ -284,13 +310,18 @@ def build_report(
         f"# Changes proposed on {today}",
         "",
         (
-            "Tick the lines to accept, then run `landscape accept` (P3.5). Lines "
-            "without a checkbox are information only. Nothing in `data/` has "
-            "changed yet."
+            "Tick lines to accept (`[x]`), mark `[-]` to reject for good, leave or "
+            "delete the rest; then run `landscape accept`. Lines without a "
+            "checkbox are information only. Nothing in `data/` has changed yet."
         ),
         "",
         f"Sources: {', '.join(dated) or 'none'}",
         "",
+        *(
+            [f"{len(rejected)} rejected ids hidden (`review/rejected.txt`).", ""]
+            if rejected
+            else []
+        ),
         "| | Watched | Others |",
         "| --- | --- | --- |",
     ]

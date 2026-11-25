@@ -1,10 +1,23 @@
 import argparse
+import subprocess
 import sys
 from datetime import date, timedelta
 from pathlib import Path
 
+from landscape.accept import (
+    AcceptError,
+    accept,
+    parse_ticks,
+    remember_rejections,
+    select,
+)
 from landscape.conflicts import corroborated, find_conflicts
-from landscape.diff import build_report, load_candidates, load_unresolved
+from landscape.diff import (
+    build_report,
+    load_candidates,
+    load_rejected,
+    load_unresolved,
+)
 from landscape.discover import add_to_inbox, load_seen, new_items, recent, save_seen
 from landscape.fetch import FetchError, fetch, latest_meta, save_snapshot
 from landscape.parse import (
@@ -209,10 +222,39 @@ def diff(args) -> int:
         load_unresolved(args.unresolved),
         args.snapshots,
         date.today().isoformat(),
+        load_rejected(args.rejected),
     )
     args.out.write_text(report)
     summary = ", ".join(f"{n} {k.replace('_', ' ')}" for k, n in counts.items())
     print(f"{summary or 'no changes'} -> {args.out}")
+    return 0
+
+
+def accept_changes(args) -> int:
+    data, errors = load_and_validate(args.data, args.sources)
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+    ticks = parse_ticks(args.changes.read_text())
+    candidates, facts = load_candidates(args.candidates)
+    try:
+        lines = select(data, candidates, facts, ticks, load_rejected(args.rejected))
+        new = accept(args.data, lines, dry_run=args.dry_run)
+    except AcceptError as e:
+        print(f"nothing written: {e}", file=sys.stderr)
+        return 1
+    verb = "would accept" if args.dry_run else "accepted"
+    for line in lines:
+        print(f"{verb}: {line.text}")
+    files = ", ".join(sorted(new)) or "no data files"
+    print(f"{len(lines)} lines {verb} -> {files}")
+    if ticks.rejected and not args.dry_run:
+        n = remember_rejections(args.rejected, ticks.rejected)
+        print(f"{n} rejected ids added to {args.rejected}")
+    elif ticks.rejected:
+        print(f"would reject {len(ticks.rejected)} ids")
+    if not args.dry_run and new:
+        subprocess.run(["git", "diff", "--stat", "--", str(args.data)], check=False)
     return 0
 
 
@@ -261,7 +303,17 @@ def main(argv: list[str] | None = None) -> int:
     di.add_argument("--unresolved", type=Path, default=Path("unresolved.yaml"))
     di.add_argument("--snapshots", type=Path, default=Path("snapshots"))
     di.add_argument("--out", type=Path, default=Path("CHANGES.md"))
+    di.add_argument("--rejected", type=Path, default=Path("review/rejected.txt"))
     di.set_defaults(run=diff)
+
+    ac = commands.add_parser("accept", help="merge ticked CHANGES.md lines into data/")
+    ac.add_argument("--dry-run", action="store_true", help="show, write nothing")
+    ac.add_argument("--changes", type=Path, default=Path("CHANGES.md"))
+    ac.add_argument("--data", type=Path, default=Path("data"))
+    ac.add_argument("--sources", type=Path, default=Path("sources.yaml"))
+    ac.add_argument("--candidates", type=Path, default=Path("candidates"))
+    ac.add_argument("--rejected", type=Path, default=Path("review/rejected.txt"))
+    ac.set_defaults(run=accept_changes)
 
     pa = commands.add_parser(
         "parse", help="snapshots -> candidate rows + unresolved names"

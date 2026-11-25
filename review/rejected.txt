@@ -1,0 +1,4 @@
+# Ids rejected in CHANGES.md ([-]); `landscape diff` hides them (P3.5).
+58c65d6a
+966eb122
+b20a28fe
