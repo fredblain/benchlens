@@ -1,10 +1,10 @@
 {
   "url": "https://aws.amazon.com/bedrock/pricing/",
-  "fetched_at": "2026-11-25T11:08:29+00:00",
+  "fetched_at": "2026-11-25T23:56:40+00:00",
   "status": 200,
-  "content_hash": "165227f5fdd1645c1aa54e308a176eb52a841de598b0bfbaf077db09a2d6d19e",
-  "size": 902284,
+  "content_hash": "603731eebcb9e03378fe4f59348391b272b71f526ec3bdf8a818830d1daa3394",
+  "size": 889139,
   "etag": null,
-  "last_modified": "Mon, 23 Nov 2026 18:26:19 GMT",
+  "last_modified": "Wed, 25 Nov 2026 14:18:40 GMT",
   "hash_on": "text"
 }

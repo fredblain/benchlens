@@ -2,6 +2,12 @@
 
 New items from the discovery feeds, newest run first. Delete a section once you have reviewed it.
 
+## Run of 2026-11-26
+
+### hf-blog (1 new)
+
+- 2026-11-25 [Where scientists draw the line on AI agents](https://huggingface.co/blog/allenai/where-scientists-draw-the-line-on-ai-agents)
+
 ## Run of 2026-11-25
 
 ### arxiv-cs-se (24 new)

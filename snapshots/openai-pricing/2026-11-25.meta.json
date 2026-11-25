@@ -1,10 +1,10 @@
 {
   "url": "https://developers.openai.com/api/docs/pricing",
-  "fetched_at": "2026-11-25T11:08:26+00:00",
+  "fetched_at": "2026-11-25T23:56:37+00:00",
   "status": 200,
-  "content_hash": "a6efc94fb9c4ce34dfc6f9efd2e8979ae94033e8540dfcea4c4f46add9600618",
-  "size": 653845,
-  "etag": "\"83df9f7bebc54375a116e2bf50ad8b8b\"",
-  "last_modified": "Wed, 25 Nov 2026 09:11:27 GMT",
+  "content_hash": "64b66c5d0c7b1c93e2eda7a568823269fe9dba9897c8c68f5ea29c0a96ebe3b4",
+  "size": 653860,
+  "etag": "\"4d0a3cc138bb0ea67f89a101ead104c8\"",
+  "last_modified": "Wed, 25 Nov 2026 23:28:06 GMT",
   "hash_on": "text"
 }

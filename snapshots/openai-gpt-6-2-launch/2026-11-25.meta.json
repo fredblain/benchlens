@@ -1,9 +1,9 @@
 {
   "url": "https://openai.com/index/introducing-gpt-6-2-astra-sol",
-  "fetched_at": "2026-11-25T12:41:48+00:00",
+  "fetched_at": "2026-11-25T23:56:43+00:00",
   "status": 200,
-  "content_hash": "d69f763d714334540576222c49f894f1160866aa39a8f475d0e32cbdc04f3f7e",
-  "size": 849100,
+  "content_hash": "750ff04f9f020ed5afd41ef80875c17c6bd183a89e203ee6858e15fcc81ad877",
+  "size": 849099,
   "etag": null,
   "last_modified": null,
   "hash_on": "text"

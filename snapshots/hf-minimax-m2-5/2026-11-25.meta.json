@@ -1,9 +1,9 @@
 {
   "url": "https://huggingface.co/api/models/MiniMaxAI/MiniMax-M2.5",
-  "fetched_at": "2026-11-25T11:08:31+00:00",
+  "fetched_at": "2026-11-25T23:56:42+00:00",
   "status": 200,
-  "content_hash": "c0b9daf1159c28cbf27140d6cfb1c88b7f9f4ac24c137b16c7e465bedf0b0cbf",
+  "content_hash": "f29525ee67d457ea6275b41fee6b073455cd47de3e2a62f3f5eb0c6493da5e55",
   "size": 18991,
-  "etag": "W/\"4a2f-/lD2OWcmAHnzGk2UXd2cwQjFY38\"",
+  "etag": "W/\"4a2f-vRZVeiZeK4lS+KumVP07sa/CDfc\"",
   "last_modified": null
 }

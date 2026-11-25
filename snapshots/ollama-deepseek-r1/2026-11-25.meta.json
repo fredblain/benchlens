@@ -1,8 +1,8 @@
 {
   "url": "https://ollama.com/library/deepseek-r1",
-  "fetched_at": "2026-11-25T11:08:32+00:00",
+  "fetched_at": "2026-11-25T23:56:43+00:00",
   "status": 200,
-  "content_hash": "ae57d67ea923fb9dba027062847136c5e6c8b73ddf2801fcee81263b5c9a38dd",
+  "content_hash": "60abbf9fc9d007a4b0402719141fc28debd246f46bae43390fa2677aa3f1d772",
   "size": 95563,
   "etag": null,
   "last_modified": null

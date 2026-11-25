@@ -15,9 +15,11 @@ from landscape.build import build
 from landscape.conflicts import corroborated, find_conflicts
 from landscape.diff import (
     build_report,
+    collect,
     load_candidates,
     load_rejected,
     load_unresolved,
+    split_watched,
 )
 from landscape.discover import add_to_inbox, load_seen, new_items, recent, save_seen
 from landscape.fetch import FetchError, fetch, latest_meta, save_snapshot
@@ -286,6 +288,95 @@ def links(args) -> int:
     return 1 if failed else 0
 
 
+def pending_ticks(args) -> list[str]:
+    """Ticked CHANGES.md ids that `landscape accept` would still act on."""
+    if not args.changes.exists():
+        return []
+    ticks = parse_ticks(args.changes.read_text())
+    if not (ticks.accepted or ticks.rejected or ticks.all_others):
+        return []
+    data, errors = load_and_validate(args.data, args.sources)
+    if errors:
+        return []  # validation errors are reported by the stages themselves
+    candidates, facts = load_candidates(args.candidates)
+    rejected_before = load_rejected(args.rejected)
+    lines, _, _ = collect(data, candidates, facts)
+    in_report = {x.id for x in lines if x.key}
+    pending = (ticks.accepted | (ticks.rejected - rejected_before)) & in_report
+    if ticks.all_others:
+        visible, _, _ = collect(data, candidates, facts, rejected_before)
+        _, rest = split_watched(data, visible)
+        if any(x.key for x in rest):
+            pending.add("all-others")
+    return sorted(pending)
+
+
+def update(args) -> int:
+    """P6.1: discover -> fetch -> parse (incl. LLM extraction) -> diff; stop at
+    CHANGES.md. Never accepts or builds: merging stays Fred's call."""
+    pending = [] if args.force else pending_ticks(args)
+    if pending:
+        print(
+            f"{args.changes} has {len(pending)} ticked lines not yet applied "
+            f"({', '.join(pending)}). Run `landscape accept` or clear the ticks "
+            "first, or pass --force to overwrite the report.",
+            file=sys.stderr,
+        )
+        return 1
+    common = {"sources": args.sources, "snapshots": args.snapshots}
+    stages = [
+        (
+            "discover",
+            discover,
+            {
+                "sources": args.sources,
+                "state": args.state,
+                "out": args.inbox,
+                "first_run_days": 60,
+            },
+        ),
+        ("fetch", fetch_source, common | {"source": None, "all": True}),
+        (
+            "parse",
+            parse,
+            common
+            | {
+                "source": None,
+                "all": True,
+                "data": args.data,
+                "candidates": args.candidates,
+                "unresolved": args.unresolved,
+                "engine": args.engine,
+            },
+        ),
+        (
+            "diff",
+            diff,
+            common
+            | {
+                "data": args.data,
+                "candidates": args.candidates,
+                "unresolved": args.unresolved,
+                "out": args.changes,
+                "rejected": args.rejected,
+            },
+        ),
+    ]
+    if args.skip_fetch:
+        stages = [s for s in stages if s[0] not in ("discover", "fetch")]
+    failed = []
+    for name, run, values in stages:
+        print(f"== {name}")
+        if run(argparse.Namespace(**values)) != 0:  # report it and carry on
+            failed.append(name)
+    print(
+        f"== update done{': problems in ' + ', '.join(failed) if failed else ''}\n"
+        f"Review {args.changes}, then run `landscape accept --dry-run`, "
+        "`landscape accept` and `landscape build`."
+    )
+    return 1 if failed else 0
+
+
 def _size_n(n: int) -> str:
     return f"{n / 1e3:.0f} KB" if n >= 1e3 else f"{n} B"
 
@@ -377,6 +468,29 @@ def main(argv: list[str] | None = None) -> int:
         help="for llm-extract (D9)",
     )
     pa.set_defaults(run=parse)
+
+    up = commands.add_parser(
+        "update", help="discover, fetch, parse and diff; stops at CHANGES.md (P6.1)"
+    )
+    up.add_argument(
+        "--engine", choices=["claude", "ollama"], default="claude", help="D9"
+    )
+    up.add_argument(
+        "--skip-fetch", action="store_true", help="re-parse the snapshots you have"
+    )
+    up.add_argument(
+        "--force", action="store_true", help="overwrite a report with pending ticks"
+    )
+    up.add_argument("--data", type=Path, default=Path("data"))
+    up.add_argument("--sources", type=Path, default=Path("sources.yaml"))
+    up.add_argument("--snapshots", type=Path, default=Path("snapshots"))
+    up.add_argument("--candidates", type=Path, default=Path("candidates"))
+    up.add_argument("--unresolved", type=Path, default=Path("unresolved.yaml"))
+    up.add_argument("--changes", type=Path, default=Path("CHANGES.md"))
+    up.add_argument("--rejected", type=Path, default=Path("review/rejected.txt"))
+    up.add_argument("--state", type=Path, default=Path("discovery/seen.json"))
+    up.add_argument("--inbox", type=Path, default=Path("discovery/to-look-at.md"))
+    up.set_defaults(run=update)
 
     args = parser.parse_args(argv)
     if args.command in ("fetch", "parse") and bool(args.source) == args.all:

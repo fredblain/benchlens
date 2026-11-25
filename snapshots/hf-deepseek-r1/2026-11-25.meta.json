@@ -1,9 +1,9 @@
 {
   "url": "https://huggingface.co/api/models/deepseek-ai/DeepSeek-R1",
-  "fetched_at": "2026-11-25T11:08:29+00:00",
+  "fetched_at": "2026-11-25T23:56:40+00:00",
   "status": 200,
-  "content_hash": "94f18ab39e9ec942efde96e66bab85299ee301ba7a2e2a88d95b6f0f914c17b7",
+  "content_hash": "3ffcb1af63ccd065d8897e94d86c6fe3ca7906d491641837a92c13ea70e89666",
   "size": 16401,
-  "etag": "W/\"4011-ucp6KCL4hrdQg1kMGF4KUM4PaEs\"",
+  "etag": "W/\"4011-LdXFGTj6nzyr3a2CCw5C+4U0Aqg\"",
   "last_modified": null
 }

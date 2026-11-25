@@ -234,7 +234,7 @@ Phase 5 adds six views, each answering one question. The radar compares profiles
 
 Phase 6 wraps Phases 2–4 into one command you run by hand every week or two. Automation stays manual for now; scheduling is a later, separate step.
 
-- [ ] **P6.1 One command.** Confirm: `landscape update` runs fetch → parse → extract → diff, stops at `CHANGES.md` for your review; `landscape accept` then merges, and `landscape build` regenerates the page. Create the `landscape-update` skill so Claude Code can run it and summarise the result in plain words. Done when: a full cycle runs end to end.
+- [x] **P6.1 One command.** Confirm: `landscape update` runs fetch → parse → extract → diff, stops at `CHANGES.md` for your review; `landscape accept` then merges, and `landscape build` regenerates the page. Create the `landscape-update` skill so Claude Code can run it and summarise the result in plain words. Done when: a full cycle runs end to end.
 - [ ] **P6.2 Run log.** Confirm: each run appends to `runs.log` (date, sources fetched, rows proposed, accepted, conflicts, failures). Done when: two runs appear in the log.
 - [ ] **P6.3 Failure handling.** Confirm: a source that fails or changes layout is reported and skipped, never blocks the run, and never deletes existing data. Done when: a deliberately broken source produces a warning and the rest completes.
 - [ ] **P6.4 Public changelog.** Confirm: accepted changes become dated entries on the page ("new: Benchmark X v2", "Model Y added on 3 benchmarks"). Done when: the changelog section shows the last run.
