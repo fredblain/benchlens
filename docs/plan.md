@@ -164,7 +164,7 @@ Phase 0 ends with an empty but working repo: tooling installed, `CLAUDE.md` writ
 
 Phase 1 builds the schema and fills it by hand with about 5 benchmarks and 30 results, before any fetching. A tracker whose data model is right can be fed by anything; one whose model is wrong can't be fixed by better fetchers.
 
-- [ ] **P1.1 Entity schemas.** Confirm the fields of five entities, as pydantic models in `landscape/schema.py`:
+- [x] **P1.1 Entity schemas.** Confirm the fields of five entities, as pydantic models in `landscape/schema.py`:
     - `Benchmark`: id, name, family, version, task_count, languages, grading (tests / rubric / llm-judge), status (active / saturating / archived), successor_of, homepage, explainer, suite, tags, lineage, primary_metric (D3b, D3c).
     - `Model`: id, provider, open_weights, release_date, aliases, params_total, params_active, licence, licence_type (permissive / restricted / proprietary), download_size_gb per quantisation, local_runtime (Ollama tag, Hugging Face id), context_length (D13).
     - `Scaffold`: id, name, vendor, open_source, aliases.
