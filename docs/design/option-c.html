@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option C: Survey map</title>
+<style>
+@font-face { font-family: "Alegreya"; src: url("fonts/Alegreya-Variable.ttf"); font-weight: 400 900; }
+@font-face { font-family: "Alegreya Sans"; src: url("fonts/AlegreyaSans-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Alegreya Sans"; src: url("fonts/AlegreyaSans-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "Alegreya Sans"; src: url("fonts/AlegreyaSans-Bold.ttf"); font-weight: 700; }
+
+:root {
+  --paper: #EEF2EE; --ink: #22302A; --muted: #55665D; --contour: #B8C6BB; --water: #2F6A8C; --red: #A03A2C;
+  --land: #5E7F68;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #18211D; --ink: #DDE7E1; --muted: #9CB0A5; --contour: #33443B; --water: #86BCD9; --red: #E39A8E;
+    --land: #8FB59A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #18211D; --ink: #DDE7E1; --muted: #9CB0A5; --contour: #33443B; --water: #86BCD9; --red: #E39A8E;
+  --land: #8FB59A;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.55 "Alegreya Sans", sans-serif; }
+a { color: var(--water); text-underline-offset: 0.15em; }
+:focus-visible { outline: 3px solid var(--water); outline-offset: 2px; }
+
+.map { display: block; width: 100%; height: auto; max-height: 340px; border-bottom: 1px solid var(--contour); }
+.map .contour { fill: none; stroke: var(--contour); stroke-width: 1.2; }
+.map .region { fill: var(--land); stroke: var(--land); stroke-width: 1.5; }
+.map .empty { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 5; }
+.map text { font-family: "Alegreya", serif; font-style: italic; fill: var(--ink); font-size: 19px; }
+.map text.n { font-family: "Alegreya Sans", sans-serif; font-style: normal; fill: var(--muted); font-size: 15px; }
+.map text.unsurveyed { fill: var(--muted); }
+
+.wrap { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; align-items: baseline; }
+h1 { font-family: "Alegreya", serif; font-weight: 700; font-size: 2.5rem; line-height: 1.1; margin: 0; }
+.as-of { color: var(--muted); }
+.lede { max-width: 36em; margin: 0.5rem 0 0; color: var(--muted); }
+.theme { font: inherit; font-size: 0.9rem; background: none; color: var(--ink); border: 1px solid var(--contour); border-radius: 999px; padding: 0.15rem 0.8rem; cursor: pointer; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 0.6rem 1.5rem; margin: 1.75rem 0 0.5rem; font-size: 0.95rem; }
+.filters label { display: flex; gap: 0.4rem; align-items: center; }
+select { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--contour); border-radius: 4px; padding: 0.1rem 0.3rem; }
+
+h2 { font-family: "Alegreya", serif; font-weight: 700; font-size: 1.65rem; margin: 2.5rem 0 0.4rem; }
+.note { max-width: 36em; margin: 0 0 1rem; }
+.marker { color: var(--red); font-weight: 700; }
+
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th { text-align: left; font-weight: 500; color: var(--muted); padding: 0.4rem 0.8rem 0.4rem 0; border-bottom: 1px solid var(--ink); white-space: nowrap; }
+td { padding: 0.55rem 0.8rem 0.55rem 0; border-bottom: 1px solid var(--contour); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums lining-nums; }
+td.num { font-weight: 700; font-size: 1.05rem; }
+.ci { display: block; color: var(--muted); font-weight: 400; font-size: 0.8rem; }
+.sys b { font-weight: 700; }
+.sys span { display: block; color: var(--muted); }
+.self { color: var(--red); font-weight: 500; }
+
+.gazetteer { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2rem; align-items: start; }
+.entry h3 { font-family: "Alegreya", serif; font-size: 1.4rem; margin: 0; }
+.entry .where { color: var(--muted); font-style: italic; margin: 0 0 0.6rem; }
+.entry p { margin: 0 0 0.6rem; }
+.entry ol { margin: 0; padding-left: 1.3rem; }
+.radar { border: 1px dashed var(--contour); border-radius: 50%; aspect-ratio: 1; display: grid; place-items: center; color: var(--muted); font-family: "Alegreya", serif; font-style: italic; }
+
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  h1 { font-size: 2rem; }
+  .gazetteer { grid-template-columns: 1fr; }
+  .hide-sm { display: none; }
+  .map text { font-size: 26px; }
+  .map text.n { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+<svg class="map" viewBox="0 0 1200 320" role="img" aria-label="Map of the nine capability families, shaded by the number of benchmarks tracked in each">
+  <path class="contour" d="M0 60 C 150 20, 300 90, 470 50 S 800 10, 960 60 S 1150 90, 1200 70"/>
+  <path class="contour" d="M0 110 C 180 70, 320 150, 520 105 S 820 60, 1000 115 S 1160 140, 1200 120"/>
+  <path class="contour" d="M0 165 C 160 130, 360 205, 560 160 S 860 120, 1040 170 S 1170 190, 1200 180"/>
+  <path class="contour" d="M0 220 C 200 190, 380 260, 600 215 S 900 180, 1080 230 S 1180 245, 1200 240"/>
+  <path class="contour" d="M0 275 C 210 250, 420 310, 640 270 S 940 240, 1120 285 S 1190 295, 1200 292"/>
+
+  <path class="region" fill-opacity="0.55" d="M60 70 C 120 30, 250 40, 280 95 S 230 190, 150 185 S 20 130, 60 70 Z"/>
+  <text x="95" y="115">Issue resolution</text><text class="n" x="95" y="137">2 benchmarks</text>
+
+  <path class="region" fill-opacity="0.3" d="M320 60 C 380 30, 470 45, 480 100 S 430 160, 370 150 S 290 100, 320 60 Z"/>
+  <text x="335" y="98">Feature work</text><text class="n" x="335" y="120">1</text>
+
+  <path class="region" fill-opacity="0.3" d="M520 50 C 590 25, 700 50, 690 110 S 600 150, 550 130 S 470 80, 520 50 Z"/>
+  <text x="530" y="90">Build from a spec</text><text class="n" x="530" y="112">1</text>
+
+  <path class="region" fill-opacity="0.3" d="M760 70 C 830 40, 920 70, 905 125 S 820 165, 780 140 S 720 95, 760 70 Z"/>
+  <text x="770" y="105">Terminal</text><text class="n" x="770" y="127">1</text>
+
+  <path class="region" fill-opacity="0.3" d="M960 160 C 1040 130, 1150 160, 1140 215 S 1040 260, 990 240 S 920 190, 960 160 Z"/>
+  <text x="975" y="198">Data, ML, science</text><text class="n" x="975" y="220">1</text>
+
+  <path class="empty" d="M200 230 C 250 205, 330 215, 335 255 S 280 300, 235 290 S 165 255, 200 230 Z"/>
+  <text class="unsurveyed" x="190" y="262">Testing</text>
+  <path class="empty" d="M400 215 C 480 185, 640 205, 630 250 S 520 300, 450 290 S 370 245, 400 215 Z"/>
+  <text class="unsurveyed" x="418" y="252">Codebase understanding</text>
+  <path class="empty" d="M670 235 C 730 210, 810 225, 805 265 S 740 302, 700 295 S 640 260, 670 235 Z"/>
+  <text class="unsurveyed" x="678" y="268">Performance</text>
+  <path class="empty" d="M850 255 C 920 228, 1010 250, 1000 285 S 920 312, 880 305 S 815 280, 850 255 Z"/>
+  <text class="unsurveyed" x="842" y="287">Front-end and apps</text>
+</svg>
+
+<div class="wrap">
+<header>
+  <div>
+    <h1>Agentic coding landscape</h1>
+    <p class="lede">Where coding agents have been measured, how they score, and why the same model can land in different places.</p>
+  </div>
+  <div class="as-of">Surveyed 25 November 2026 <button class="theme" type="button" onclick="toggleTheme()">Switch theme</button></div>
+</header>
+
+<div class="filters" role="group" aria-label="Filters">
+  <label>Preset <select><option>Research</option><option>Teaching</option><option>Show all</option></select></label>
+  <label>Family <select><option>All families</option></select></label>
+  <label>Reported by <select><option>Anyone</option><option>Hide self-reported</option></select></label>
+  <label><input type="checkbox"> Open weights only</label>
+</div>
+
+<h2>Results</h2>
+<p class="note"><span class="marker">Why scores differ:</span> Gemini 3 Pro Preview scores 74.2 on SWE-bench Verified with mini-SWE-agent 1.x, and 69.6 with 2.x at high effort.</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>Benchmark</th><th>System</th><th class="num">Score</th><th>Reported by</th><th class="hide-sm">Date</th><th class="hide-sm">Source</th></tr></thead>
+<tbody>
+<tr><td>SWE-bench Verified</td><td class="sys"><b>Claude Opus 4.5</b><span>high effort, mini-SWE-agent 2.x</span></td><td class="num">76.8</td><td>maintainer</td><td class="hide-sm">17 Feb 2026</td><td class="hide-sm"><a href="https://www.swebench.com/">swebench.com</a></td></tr>
+<tr><td>SWE-bench Verified</td><td class="sys"><b>Gemini 3 Flash</b><span>high effort, mini-SWE-agent 2.x</span></td><td class="num">75.8</td><td>maintainer</td><td class="hide-sm">17 Feb 2026</td><td class="hide-sm"><a href="https://www.swebench.com/">swebench.com</a></td></tr>
+<tr><td>SWE-bench Verified</td><td class="sys"><b>MiniMax M2.5</b><span>high effort, mini-SWE-agent 2.x</span></td><td class="num">75.8</td><td>maintainer</td><td class="hide-sm">17 Feb 2026</td><td class="hide-sm"><a href="https://www.swebench.com/">swebench.com</a></td></tr>
+<tr><td>SWE-bench Verified</td><td class="sys"><b>Gemini 3 Pro Preview</b><span>default effort, mini-SWE-agent 1.x</span></td><td class="num">74.2</td><td>maintainer</td><td class="hide-sm">18 Nov 2025</td><td class="hide-sm"><a href="https://www.swebench.com/">swebench.com</a></td></tr>
+<tr><td>SWE-bench Verified</td><td class="sys"><b>Gemini 3 Pro Preview</b><span>high effort, mini-SWE-agent 2.x</span></td><td class="num">69.6</td><td>maintainer</td><td class="hide-sm">26 Feb 2026</td><td class="hide-sm"><a href="https://www.swebench.com/">swebench.com</a></td></tr>
+<tr><td>Terminal-Bench 4.1</td><td class="sys"><b>Claude Opus 5.5</b><span>max effort, Claude Code</span></td><td class="num">65.8<span class="ci">62.7 to 68.9</span></td><td>maintainer</td><td class="hide-sm">25 Nov 2026</td><td class="hide-sm"><a href="https://www.tbench.ai/">tbench.ai</a></td></tr>
+<tr><td>Terminal-Bench 4.1</td><td class="sys"><b>GPT-6.2 Astra</b><span>max effort, Codex</span></td><td class="num">62.1<span class="ci">59.8 to 64.4</span></td><td>maintainer</td><td class="hide-sm">25 Nov 2026</td><td class="hide-sm"><a href="https://www.tbench.ai/">tbench.ai</a></td></tr>
+<tr><td>MLE-bench, low split</td><td class="sys"><b>Gemini 3 Pro Preview</b><span>12 h budget, MLEvolve</span></td><td class="num">80.3</td><td class="self">self-reported</td><td class="hide-sm">14 Feb 2026</td><td class="hide-sm"><a href="https://github.com/openai/mle-bench">mle-bench</a></td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Gazetteer of benchmarks</h2>
+<div class="gazetteer">
+  <article class="entry">
+    <h3>SWE-bench Verified</h3>
+    <p class="where">in Issue resolution; 500 tasks, human-checked; graded by the repository's tests; multi-step, autonomous; active</p>
+    <p>A task: fix a real GitHub issue in a Python repository so that its hidden tests pass. Maintained at <a href="https://www.swebench.com/verified.html">swebench.com</a>.</p>
+    <ol>
+      <li>Claude Opus 4.5, high, mini-SWE-agent 2.x: 76.8</li>
+      <li>Gemini 3 Flash, high, mini-SWE-agent 2.x: 75.8</li>
+      <li>MiniMax M2.5, high, mini-SWE-agent 2.x: 75.8</li>
+    </ol>
+  </article>
+  <div class="radar">Family radar (Phase 5)</div>
+</div>
+</div>
+<script>
+function toggleTheme() {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+}
+if (location.hash === "#dark" || location.hash === "#light") document.documentElement.dataset.theme = location.hash.slice(1);
+</script>
+</body>
+</html>

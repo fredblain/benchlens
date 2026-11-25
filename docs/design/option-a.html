@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option A: Field guide</title>
+<style>
+@font-face { font-family: "Spectral"; src: url("fonts/Spectral-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Spectral"; src: url("fonts/Spectral-Italic.ttf"); font-style: italic; }
+@font-face { font-family: "Spectral"; src: url("fonts/Spectral-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "Atkinson"; src: url("fonts/AtkinsonHyperlegible-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Atkinson"; src: url("fonts/AtkinsonHyperlegible-Bold.ttf"); font-weight: 700; }
+
+:root {
+  --paper: #F4F6F5; --ink: #1F2A2E; --muted: #56656A; --rule: #C9D3D1; --link: #1E5A78;
+  --f-issue: #A23B5A; --f-feature: #3D6B4F; --f-build: #5B4B9A; --f-terminal: #2F6C8F;
+  --f-codebase: #7D6418; --f-testing: #1F7A72; --f-perf: #8B4A2B; --f-frontend: #8E4A8C;
+  --f-data: #556230; --f-base: #6B7378;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1A2124; --ink: #E3E9E7; --muted: #9EADB1; --rule: #34413F; --link: #8CC3DE;
+    --f-issue: #E38AA6; --f-feature: #8FC4A2; --f-build: #AFA3E6; --f-terminal: #86BEDF;
+    --f-codebase: #D8BC6B; --f-testing: #7CCFC6; --f-perf: #E0A584; --f-frontend: #DB9AD8;
+    --f-data: #B9C98A; --f-base: #AEB6BA;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1A2124; --ink: #E3E9E7; --muted: #9EADB1; --rule: #34413F; --link: #8CC3DE;
+  --f-issue: #E38AA6; --f-feature: #8FC4A2; --f-build: #AFA3E6; --f-terminal: #86BEDF;
+  --f-codebase: #D8BC6B; --f-testing: #7CCFC6; --f-perf: #E0A584; --f-frontend: #DB9AD8;
+  --f-data: #B9C98A; --f-base: #AEB6BA;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 17px/1.6 "Spectral", Georgia, serif;
+}
+.wrap { max-width: 72rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+a { color: var(--link); text-underline-offset: 0.15em; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+
+header { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 2rem; align-items: start; }
+h1 { font-weight: 600; font-size: 2.6rem; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+.lede { grid-column: 1; margin: 0.4rem 0 0; max-width: 38em; font-style: italic; color: var(--muted); font-size: 1.15rem; }
+.as-of { font-family: "Atkinson", sans-serif; font-size: 0.9rem; color: var(--muted); text-align: right; }
+.theme { font: inherit; font-size: 0.85rem; margin-top: 0.4rem; background: none; color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 4px; padding: 0.2rem 0.6rem; cursor: pointer; }
+
+.key { list-style: none; padding: 0; margin: 2rem 0 0; display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: 0.5rem 1.25rem;
+  font-family: "Atkinson", sans-serif; font-size: 0.92rem; }
+.key li { display: grid; grid-template-columns: auto 1fr; column-gap: 0.6rem; align-items: baseline; }
+.swatch { flex: none; width: 1.1rem; height: 0.8rem; border-radius: 2px; background: var(--c); transform: translateY(0.1rem); }
+.key .n { color: var(--muted); margin-left: 0.35rem; }
+.key .name { display: inline; }
+
+.filters { margin: 2.25rem 0 1rem; padding: 0.9rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+  display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; font-family: "Atkinson", sans-serif; font-size: 0.92rem; }
+.filters label { display: flex; gap: 0.4rem; align-items: center; }
+select { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 0.15rem 0.3rem; }
+
+h2 { font-weight: 600; font-size: 1.6rem; margin: 2.5rem 0 0.5rem; }
+.note { max-width: 40em; margin: 0 0 1rem; }
+
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-family: "Atkinson", sans-serif; font-size: 0.92rem; }
+th { text-align: left; font-weight: 700; color: var(--muted); padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 2px solid var(--ink); white-space: nowrap; }
+td { padding: 0.6rem 0.75rem 0.6rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums lining-nums; font-family: "Spectral", serif; }
+td.date, .as-of { font-family: "Spectral", serif; font-variant-numeric: lining-nums; }
+.score { font-size: 1.05rem; font-weight: 700; }
+.ci { display: block; color: var(--muted); font-size: 0.8rem; font-weight: 400; }
+.sys strong { display: block; }
+.sys span { color: var(--muted); }
+.bench { display: flex; gap: 0.5rem; align-items: baseline; }
+.self { font-size: 0.8rem; border: 1px solid currentColor; border-radius: 3px; padding: 0 0.3rem; color: var(--f-perf); white-space: nowrap; }
+
+.plates { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.plate { border-left: 0.6rem solid var(--c); padding: 0.25rem 0 0.25rem 1.25rem; }
+.plate h3 { font-size: 1.45rem; font-weight: 600; margin: 0; }
+.plate .fam { font-family: "Atkinson", sans-serif; color: var(--c); font-weight: 700; font-size: 0.92rem; margin: 0.1rem 0 0.75rem; }
+.plate dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1.25rem; margin: 0 0 1rem; font-family: "Atkinson", sans-serif; font-size: 0.92rem; }
+.plate dt { color: var(--muted); }
+.plate dd { margin: 0; }
+.plate ol { margin: 0; padding-left: 1.4rem; font-family: "Atkinson", sans-serif; font-size: 0.92rem; }
+.radar { border: 1px dashed var(--rule); border-radius: 50%; aspect-ratio: 1; display: grid; place-items: center;
+  color: var(--muted); font-style: italic; text-align: center; padding: 2rem; }
+
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  header { grid-template-columns: 1fr; }
+  .as-of { text-align: left; }
+  h1 { font-size: 2rem; }
+  .plates { grid-template-columns: 1fr; }
+  td.hide-sm, th.hide-sm { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Agentic coding landscape</h1>
+  <div class="as-of">Data as of 25 November 2026<br><button class="theme" type="button" onclick="toggleTheme()">Switch theme</button></div>
+  <p class="lede">A field guide to how coding agents score on public benchmarks, and why the same model can score differently.</p>
+</header>
+
+<ul class="key" aria-label="Capability families">
+  <li style="--c: var(--f-issue)"><span class="swatch"></span><span>Issue resolution<span class="n">2</span></span></li>
+  <li style="--c: var(--f-feature)"><span class="swatch"></span><span>Feature work<span class="n">1</span></span></li>
+  <li style="--c: var(--f-build)"><span class="swatch"></span><span>Build from a specification<span class="n">1</span></span></li>
+  <li style="--c: var(--f-terminal)"><span class="swatch"></span><span>Terminal and environment<span class="n">1</span></span></li>
+  <li style="--c: var(--f-codebase)"><span class="swatch"></span><span>Codebase understanding<span class="n">0</span></span></li>
+  <li style="--c: var(--f-testing)"><span class="swatch"></span><span>Testing<span class="n">0</span></span></li>
+  <li style="--c: var(--f-perf)"><span class="swatch"></span><span>Performance engineering<span class="n">0</span></span></li>
+  <li style="--c: var(--f-frontend)"><span class="swatch"></span><span>Front-end and apps<span class="n">0</span></span></li>
+  <li style="--c: var(--f-data)"><span class="swatch"></span><span>Data, ML and scientific code<span class="n">1</span></span></li>
+</ul>
+
+<div class="filters" role="group" aria-label="Filters">
+  <label>Preset <select><option>Research</option><option>Teaching</option><option>Show all</option></select></label>
+  <label>Family <select><option>All families</option></select></label>
+  <label>Reported by <select><option>Anyone</option><option>Hide self-reported</option></select></label>
+  <label><input type="checkbox"> Open weights only</label>
+</div>
+
+<h2>Results</h2>
+<p class="note">Gemini 3 Pro Preview scores 74.2 on SWE-bench Verified with mini-SWE-agent 1.x, and 69.6 with 2.x at high effort. The harness and the setting are part of the result.</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>Benchmark</th><th>System</th><th class="num">Score</th><th>Reported by</th><th class="hide-sm">Date</th><th class="hide-sm">Source</th></tr></thead>
+<tbody>
+<tr><td><span class="bench" style="--c: var(--f-issue)"><span class="swatch"></span>SWE-bench Verified</span></td><td class="sys"><strong>Claude Opus 4.5</strong><span>high effort, mini-SWE-agent 2.x</span></td><td class="num score">76.8</td><td>maintainer</td><td class="hide-sm date">17 Feb 2026</td><td class="hide-sm date"><a href="https://www.swebench.com/">swebench.com</a></td></tr>
+<tr><td><span class="bench" style="--c: var(--f-issue)"><span class="swatch"></span>SWE-bench Verified</span></td><td class="sys"><strong>Gemini 3 Flash</strong><span>high effort, mini-SWE-agent 2.x</span></td><td class="num score">75.8</td><td>maintainer</td><td class="hide-sm date">17 Feb 2026</td><td class="hide-sm date"><a href="https://www.swebench.com/">swebench.com</a></td></tr>
+<tr><td><span class="bench" style="--c: var(--f-issue)"><span class="swatch"></span>SWE-bench Verified</span></td><td class="sys"><strong>MiniMax M2.5</strong><span>high effort, mini-SWE-agent 2.x</span></td><td class="num score">75.8</td><td>maintainer</td><td class="hide-sm date">17 Feb 2026</td><td class="hide-sm date"><a href="https://www.swebench.com/">swebench.com</a></td></tr>
+<tr><td><span class="bench" style="--c: var(--f-issue)"><span class="swatch"></span>SWE-bench Verified</span></td><td class="sys"><strong>Gemini 3 Pro Preview</strong><span>default effort, mini-SWE-agent 1.x</span></td><td class="num score">74.2</td><td>maintainer</td><td class="hide-sm date">18 Nov 2025</td><td class="hide-sm date"><a href="https://www.swebench.com/">swebench.com</a></td></tr>
+<tr><td><span class="bench" style="--c: var(--f-issue)"><span class="swatch"></span>SWE-bench Verified</span></td><td class="sys"><strong>Gemini 3 Pro Preview</strong><span>high effort, mini-SWE-agent 2.x</span></td><td class="num score">69.6</td><td>maintainer</td><td class="hide-sm date">26 Feb 2026</td><td class="hide-sm date"><a href="https://www.swebench.com/">swebench.com</a></td></tr>
+<tr><td><span class="bench" style="--c: var(--f-terminal)"><span class="swatch"></span>Terminal-Bench 4.1</span></td><td class="sys"><strong>Claude Opus 5.5</strong><span>max effort, Claude Code</span></td><td class="num score">65.8<span class="ci">62.7 to 68.9</span></td><td>maintainer</td><td class="hide-sm date">25 Nov 2026</td><td class="hide-sm date"><a href="https://www.tbench.ai/">tbench.ai</a></td></tr>
+<tr><td><span class="bench" style="--c: var(--f-terminal)"><span class="swatch"></span>Terminal-Bench 4.1</span></td><td class="sys"><strong>GPT-6.2 Astra</strong><span>max effort, Codex</span></td><td class="num score">62.1<span class="ci">59.8 to 64.4</span></td><td>maintainer</td><td class="hide-sm date">25 Nov 2026</td><td class="hide-sm date"><a href="https://www.tbench.ai/">tbench.ai</a></td></tr>
+<tr><td><span class="bench" style="--c: var(--f-data)"><span class="swatch"></span>MLE-bench, low split</span></td><td class="sys"><strong>Gemini 3 Pro Preview</strong><span>12 h budget, MLEvolve</span></td><td class="num score">80.3</td><td><span class="self">self-reported</span></td><td class="hide-sm date">14 Feb 2026</td><td class="hide-sm date"><a href="https://github.com/openai/mle-bench">mle-bench</a></td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Benchmarks</h2>
+<div class="plates">
+  <article class="plate" style="--c: var(--f-issue)">
+    <h3>SWE-bench Verified</h3>
+    <p class="fam">Issue resolution</p>
+    <dl>
+      <dt>A task</dt><dd>Fix a real GitHub issue in a Python repository so that its hidden tests pass.</dd>
+      <dt>Tasks</dt><dd>500, human-checked</dd>
+      <dt>Graded by</dt><dd>the repository's tests</dd>
+      <dt>Horizon</dt><dd>multi-step, autonomous</dd>
+      <dt>Status</dt><dd>active</dd>
+      <dt>Maintainer</dt><dd><a href="https://www.swebench.com/verified.html">swebench.com</a></dd>
+    </dl>
+    <ol>
+      <li>Claude Opus 4.5, high, mini-SWE-agent 2.x: 76.8</li>
+      <li>Gemini 3 Flash, high, mini-SWE-agent 2.x: 75.8</li>
+      <li>MiniMax M2.5, high, mini-SWE-agent 2.x: 75.8</li>
+    </ol>
+  </article>
+  <div class="radar">Family radar<br>(Phase 5)</div>
+</div>
+</div>
+<script>
+function toggleTheme() {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+}
+if (location.hash === "#dark" || location.hash === "#light") document.documentElement.dataset.theme = location.hash.slice(1);
+</script>
+</body>
+</html>
