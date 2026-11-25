@@ -33,7 +33,7 @@ def test_fetch_writes_snapshot(server, tmp_path, capsys):
     content, meta = files  # <date>.json sorts before <date>.meta.json
     assert meta.name == content.name.replace(".json", ".meta.json")
     assert content.read_bytes() == BODY
-    assert "dummy: 200" in capsys.readouterr().out
+    assert "dummy: fetched, 200" in capsys.readouterr().out
 
 
 def test_unknown_source(server, tmp_path, capsys):
@@ -78,5 +78,5 @@ def test_fetch_all_continues_past_a_failure(server, tmp_path, capsys):
     out = capsys.readouterr()
     assert code == 1
     assert "broken:" in out.err and "HTTP 404" in out.err
-    assert "1 fetched, 1 failed" in out.out
+    assert "1 fetched, 0 unchanged, 1 failed" in out.out
     assert (snaps / "good").is_dir() and not (snaps / "broken").exists()

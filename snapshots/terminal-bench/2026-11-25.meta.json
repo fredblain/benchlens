@@ -1,7 +1,12 @@
 {
   "url": "https://www.tbench.ai/",
-  "fetched_at": "2026-11-25T10:18:06+00:00",
+  "fetched_at": "2026-11-25T10:34:14+00:00",
   "status": 200,
-  "content_hash": "6a21c2cf615b77cd320a09c2a6a68609b0a2364fb301f49c311b516eff3e284c",
-  "size": 355688
+  "content_hash": "457e9901051961c12ef840223cad298604feed74b66ad1d54e75dd5fa81decf5",
+  "size": 355688,
+  "etag": null,
+  "last_modified": null,
+  "hash_ignores": [
+    "\\\\\"(dehydratedAt|dataUpdatedAt)\\\\\":\\d+"
+  ]
 }

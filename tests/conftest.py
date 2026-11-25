@@ -4,6 +4,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
+from landscape.fetch import http
+
 BODY = b'{"rows": [1, 2, 3]}\n'
 
 
@@ -24,3 +26,11 @@ def server(tmp_path):
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{httpd.server_port}"
     httpd.shutdown()
+
+
+@pytest.fixture(autouse=True)
+def fast_polite_fetching(monkeypatch):
+    """No 2 s waits in tests, and a fresh robots.txt cache per test."""
+    monkeypatch.setattr(http, "MIN_DELAY", 0)
+    monkeypatch.setattr(http, "_robots", {})
+    monkeypatch.setattr(http, "_last_request", {})

@@ -30,6 +30,7 @@ Fields (validated by `landscape/schema.py`, class `Source`):
   trust: primary | aggregator | self-reported
   enabled: true
   notes: <anything a fetcher author must know: JS rendering, date semantics, closed board, …>
+  volatile: [<regex>, …]   # optional: parts that change on every request (render timestamps, nonces); ignored when hashing
 ```
 
 If the source reports a benchmark that is not in `data/benchmarks.yaml`, do not invent one. Say so, and suggest adding the benchmark first: a new benchmark needs its family (D3a) and properties (D3e) confirmed by Fred.

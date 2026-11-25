@@ -3,5 +3,6 @@
   "fetched_at": "2026-11-25T10:18:05+00:00",
   "status": 200,
   "content_hash": "83cd949a9582f4dd68b0a07148cd86ff0eae6a05b0f2d2298a8f3717baf89d2d",
-  "size": 4091442
+  "size": 4091442,
+  "etag": "\"607d09836549b9edb156d9be549688c0866d237c092c1a37547bbd1f2e6279db\""
 }

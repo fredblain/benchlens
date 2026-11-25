@@ -2,7 +2,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from landscape.fetch import FetchError, fetch, save_snapshot
+from landscape.fetch import FetchError, fetch, latest_meta, save_snapshot
 from landscape.schema import load_and_validate, load_sources
 
 
@@ -36,23 +36,32 @@ def fetch_source(args) -> int:
             return 1
         targets = [source]
 
-    failed = 0
+    fetched_n = unchanged_n = failed = 0
     for source in targets:
         try:
-            fetched = fetch(source)
+            fetched = fetch(source, latest_meta(args.snapshots, source.id))
         except FetchError as e:  # report and carry on with the other sources
             print(e, file=sys.stderr)
             failed += 1
             continue
         path = save_snapshot(fetched, root=args.snapshots)
-        size = len(fetched.content) / 1e6
+        if fetched.unchanged:
+            unchanged_n += 1
+            print(f"{source.id}: unchanged ({fetched.unchanged})")
+            continue
+        fetched_n += 1
         print(
-            f"{source.id}: {fetched.status}, {size:.1f} MB, "
+            f"{source.id}: fetched, {fetched.status}, {_size(fetched.content)}, "
             f"sha256 {fetched.content_hash[:8]}… -> {path}"
         )
     if args.all:
-        print(f"{len(targets) - failed} fetched, {failed} failed")
+        print(f"{fetched_n} fetched, {unchanged_n} unchanged, {failed} failed")
     return 1 if failed else 0
+
+
+def _size(content: bytes) -> str:
+    n = len(content)
+    return f"{n / 1e6:.1f} MB" if n >= 1e6 else f"{n / 1e3:.0f} KB"
 
 
 def main(argv: list[str] | None = None) -> int:

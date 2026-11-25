@@ -1,6 +1,7 @@
 """Curated entities, result rows (D1, D2, D4) and the checks behind `landscape validate`."""
 
 import json
+import re
 from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
@@ -12,6 +13,7 @@ from pydantic import (
     Field,
     HttpUrl,
     ValidationError,
+    field_validator,
     model_validator,
 )
 
@@ -197,6 +199,20 @@ class Source(Entity):
     trust: Literal["primary", "aggregator", "self-reported"]  # D2
     enabled: bool = True
     notes: str = ""
+    # Regexes blanked out before hashing only (e.g. render timestamps), so a page
+    # that differs only in those parts counts as unchanged (P2.5). Snapshots keep
+    # the content exactly as downloaded.
+    volatile: list[str] = []
+
+    @field_validator("volatile")
+    @classmethod
+    def _valid_regexes(cls, patterns: list[str]) -> list[str]:
+        for pattern in patterns:
+            try:
+                re.compile(pattern)
+            except re.error as e:
+                raise ValueError(f"not a valid regex {pattern!r}: {e}") from None
+        return patterns
 
 
 def load_sources(path: Path) -> tuple[list[Source], list[str]]:

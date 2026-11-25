@@ -16,6 +16,8 @@
   benchmarks: [terminal-bench-4-1]
   trust: primary
   notes: The home page's lead table is the current version (4.1 on 2026-11-25); older version pages load rows with JavaScript. The row date column is the model release date, not the result date.
+  volatile:
+    - '\\"(dehydratedAt|dataUpdatedAt)\\":\d+'  # render timestamps, change on every request
 - id: mle-bench
   name: MLE-bench leaderboard (README)
   url: https://raw.githubusercontent.com/openai/mle-bench/main/README.md

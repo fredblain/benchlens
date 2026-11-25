@@ -1,7 +1,12 @@
-"""Fetchers: a Source becomes a raw, dated snapshot (P2.2). They never write to data/."""
+"""Fetchers: a Source becomes a raw, dated snapshot (P2.2). They never write to data/.
+
+Repeat runs are cheap (P2.5): the previous ETag / Last-Modified are sent, and a
+response with the same content hash as the latest snapshot is not written again.
+"""
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -10,7 +15,7 @@ from urllib.parse import urlparse
 
 from landscape.fetch import http
 
-# method -> function(url) -> (status, content)
+# method -> function(url, etag, last_modified) -> (status, content, caching headers)
 FETCHERS = {"github": http.get, "html": http.get, "json-api": http.get}
 METHOD_EXT = {"html": "html", "json-api": "json", "github": "txt"}
 KNOWN_SUFFIXES = {"json", "jsonl", "md", "csv", "yaml", "html", "txt"}
@@ -29,6 +34,10 @@ class Fetched:
     content_hash: str  # sha256
     content: bytes
     ext: str
+    unchanged: str | None = None  # "304" or "same hash"; None = new content
+    etag: str | None = None
+    last_modified: str | None = None
+    volatile: tuple[str, ...] = ()
 
 
 def _ext(url: str, method: str) -> str:
@@ -36,30 +45,75 @@ def _ext(url: str, method: str) -> str:
     return suffix if suffix in KNOWN_SUFFIXES else METHOD_EXT.get(method, "bin")
 
 
-def fetch(source) -> Fetched:
+def content_hash(content: bytes, volatile: list[str] = ()) -> str:
+    """sha256 of the content with the source's volatile parts blanked out."""
+    for pattern in volatile:
+        content = re.sub(pattern.encode(), b"", content)
+    return hashlib.sha256(content).hexdigest()
+
+
+def _latest_meta_path(root: Path, source_id: str) -> Path | None:
+    metas = sorted((root / source_id).glob("*.meta.json"))
+    return metas[-1] if metas else None
+
+
+def latest_meta(root: Path, source_id: str) -> dict | None:
+    path = _latest_meta_path(root, source_id)
+    return json.loads(path.read_text()) if path else None
+
+
+def fetch(source, previous: dict | None = None) -> Fetched:
+    """Fetch a source; `previous` is the latest .meta.json, used to skip unchanged content."""
     url = str(source.url)
     get = FETCHERS.get(source.method)
     if get is None:
         raise FetchError(f"{source.id}: no fetcher for method '{source.method}'")
+    prev = previous or {}
     try:
-        status, content = get(url)
+        status, content, caching = get(url, prev.get("etag"), prev.get("last_modified"))
+    except http.Blocked as e:
+        raise FetchError(f"{source.id}: {url}: {e}") from None
     except HTTPError as e:
         raise FetchError(f"{source.id}: {url}: HTTP {e.code}") from None
     except (URLError, TimeoutError) as e:
         raise FetchError(f"{source.id}: {url}: {getattr(e, 'reason', e)}") from None
+
+    if status == 304:
+        new_hash, unchanged = prev["content_hash"], "304"
+    else:
+        new_hash = content_hash(content, source.volatile)
+        unchanged = "same hash" if new_hash == prev.get("content_hash") else None
     return Fetched(
         source_id=source.id,
         url=url,
         fetched_at=datetime.now(UTC).isoformat(timespec="seconds"),
         status=status,
-        content_hash=hashlib.sha256(content).hexdigest(),
+        content_hash=new_hash,
         content=content,
         ext=_ext(url, source.method),
+        unchanged=unchanged,
+        etag=caching.get("etag"),
+        last_modified=caching.get("last_modified"),
+        volatile=tuple(source.volatile),
     )
 
 
-def save_snapshot(fetched: Fetched, root: Path = Path("snapshots")) -> Path:
-    """Write snapshots/<source>/<date>.<ext> and its <date>.meta.json; return the path."""
+def save_snapshot(fetched: Fetched, root: Path = Path("snapshots")) -> Path | None:
+    """Write snapshots/<source>/<date>.<ext> and its <date>.meta.json; return the path.
+
+    Unchanged content is not written. Only the latest meta's caching headers are
+    refreshed, if the server sent new ones, so the next run can get a 304.
+    """
+    if fetched.unchanged:
+        latest = _latest_meta_path(root, fetched.source_id)
+        if latest and (fetched.etag or fetched.last_modified):
+            meta = json.loads(latest.read_text())
+            fresh = {"etag": fetched.etag, "last_modified": fetched.last_modified}
+            if any(meta.get(k) != v for k, v in fresh.items() if v):
+                meta.update({k: v for k, v in fresh.items() if v})
+                latest.write_text(json.dumps(meta, indent=2) + "\n")
+        return None
+
     folder = root / fetched.source_id
     folder.mkdir(parents=True, exist_ok=True)
     day = fetched.fetched_at[:10]
@@ -71,6 +125,10 @@ def save_snapshot(fetched: Fetched, root: Path = Path("snapshots")) -> Path:
         "status": fetched.status,
         "content_hash": fetched.content_hash,
         "size": len(fetched.content),
+        "etag": fetched.etag,
+        "last_modified": fetched.last_modified,
     }
+    if fetched.volatile:
+        meta["hash_ignores"] = list(fetched.volatile)
     (folder / f"{day}.meta.json").write_text(json.dumps(meta, indent=2) + "\n")
     return path
