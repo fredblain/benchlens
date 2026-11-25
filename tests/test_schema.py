@@ -1,5 +1,7 @@
+import json
 from pathlib import Path
 
+import pytest
 import yaml
 
 from landscape.schema import FILES, load_and_validate
@@ -56,9 +58,30 @@ SAMPLE = {
 }
 
 
+RESULT = {
+    "benchmark_id": "example-bench",
+    "benchmark_version": "1.0",
+    "model_id": "example-model",
+    "effort": "high",
+    "scaffold_id": "example-agent",
+    "metric": "resolve_rate",
+    "score": 50.0,
+    "ci_low": 45.0,
+    "ci_high": 55.0,
+    "reported_by": "independent",
+    "source_url": "https://example.org/leaderboard",
+    "source_type": "leaderboard",
+    "date_reported": "2026-11-01",
+    "date_fetched": "2026-11-25",
+}
+SAMPLE["results"] = [RESULT]
+
+
 def write(tmp_path, data):
     for key in FILES:
         (tmp_path / f"{key}.yaml").write_text(yaml.safe_dump(data.get(key, [])))
+    rows = data.get("results", [])
+    (tmp_path / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     return tmp_path
 
 
@@ -88,3 +111,27 @@ def test_misspelt_field_fails(tmp_path):
         "benchmarks.yaml: entry example-bench: homepgae: Extra inputs are not permitted"
         in errors_for(tmp_path, data)
     )
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        ({"score": 140}, "line 1: score: Input should be less than or equal to 100"),
+        ({"ci_low": 60.0}, "line 1: -: Value error, ci_low: 60.0 is above score 50.0"),
+        ({"metric": "pass@k"}, "line 1: -: Value error, k: pass@k needs k"),
+        ({"model_id": "nope"}, "line 1: model_id: unknown 'nope'"),
+    ],
+)
+def test_bad_result_fails(tmp_path, change, expected):
+    data = {**SAMPLE, "results": [{**RESULT, **change}]}
+    assert errors_for(tmp_path, data) == [f"results.jsonl: {expected}"]
+
+
+def test_duplicate_result_fails(tmp_path):
+    data = {**SAMPLE, "results": [RESULT, RESULT]}
+    assert errors_for(tmp_path, data) == ["results.jsonl: line 2: duplicate of line 1"]
+
+
+def test_same_source_new_date_is_a_new_row(tmp_path):
+    later = {**RESULT, "date_reported": "2026-11-20", "score": 52.0}
+    assert errors_for(tmp_path, {**SAMPLE, "results": [RESULT, later]}) == []

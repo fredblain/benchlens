@@ -7,13 +7,13 @@ Status: `default` = recommended, not yet confirmed · `locked` = confirmed by Fr
 | # | Decision | Choice | Status | Why |
 | --- | --- | --- | --- | --- |
 | D1 | Unit of comparison | System = model + effort setting + scaffold; views can aggregate to model | locked | Scaffold changes scores; it can't be recovered later |
-| D2 | Self-reported vendor numbers | Include, flagged; a filter hides them | default | Coverage for discovery, rigour on demand |
+| D2 | Self-reported vendor numbers | Include, flagged; a filter hides them | locked | Coverage for discovery, rigour on demand |
 | D3 | Radar axes | One axis per capability family; click an axis to drill down to its benchmarks | default | Stable shape; per-benchmark axes leave holes |
 | D3a | Families | A family is the kind of task an agent must complete to succeed (not grading method, language or maintainer). Families are defined by us, never taken from sources; a property of benchmarks only. Fields: id, name, description, axis_order (fixed radar order), on_radar (false for function-level baseline). The pipeline may suggest a family for a new benchmark; Fred confirms in review; new families are added only by a recorded decision. | locked | — |
 | D3b | One family per benchmark | Exactly one. Suites with distinct parts are split into separate benchmark entries linked by `suite`. Secondary aspects go into `tags`, used for filtering and explanation, never in scores. | locked | — |
 | D3c | Eligibility | Radar and family scores use only benchmarks with status active, the current version of each `lineage`, and each benchmark's `primary_metric`. One score per system and benchmark: the canonical one (P3.3); if self-reported results are hidden, the next independent result, else missing. | locked (fields) | — |
 | D3d | Drill-down | Clicking a family axis shows that family's benchmarks × selected systems with RAW scores, CI, reporter, version, coverage per system; older versions and saturated benchmarks greyed out. State kept in the URL. | default | — |
-| D4 | History | Store every dated result from day one; show trends in v2 | default | Free via git; can't be backfilled reliably |
+| D4 | History | Store every dated result from day one; show trends in v2 | locked | Free via git; can't be backfilled reliably |
 | D5 | Score normalisation for radar | Fraction of best, i.e. score ÷ best tracked score on that benchmark (over ALL tracked systems, never the selection). Family score = equal-weight mean over eligible benchmarks (D3c). Coverage: 0% → gap; under 50% → hollow point with "n/m" label. | default | A system's radar shape must not change when other systems are added to or removed from the view |
 | D6 | Language and environment | Python 3.12 with uv | locked | Matches the teaching stack; one lockfile |
 | D7 | Data format | YAML for curated entities, JSON Lines for results, pydantic validation | locked | Hand-editable where curated, diffable everywhere |
@@ -53,3 +53,5 @@ Status: `default` = recommended, not yet confirmed · `locked` = confirmed by Fr
 | 2026-11-25 | D3a, D3b | Locked at P1.1 |
 | 2026-11-25 | D3c, D13, D14 | Fields locked at P1.1; eligibility rules (P5.1), requirements panel (P4.7), cost bases and Pareto chart (P5.7) still default |
 | 2026-11-25 | D14 fields | AccessOption `price` is a map {per_mtok_in, per_mtok_out, per_month} instead of `price` + `price_unit`; Model gains a display `name` |
+| 2026-11-25 | D2, D4 | Locked at P1.2: self-reported rows kept with reported_by: self; results.jsonl append-only, a new date is a new row |
+| 2026-11-25 | Result fields (P1.2) | Scores are percent 0–100; `k` is required for pass@k and mean@k, forbidden otherwise; scaffold_id is required (an explicit "unspecified" scaffold covers sources that name none) |

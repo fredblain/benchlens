@@ -1,11 +1,19 @@
-"""Curated entities (D3a, D3b, D3c, D13, D14 fields) and the checks behind `landscape validate`."""
+"""Curated entities, result rows (D1, D2, D4) and the checks behind `landscape validate`."""
 
+import json
 from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, ValidationError
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    HttpUrl,
+    ValidationError,
+    model_validator,
+)
 
 Id = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9.-]*$")]
 Metric = Literal["resolve_rate", "pass@1", "pass@k", "mean@k"]
@@ -92,6 +100,60 @@ class AccessOption(Entity):
     source_url: HttpUrl
 
 
+class Result(Strict):
+    """One score for one system (model + effort + scaffold, D1) on one benchmark."""
+
+    benchmark_id: Id
+    benchmark_version: str
+    split: str | None = None
+    model_id: Id
+    effort: str | None = None
+    scaffold_id: Id
+    metric: Metric
+    k: int | None = Field(default=None, ge=1)
+    score: float = Field(ge=0, le=100)  # percent
+    ci_low: float | None = Field(default=None, ge=0, le=100)
+    ci_high: float | None = Field(default=None, ge=0, le=100)
+    n_trials: int | None = Field(default=None, ge=1)
+    cost_per_task: float | None = Field(default=None, ge=0)  # USD
+    time_per_task: float | None = Field(default=None, ge=0)  # seconds
+    reported_by: Literal["self", "independent", "maintainer"]  # D2
+    source_url: HttpUrl
+    source_type: Literal["leaderboard", "aggregator", "model-card", "paper", "blog"]
+    date_reported: date  # D4
+    date_fetched: date
+
+    @model_validator(mode="after")
+    def _consistent(self):
+        needs_k = self.metric in ("pass@k", "mean@k")
+        if needs_k and self.k is None:
+            raise ValueError(f"k: {self.metric} needs k")
+        if not needs_k and self.k is not None:
+            raise ValueError("k: only allowed with pass@k or mean@k")
+        if self.ci_low is not None and self.ci_low > self.score:
+            raise ValueError(f"ci_low: {self.ci_low} is above score {self.score}")
+        if self.ci_high is not None and self.ci_high < self.score:
+            raise ValueError(f"ci_high: {self.ci_high} is below score {self.score}")
+        if self.date_fetched < self.date_reported:
+            raise ValueError("date_fetched: earlier than date_reported")
+        return self
+
+    def key(self) -> tuple:
+        """Identity of a row; D4 makes a new date a new row, never an overwrite."""
+        return (
+            self.benchmark_id,
+            self.benchmark_version,
+            self.split,
+            self.model_id,
+            self.effort,
+            self.scaffold_id,
+            self.metric,
+            self.k,
+            str(self.source_url),
+            self.date_reported,
+        )
+
+
 FILES = {
     "families": Family,
     "benchmarks": Benchmark,
@@ -170,11 +232,58 @@ def _check_refs(data: dict[str, list], errors: list[str]) -> None:
             )
 
 
+def _load_results(path: Path, errors: list[str]) -> list[tuple[int, Result]]:
+    if not path.exists():
+        errors.append(f"{path.name}: missing")
+        return []
+    rows = []
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            raw = json.loads(line)
+        except json.JSONDecodeError as e:
+            errors.append(f"{path.name}: line {n}: not valid JSON: {e.msg}")
+            continue
+        try:
+            rows.append((n, Result.model_validate(raw)))
+        except ValidationError as e:
+            for err in e.errors():
+                field = ".".join(str(p) for p in err["loc"]) or "-"
+                errors.append(f"{path.name}: line {n}: {field}: {err['msg']}")
+    return rows
+
+
+def _check_results(
+    rows: list[tuple[int, Result]], data: dict[str, list], errors: list[str]
+) -> None:
+    known = {
+        key: {e.id for e in data[key]} for key in ("benchmarks", "models", "scaffolds")
+    }
+    first_line: dict[tuple, int] = {}
+    for n, r in rows:
+        for field, key, value in (
+            ("benchmark_id", "benchmarks", r.benchmark_id),
+            ("model_id", "models", r.model_id),
+            ("scaffold_id", "scaffolds", r.scaffold_id),
+        ):
+            if value not in known[key]:
+                errors.append(f"results.jsonl: line {n}: {field}: unknown '{value}'")
+        if r.key() in first_line:
+            errors.append(
+                f"results.jsonl: line {n}: duplicate of line {first_line[r.key()]}"
+            )
+        first_line.setdefault(r.key(), n)
+
+
 def load_and_validate(data_dir: Path) -> tuple[dict[str, list], list[str]]:
     """Load every curated file in data_dir; return the entities and readable errors."""
     errors: list[str] = []
     data = {
         key: _load(data_dir / f"{key}.yaml", cls, errors) for key, cls in FILES.items()
     }
+    rows = _load_results(data_dir / "results.jsonl", errors)
+    data["results"] = [r for _, r in rows]
     _check_refs(data, errors)
+    _check_results(rows, data, errors)
     return data, errors
