@@ -1009,3 +1009,80 @@ def test_dollars_per_task_frontier_with_estimates(tmp_path):
     assert pts["claude-sonnet-4-5"]["frontier"] and pts["claude-opus-4-5"]["frontier"]
     assert not pts["claude-opus-4-6"]["frontier"]  # costlier and not better
     assert any("estimate" in r[2] for r in out["taskRows"])
+
+
+# P5.8: qualities radar (D3f).
+QUAL = """
+const f = document.getElementById("f");
+f.onload = () => {
+  const d = f.contentDocument;
+  const c = d.querySelector("#qual-box canvas");
+  document.getElementById("out").textContent = JSON.stringify({
+    radar: c ? JSON.parse(c.dataset.series) : null,
+    side: d.getElementById("qual-side").textContent,
+    visibleWhenHidden: null,
+  });
+};
+"""
+
+
+def quality_data():
+    data = radar_data()
+    by_id = {b.id: b for b in data["benchmarks"]}
+    term = by_id["term-two"]
+    term2 = type(term).model_validate(
+        {**term.model_dump(mode="json", exclude_none=True),
+         "quality_metrics": {"pass@1": "code_quality", "mean@k": "integrity"}}
+    )  # fmt: skip
+    benches = [term2 if b.id == "term-two" else b for b in data["benchmarks"]]
+    results = []
+    for r in data["results"]:
+        if r.model_id in ("sys-a", "sys-b") and r.benchmark_id == "swe-bench-verified":
+            r = Result.model_validate(
+                {
+                    **r.model_dump(),
+                    "cost_per_task": 2.0 if r.model_id == "sys-a" else 1.0,
+                }
+            )
+        results.append(r)
+    base = next(
+        r for r in results if r.model_id == "sys-a" and r.benchmark_id == "term-two"
+    ).model_dump()
+
+    def q(model, bench, metric, score, k=None):
+        v = by_id[bench].version
+        return Result.model_validate({**base, "model_id": model, "benchmark_id": bench, "benchmark_version": v,
+                                      "metric": metric, "k": k, "score": score,
+                                      "source_url": f"https://example.org/{model}/{bench}/{metric}"})  # fmt: skip
+
+    results += [
+        q("sys-a", "swe-bench-verified", "pass^k", 40.0, 5), q("sys-b", "swe-bench-verified", "pass^k", 20.0, 5),
+        q("sys-a", "term-two", "pass@1", 70.0),
+        q("sys-a", "term-two", "mean@k", 30.0, 3), q("sys-b", "term-two", "mean@k", 90.0, 3),
+    ]  # fmt: skip
+    return {**data, "benchmarks": benches, "results": results}
+
+
+@needs_browser
+def test_qualities_radar_shapes_and_gap(tmp_path):
+    build(quality_data(), tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, QUAL, "#v=1&m=sys-a,sys-b")
+    radar = out["radar"]
+    assert radar["labels"] == ["Reliability", "Code quality", "Integrity", "Efficiency"]
+    s = {x["key"].split("~")[0]: x["data"] for x in radar["series"]}
+    assert s["sys-a"] == [100.0, 100.0, 33.3, 50.0]
+    assert s["sys-b"] == [
+        50.0,
+        None,
+        100.0,
+        100.0,
+    ]  # no code-quality data: a gap, not a zero
+    assert "strongest on" in out["side"]
+
+
+@needs_browser
+def test_qualities_radar_says_why_on_real_data(tmp_path):
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, QUAL)
+    assert out["radar"] is None
+    assert "No quality data yet" in out["side"]

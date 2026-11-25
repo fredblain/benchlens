@@ -228,7 +228,7 @@ Phase 5 adds six views, each answering one question. The radar compares profiles
 - [x] **P5.5 Accessibility.** Confirm: every chart has a table alternative and text summary; colours meet contrast in both themes. Done when: the page is usable with charts hidden.
 - [x] **P5.6 Family drill-down.** Confirm the D3d layout. Done when: clicking each family axis shows its benchmarks with raw scores and coverage.
 - [x] **P5.7 Cost–quality Pareto chart.** Confirm the cost bases and axes (D14). Done when: the frontier is drawn for API $/task and for access tiers, and 'already have' settings move systems to zero cost.
-- [ ] **P5.8 Qualities radar (later).** Confirm: a second radar for the D3f qualities, next to the families radar, with the same coverage rules. Done when: two systems with at least 3 of the 4 qualities render.
+- [x] **P5.8 Qualities radar (later).** Confirm: a second radar for the D3f qualities, next to the families radar, with the same coverage rules. Done when: two systems with at least 3 of the 4 qualities render.
 
 ## Phase 6 — The update run (monitoring)
 

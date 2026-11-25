@@ -635,6 +635,46 @@
     }
     return best;
   }
+  // One radar chart: families (P5.1, P5.2) and qualities (P5.8) look and behave alike.
+  function radarChart(name, box, labels, series, summaryId, onAxis) {
+    const css = getComputedStyle(document.documentElement);
+    const color = (v) => css.getPropertyValue(v).trim();
+    const canvas = el("canvas", { role: "img", "aria-label": "Radar chart; the table beside it has the same numbers", "aria-describedby": summaryId });
+    box.replaceChildren(canvas);
+    canvas.dataset.series = JSON.stringify({ labels, series: series.map(({ key, data, coverage }) => ({ key, data, coverage })) });
+    charts[name] = new window.Chart(canvas, {
+      type: "radar",
+      data: {
+        labels: labels.map(wrapLabel),
+        datasets: series.map((s) => ({
+          label: s.label, data: s.data, spanGaps: false,
+          borderColor: s.color, backgroundColor: "transparent", borderWidth: 2,
+          pointRadius: 4, pointHoverRadius: 6, pointBorderWidth: 2, pointBorderColor: s.color,
+          pointBackgroundColor: s.coverage.map(([n, m]) => (n / m < 0.5 ? color("--bg") : s.color)), // hollow under 50% coverage
+        })),
+      },
+      options: {
+        animation: false, maintainAspectRatio: false, layout: { padding: 8 },
+        onClick: (evt, _items, chart) => { // P5.6: an axis label opens its details, when the radar has any
+          if (!onAxis) return;
+          const items = chart.scales.r._pointLabelItems || [];
+          const i = items.findIndex((l) => evt.x >= l.left && evt.x <= l.right && evt.y >= l.top && evt.y <= l.bottom);
+          if (i >= 0) onAxis(i);
+        },
+        scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, color: color("--muted"), backdropColor: "transparent", callback: (v) => `${v}%` },
+          grid: { color: color("--grid") }, angleLines: { color: color("--grid") },
+          pointLabels: { color: color("--ink"), font: { size: 12 } } } },
+        plugins: {
+          legend: { position: "bottom", labels: { color: color("--ink"), boxWidth: 12 } },
+          tooltip: { callbacks: { label: (c) => {
+            const [n, m] = series[c.datasetIndex].coverage[c.dataIndex];
+            return `${c.dataset.label}: ${c.raw}% of best · ${n}/${m} benchmarks`;
+          } } },
+        },
+      },
+    });
+  }
+
   // Shared by the system radar (P5.1) and the same-model radar (P5.2).
   const charts = {};
   function drawProfiles({ name, box, table, keys, labelOf, empty }) {
@@ -669,44 +709,12 @@
 
     if (charts[name]) { charts[name].destroy(); delete charts[name]; }
     if (axes.length < 3 || !keys.length || !window.Chart) { box.replaceChildren(); return axes; }
-    const canvas = el("canvas", { role: "img", "aria-label": "Radar of family profiles; the table beside it has the same numbers", "aria-describedby": summaryId });
-    box.replaceChildren(canvas);
     const series = keys.map((k, i) => {
       const p = profile(k, axes);
       return { key: k, label: labelOf(k), color: color(SERIES[i]),
         data: p.map((x) => (x.value === null ? null : Math.round(x.value * 1000) / 10)), coverage: p.map((x) => [x.n, x.m]) };
     });
-    canvas.dataset.series = JSON.stringify({ labels: axes.map((x) => x.f.name), series: series.map(({ key, data, coverage }) => ({ key, data, coverage })) });
-    charts[name] = new window.Chart(canvas, {
-      type: "radar",
-      data: {
-        labels: axes.map((x) => wrapLabel(x.f.name)),
-        datasets: series.map((s) => ({
-          label: s.label, data: s.data, spanGaps: false,
-          borderColor: s.color, backgroundColor: "transparent", borderWidth: 2,
-          pointRadius: 4, pointHoverRadius: 6, pointBorderWidth: 2, pointBorderColor: s.color,
-          pointBackgroundColor: s.coverage.map(([n, m]) => (n / m < 0.5 ? color("--bg") : s.color)), // hollow under 50% coverage
-        })),
-      },
-      options: {
-        animation: false, maintainAspectRatio: false, layout: { padding: 8 },
-        onClick: (evt, _items, chart) => { // P5.6: an axis label opens that family's details
-          const labels = chart.scales.r._pointLabelItems || [];
-          const i = labels.findIndex((l) => evt.x >= l.left && evt.x <= l.right && evt.y >= l.top && evt.y <= l.bottom);
-          if (i >= 0) openFamily(axes[i].f.id);
-        },
-        scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, color: color("--muted"), backdropColor: "transparent", callback: (v) => `${v}%` },
-          grid: { color: color("--grid") }, angleLines: { color: color("--grid") },
-          pointLabels: { color: color("--ink"), font: { size: 12 } } } },
-        plugins: {
-          legend: { position: "bottom", labels: { color: color("--ink"), boxWidth: 12 } },
-          tooltip: { callbacks: { label: (c) => {
-            const [n, m] = series[c.datasetIndex].coverage[c.dataIndex];
-            return `${c.dataset.label}: ${c.raw}% of best · ${n}/${m} benchmarks`;
-          } } },
-        },
-      },
-    });
+    radarChart(name, box, axes.map((x) => x.f.name), series, summaryId, (i) => openFamily(axes[i].f.id));
     return axes;
   }
 
@@ -736,8 +744,80 @@
       axes.length < 3 ? el("p", { id: "radar-needs" }, `The radar needs at least 3 families with 2 or more benchmarks; today ${axes.length} qualif${axes.length === 1 ? "ies" : "y"}. The tables show every family with results.`) : null,
       offList.length ? el("div", { id: "radar-not-yet" }, "Not yet on the radar:", el("ul", {}, ...offList)) : null,
       none.length ? el("p", {}, `No benchmarks yet: ${none.join(", ")}.`) : null].filter(Boolean));
+    renderQualities();
     renderModelView();
     renderDrill();
+  }
+
+  // ---- qualities radar (P5.8, D3f) ---------------------------------------
+  const QUALITIES = [["reliability", "Reliability"], ["code_quality", "Code quality"], ["integrity", "Integrity"], ["efficiency", "Efficiency"]];
+  // A system's value per quality: mean over eligible benchmarks of value / best tracked
+  // value (D5) for the metrics the benchmark maps to that quality; efficiency uses cost
+  // per task (reported, else estimated) as best / value, since lower is better.
+  function taskCost(r) {
+    if (r.cost_per_task !== undefined) return r.cost_per_task;
+    if (r.tokens_in_per_task === undefined || r.tokens_out_per_task === undefined) return null;
+    const api = apiPrice(models[r.model_id]);
+    return api ? (r.tokens_in_per_task * api.price.per_mtok_in + r.tokens_out_per_task * api.price.per_mtok_out) / 1e6 : null;
+  }
+  function qualityProfiles(keys) {
+    const flag = state.filters.hideSelf ? "canonical_no_self" : "canonical";
+    const rows = data.results.filter((r) => r.latest && (r[flag] || qualityOf(r)) && eligible(benchmarks[r.benchmark_id]))
+      .filter((r) => !(state.filters.hideSelf && r.reported_by === "self"));
+    const cells = {}; // quality -> setting -> { best, mine: {key: value} }
+    const put = (q, setting, key, v, lowerIsBetter) => {
+      const c = ((cells[q] = cells[q] || {})[setting] = cells[q][setting] || { best: null, mine: {}, lower: lowerIsBetter });
+      c.best = c.best === null ? v : lowerIsBetter ? Math.min(c.best, v) : Math.max(c.best, v);
+      const k = key;
+      c.mine[k] = c.mine[k] === undefined ? v : lowerIsBetter ? Math.min(c.mine[k], v) : Math.max(c.mine[k], v);
+    };
+    for (const r of rows) {
+      const b = benchmarks[r.benchmark_id];
+      const q = qualityOf(r);
+      if (q && q !== "efficiency") put(q, `${b.id}|${r.metric}|${r.k || ""}`, systemKey(r), r.score, false);
+      if (!q && r.metric === b.primary_metric) {
+        const cost = taskCost(r);
+        if (cost !== null && cost > 0) put("efficiency", b.id, systemKey(r), cost, true);
+      }
+    }
+    return keys.map((k) => QUALITIES.map(([q, label]) => {
+      const settings = Object.values(cells[q] || {});
+      const mine = settings.filter((c) => c.mine[k] !== undefined);
+      const shares = mine.map((c) => (c.lower ? c.best / c.mine[k] : c.mine[k] / c.best));
+      return { q, label, value: shares.length ? shares.reduce((a, b) => a + b, 0) / shares.length : null, n: mine.length, m: settings.length };
+    }));
+  }
+
+  function renderQualities() {
+    const { axes, off } = familyBenchmarks();
+    const keys = radarSystems([...axes, ...off.filter((x) => x.list.length)]);
+    const profs = qualityProfiles(keys);
+    const withData = QUALITIES.filter((_, j) => profs.some((p) => p[j].value !== null)).length;
+    if (charts.qual) { charts.qual.destroy(); delete charts.qual; }
+    const box = $("qual-box");
+    const cell = (p) => (p.value === null ? el("td", {}, el("span", { class: "muted" }, `— · 0/${p.m}`))
+      : el("td", { class: "nowrap" }, `${Math.round(p.value * 100)}% · ${p.n}/${p.m}`));
+    const strongest = keys.map((k, i) => {
+      const top = profs[i].filter((p) => p.value !== null).sort((a, b) => b.value - a.value)[0];
+      return top ? `${systemText(systemIndex[k])} is strongest on ${top.label.toLowerCase()} (${Math.round(top.value * 100)}% of best)` : null;
+    }).filter(Boolean);
+    $("qual-side").replaceChildren(...[
+      withData >= 3 && strongest.length ? el("p", { class: "summary", id: "qual-summary" }, `${strongest.join("; ")}.`) : null,
+      keys.length && withData ? el("table", { class: "profile", id: "qual-table" },
+        el("caption", {}, "Share of the best tracked value per quality (D3f); efficiency is best cost ÷ this system's cost."),
+        el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "System"), ...QUALITIES.map(([, l]) => el("th", { scope: "col" }, l)))),
+        el("tbody", {}, ...keys.map((k, i) => el("tr", {},
+          el("th", { scope: "row" }, el("span", { class: "key", style: `--c: var(${SERIES[i]})`, "aria-hidden": "true" }), " ", systemText(systemIndex[k])),
+          ...profs[i].map(cell))))) : null,
+      withData < 3 ? el("p", { class: "note", id: "qual-needs" }, withData
+        ? `Only ${withData} of the 4 qualities have data for these systems; the radar needs at least 3.`
+        : "No quality data yet: no source reports reliability (worst@k, pass^k), code quality, integrity or cost per task for these systems.") : null,
+    ].filter(Boolean));
+    if (withData < 3 || !keys.length || !window.Chart) { box.replaceChildren(); return; }
+    const css = getComputedStyle(document.documentElement);
+    const series = keys.map((k, i) => ({ key: k, label: systemText(systemIndex[k]), color: css.getPropertyValue(SERIES[i]).trim(),
+      data: profs[i].map((p) => (p.value === null ? null : Math.round(p.value * 1000) / 10)), coverage: profs[i].map((p) => [p.n, p.m || 1]) }));
+    radarChart("qual", box, QUALITIES.map(([, l]) => l), series, "qual-summary", null);
   }
 
   // ---- family drill-down (P5.6, D3d) ------------------------------------

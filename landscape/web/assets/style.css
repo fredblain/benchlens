@@ -248,3 +248,6 @@ h3.sub { font-size: 1rem; font-weight: 650; margin: 1.25rem 0 0.4rem; }
 .radar-box.cq-box { aspect-ratio: 4 / 3; }
 table.profile tr.front th, table.profile tr.front td { font-weight: 600; }
 html[data-charts="off"] .cq-box { display: none; }
+
+/* P5.8: qualities radar */
+#qual-h { font-size: 1rem; font-weight: 650; margin: 1.5rem 0 0.3rem; }
