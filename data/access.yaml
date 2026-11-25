@@ -1,0 +1,178 @@
+- id: claude-opus-5-5-api
+  model_id: claude-opus-5-5
+  type: api
+  provider: anthropic
+  price:
+    per_mtok_in: 4
+    per_mtok_out: 20
+  docs_url: https://platform.claude.com/docs/en/models/opus-5-5/overview
+  as_of: '2026-11-25'
+  source_url: https://platform.claude.com/docs/en/about-claude/pricing
+- id: claude-opus-4-6-api
+  model_id: claude-opus-4-6
+  type: api
+  provider: anthropic
+  price:
+    per_mtok_in: 5
+    per_mtok_out: 25
+  docs_url: https://platform.claude.com/docs/en/models/opus-4-6/overview
+  as_of: '2026-11-25'
+  source_url: https://platform.claude.com/docs/en/about-claude/pricing
+- id: claude-opus-4-5-api
+  model_id: claude-opus-4-5
+  type: api
+  provider: anthropic
+  price:
+    per_mtok_in: 5
+    per_mtok_out: 25
+  usage_limits: Deprecated 2026-11-23; retirement 2027-01-22 (https://platform.claude.com/docs/en/about-claude/model-deprecations)
+  docs_url: https://platform.claude.com/docs/en/models/opus-4-5/overview
+  as_of: '2026-11-25'
+  source_url: https://platform.claude.com/docs/en/about-claude/pricing
+- id: claude-sonnet-4-5-api
+  model_id: claude-sonnet-4-5
+  type: api
+  provider: anthropic
+  price:
+    per_mtok_in: 3
+    per_mtok_out: 15
+  usage_limits: Deprecated 2026-09-30; retirement 2026-11-30 (https://platform.claude.com/docs/en/about-claude/model-deprecations)
+  docs_url: https://platform.claude.com/docs/en/models/sonnet-4-5/overview
+  as_of: '2026-11-25'
+  source_url: https://platform.claude.com/docs/en/about-claude/pricing
+- id: claude-pro-claude-code
+  model_id: claude-opus-5-5
+  scaffold_id: claude-code
+  type: subscription
+  provider: anthropic
+  price:
+    per_month: 20
+  usage_limits: Billed monthly ($17/month billed annually). Includes Opus models and Claude Code; the page does not name the
+    Opus version. Usage limits every 5 hours and weekly (1x).
+  docs_url: https://code.claude.com/docs/en/overview
+  as_of: '2026-11-25'
+  source_url: https://claude.com/pricing
+- id: claude-max-claude-code
+  model_id: claude-opus-5-5
+  scaffold_id: claude-code
+  type: subscription
+  provider: anthropic
+  price:
+    per_month: 100
+  usage_limits: Includes Opus models and Claude Code; the page does not name the Opus version. Usage limits every 5 hours
+    and weekly (5x).
+  docs_url: https://code.claude.com/docs/en/overview
+  as_of: '2026-11-25'
+  source_url: https://claude.com/pricing
+- id: gpt-6-2-astra-api
+  model_id: gpt-6-2-astra
+  type: api
+  provider: openai
+  price:
+    per_mtok_in: 8
+    per_mtok_out: 40
+  usage_limits: 'Standard tier, short context; above 272K tokens: $16 in / $60 out per Mtok'
+  data_policy_url: https://developers.openai.com/api/docs/guides/your-data
+  docs_url: https://developers.openai.com/api/docs/models/gpt-6.2-astra
+  as_of: '2026-11-25'
+  source_url: https://developers.openai.com/api/docs/pricing
+- id: gpt-6-2-astra-azure-eu
+  model_id: gpt-6-2-astra
+  type: api
+  provider: azure
+  usage_limits: Price not published on the Azure pricing page as of this date
+  data_region: 'Global Standard deployment, listed for EU regions; as stated: ''might be processed in any Azure region where
+    the model is deployed''; data at rest stays in the designated Azure geography'
+  docs_url: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability
+  as_of: '2026-11-25'
+  source_url: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability
+- id: gpt-5-2-codex-azure-eu
+  model_id: gpt-5-2-codex
+  type: api
+  provider: azure
+  usage_limits: Shut down on the OpenAI API on 2026-07-23 (developers.openai.com/api/docs/deprecations); still listed on Azure.
+    Price not published.
+  data_region: 'Global Standard deployment, listed for EU regions; as stated: ''might be processed in any Azure region where
+    the model is deployed''; data at rest stays in the designated Azure geography'
+  docs_url: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability
+  as_of: '2026-11-25'
+  source_url: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability
+- id: gemini-3-flash-api
+  model_id: gemini-3-flash
+  type: api
+  provider: google
+  price:
+    per_mtok_in: 0.5
+    per_mtok_out: 3.0
+  usage_limits: Preview model (gemini-3-flash-preview). Paid tier, standard; input price is for text/image/video ($1.00 for
+    audio).
+  data_policy_url: https://aistudio.google.com/docs/terms
+  docs_url: https://aistudio.google.com/docs/models/gemini-3-flash-preview
+  as_of: '2026-11-25'
+  source_url: https://aistudio.google.com/docs/models/gemini-3-flash-preview
+- id: gemini-3-flash-vertex-eu
+  model_id: gemini-3-flash
+  type: api
+  provider: google-cloud
+  usage_limits: Vertex AI EU multi-region; price not retrieved
+  data_region: European Union multi-region endpoint (eu); as stated, ML processing of customer data stays within the EU
+  docs_url: https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/locations
+  as_of: '2026-11-25'
+  source_url: https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/locations
+- id: gemini-3-1-pro-api
+  model_id: gemini-3-1-pro
+  type: api
+  provider: google
+  price:
+    per_mtok_in: 2.0
+    per_mtok_out: 12.0
+  usage_limits: 'Preview model (gemini-3.1-pro-preview). Paid tier, prompts up to 200K tokens; above 200K: $4 in / $18 out
+    per Mtok.'
+  data_policy_url: https://aistudio.google.com/docs/terms
+  docs_url: https://aistudio.google.com/docs/models/gemini-3.1-pro-preview
+  as_of: '2026-11-25'
+  source_url: https://aistudio.google.com/docs/models/gemini-3.1-pro-preview
+- id: gemini-3-1-pro-vertex-eu
+  model_id: gemini-3-1-pro
+  type: api
+  provider: google-cloud
+  usage_limits: Vertex AI EU multi-region; price not retrieved
+  data_region: European Union multi-region endpoint (eu); as stated, ML processing of customer data stays within the EU
+  docs_url: https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/locations
+  as_of: '2026-11-25'
+  source_url: https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/locations
+- id: minimax-m2-5-local
+  model_id: minimax-m2-5
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face (Modified-MIT). Not in the Ollama library. No longer listed on MiniMax's own API (M3
+    replaces it).
+  data_region: local
+  docs_url: https://huggingface.co/MiniMaxAI/MiniMax-M2.5
+  setup_url: https://huggingface.co/MiniMaxAI/MiniMax-M2.5
+  as_of: '2026-11-25'
+  source_url: https://huggingface.co/MiniMaxAI/MiniMax-M2.5
+- id: minimax-m2-5-bedrock-eu
+  model_id: minimax-m2-5
+  type: api
+  provider: aws-bedrock
+  price:
+    per_mtok_in: 0.36
+    per_mtok_out: 1.44
+  usage_limits: On-Demand price for those EU regions; Europe (London) is $0.47 / $1.86; US regions $0.30 / $1.20
+  data_region: Europe (Frankfurt), Europe (Stockholm), Europe (Ireland), Europe (Milan), as listed on the Bedrock pricing
+    page
+  docs_url: https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html
+  as_of: '2026-11-25'
+  source_url: https://aws.amazon.com/bedrock/pricing/
+- id: deepseek-r1-local
+  model_id: deepseek-r1
+  type: local
+  provider: ollama
+  usage_limits: 'Full model: Ollama tag deepseek-r1:671b (404GB). Smaller tags on that page are distilled variants. No longer
+    served on DeepSeek''s own API.'
+  data_region: local
+  docs_url: https://huggingface.co/deepseek-ai/DeepSeek-R1
+  setup_url: https://ollama.com/library/deepseek-r1
+  as_of: '2026-11-25'
+  source_url: https://ollama.com/library/deepseek-r1
