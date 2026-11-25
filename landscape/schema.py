@@ -15,6 +15,8 @@ from pydantic import (
     model_validator,
 )
 
+from landscape.identity import index_errors
+
 Id = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9.-]*$")]
 Metric = Literal["resolve_rate", "pass@1", "pass@k", "mean@k"]
 
@@ -282,6 +284,8 @@ def load_and_validate(data_dir: Path) -> tuple[dict[str, list], list[str]]:
     data = {
         key: _load(data_dir / f"{key}.yaml", cls, errors) for key, cls in FILES.items()
     }
+    errors += index_errors("models", data["models"])
+    errors += index_errors("scaffolds", data["scaffolds"])
     rows = _load_results(data_dir / "results.jsonl", errors)
     data["results"] = [r for _, r in rows]
     _check_refs(data, errors)
