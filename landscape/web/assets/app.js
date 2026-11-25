@@ -887,6 +887,84 @@
       el("p", { class: "note" }, "Rows with different harnesses or effort are different systems (D1); their gap is not a disagreement but a different setup.")].filter(Boolean));
   }
 
+  // ---- trends (P5.4, D4): best score so far, by report date ------------
+  const DAY = 86400000;
+  const ts = (iso) => Date.parse(iso + "T00:00:00Z");
+  const monthLabel = (t) => new Date(t).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+  // Rows that set a new best on the primary metric, in report-date order. All
+  // dated rows count, including older ones from a source (D4).
+  function records(b) {
+    const rows = data.results
+      .filter((r) => r.benchmark_id === b.id && r.metric === b.primary_metric && !qualityOf(r))
+      .filter((r) => !(state.filters.hideSelf && r.reported_by === "self"))
+      .sort((x, y) => x.date_reported.localeCompare(y.date_reported) || y.score - x.score);
+    const out = [];
+    for (const r of rows) if (!out.length || r.score > out[out.length - 1].score) out.push(r);
+    return out;
+  }
+
+  function renderTrends() {
+    const css = getComputedStyle(document.documentElement);
+    const color = (v) => css.getPropertyValue(v).trim();
+    const end = ts(data.meta.as_of);
+    for (const k of Object.keys(charts)) if (k.startsWith("trend-")) { charts[k].destroy(); delete charts[k]; }
+    const shown = directoryOrder.filter((b) => benchmarkPasses(b) && records(b).length);
+    $("trends").replaceChildren(...(shown.length ? shown.map((b) => {
+      const rec = records(b);
+      const retired = b.status !== "active";
+      const dates = new Set(rec.map((r) => r.date_reported)).size;
+      const canvas = el("canvas", { role: "img", "aria-label": `Best score so far on ${b.name}; the numbers are in the table below` });
+      canvas.dataset.records = JSON.stringify(rec.map((r) => ({ date: r.date_reported, score: r.score, self: r.reported_by === "self" })));
+      const table = el("details", { class: "numbers" }, el("summary", {}, "Show the numbers"),
+        el("table", { class: "profile" },
+          el("thead", {}, el("tr", {}, ...["Date", "Best so far", "System", "Reported by", "Source"].map((h) => el("th", { scope: "col" }, h)))),
+          el("tbody", {}, ...rec.map((r) => el("tr", {},
+            el("td", { class: "nowrap" }, r.date_reported), el("td", {}, String(r.score)), el("td", {}, systemText(r)),
+            el("td", {}, r.reported_by === "self" ? "self-reported" : r.reported_by),
+            el("td", {}, el("a", { href: r.source_url }, host(r.source_url))))))));
+      const card = el("figure", { class: "trend", id: `trend-${b.id}` },
+        el("figcaption", {}, swatch(b.family), b.name, retired ? el("span", { class: "tag" }, ` ${b.status}`) : null),
+        el("div", { class: "trend-box" }, canvas),
+        dates < 2 ? el("p", { class: "note one-date" }, "One date so far.",
+          rec.some((r) => r.date_reported === r.date_fetched) ? " The source gives no date, so the point sits at the day it was fetched." : "") : null,
+        table);
+      const points = rec.map((r) => ({ x: ts(r.date_reported), y: r.score, r }));
+      const last = points[points.length - 1];
+      const line = [...points, ...(end > last.x ? [{ x: end, y: last.y, tail: true }] : [])];
+      card._draw = () => {
+        charts[`trend-${b.id}`] = new window.Chart(canvas, {
+          type: "line",
+          data: { datasets: [{
+            data: line, stepped: "before", borderColor: color("--bar"), borderWidth: 2, borderDash: retired ? [6, 4] : [],
+            pointRadius: line.map((p) => (p.tail ? 0 : 4)), pointHoverRadius: line.map((p) => (p.tail ? 0 : 6)),
+            pointBorderColor: color("--bar"), pointBorderWidth: 2,
+            pointBackgroundColor: line.map((p) => (p.r && p.r.reported_by === "self" ? color("--bg") : color("--bar"))),
+          }] },
+          options: {
+            animation: false, maintainAspectRatio: false, parsing: false,
+            scales: {
+              x: { type: "linear", min: Math.min(points[0].x, end) - 15 * DAY, max: end + 15 * DAY,
+                ticks: { color: color("--muted"), maxTicksLimit: 4, callback: (v) => monthLabel(v) }, grid: { color: color("--grid") } },
+              y: { min: 0, max: 100, ticks: { color: color("--muted"), stepSize: 25, callback: (v) => `${v}%` }, grid: { color: color("--grid") } },
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: { filter: (c) => !c.raw.tail, callbacks: {
+                title: (items) => items[0].raw.r.date_reported,
+                label: (c) => {
+                  const r = c.raw.r;
+                  return `${r.score}%: ${systemText(r)}, ${r.reported_by === "self" ? "self-reported" : r.reported_by}, ${host(r.source_url)}`;
+                },
+              } },
+            },
+          },
+        });
+      };
+      return card;
+    }) : [el("p", { class: "empty" }, "No benchmark matches these filters.")]));
+    if (window.Chart) for (const card of $("trends").children) if (card._draw) card._draw();
+  }
+
   // ---- next steps (P4.8, D15): sentences built from the data, never hand-written ----
   const TYPE_ORDER = { local: 0, subscription: 1, api: 2 };
   const usd = (n) => `USD ${n}`;
@@ -1265,6 +1343,7 @@
     renderRequirements();
     renderResults();
     renderWho();
+    renderTrends();
     renderNext();
     renderDirectory();
     renderSources();
@@ -1315,7 +1394,7 @@
   $("who-b").addEventListener("change", (e) => update((s) => { s.db = e.target.value; s.dm = ""; }));
   $("who-m").addEventListener("change", (e) => update((s) => { s.dm = e.target.value; }));
   $("hm").addEventListener("change", (e) => update((s) => { s.hm = e.target.value; s.hs = []; }));
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderProfiles());
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderProfiles(); renderTrends(); });
   const reqInputs = [
     ["r-ow", "openWeights", "change", (e) => e.target.checked],
     ["r-lic", "licence"], ["r-use", "use"], ["r-region", "region"], ["r-quant", "quant"], ["r-ctx", "context"],

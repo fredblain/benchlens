@@ -1,5 +1,6 @@
 """The page renders from the data and its controls work, opened from file:// (P4.3-P4.8)."""
 
+import itertools
 import json
 import os
 import re
@@ -759,3 +760,53 @@ def test_who_reported_what_brackets_the_same_system(tmp_path):
     )  # D17
     assert "Same system from 2 sources: they differ by 1.5 points" in out["groups"]
     assert "the canonical row is swebench.com" in out["groups"]
+
+
+# P5.4: trends, best score so far by report date (D4).
+TRENDS = """
+const f = document.getElementById("f");
+f.onload = () => {
+  const d = f.contentDocument;
+  const read = () => Object.fromEntries([...d.querySelectorAll("#trends figure.trend")].map((fig) => [
+    fig.id.replace("trend-", ""),
+    { records: JSON.parse(fig.querySelector("canvas").dataset.records), one: !!fig.querySelector(".one-date"),
+      note: fig.querySelector(".one-date") ? fig.querySelector(".one-date").textContent : "" },
+  ]));
+  const out = { all: read() };
+  const x = d.getElementById("hide-self"); x.checked = true; x.dispatchEvent(new Event("change"));
+  out.noSelf = read();
+  document.getElementById("out").textContent = JSON.stringify(out);
+};
+"""
+
+
+@needs_browser
+def test_trends_rise_over_report_dates(tmp_path):
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, TRENDS)
+    swe = out["all"]["swe-bench-verified"]["records"]
+    assert len(swe) >= 2
+    assert [r["date"] for r in swe] == sorted(r["date"] for r in swe)
+    assert all(a["score"] < b["score"] for a, b in itertools.pairwise(swe))
+    assert not out["all"]["swe-bench-verified"]["one"]
+    assert out["all"]["swe-bench-pro"]["one"]  # a single report date so far
+    assert (
+        "the day it was fetched" in out["all"]["swe-bench-pro"]["note"]
+    )  # the board gives no date
+    assert any(r["self"] for r in swe)  # the vendor's 80.9 is a record
+    assert not any(r["self"] for r in out["noSelf"]["swe-bench-verified"]["records"])
+
+
+@needs_browser
+def test_an_update_adds_a_point_to_the_line(tmp_path):
+    pro = [r for r in DATA["results"] if r.benchmark_id == "swe-bench-pro"]
+    top = max(pro, key=lambda r: r.score)
+    update = Result.model_validate(
+        {**top.model_dump(), "score": top.score + 2, "date_reported": "2026-12-01",
+         "date_fetched": "2026-12-01", "source_url": "https://example.org/next-board"}
+    )  # fmt: skip
+    build({**DATA, "results": [*DATA["results"], update]}, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, TRENDS)
+    line = out["all"]["swe-bench-pro"]
+    assert [r["score"] for r in line["records"]] == [top.score, top.score + 2]
+    assert not line["one"]

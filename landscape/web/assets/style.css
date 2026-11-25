@@ -212,3 +212,14 @@ table.profile tr.spread th, table.profile tr.spread td { color: var(--muted); fo
   #who-table td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); }
   #who-table td.grp:empty { display: none; }
 }
+
+/* P5.4: trends */
+.trend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem 2rem; }
+figure.trend { margin: 0; }
+figure.trend figcaption { font-weight: 650; font-size: 0.95rem; margin-bottom: 0.3rem; }
+figure.trend .tag { font-weight: 400; color: var(--muted); }
+.trend-box { position: relative; height: 11rem; }
+figure.trend .one-date { margin: 0.2rem 0 0; }
+details.numbers { font-size: 0.8rem; margin-top: 0.3rem; }
+details.numbers summary { cursor: pointer; color: var(--muted); }
+details.numbers table { margin-top: 0.3rem; font-size: 0.8rem; }
