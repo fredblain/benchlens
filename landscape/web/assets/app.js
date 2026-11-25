@@ -48,6 +48,7 @@
     hm: "", // same-model view: model id; empty = automatic (P5.2)
     hs: [], // its systems; empty = automatic
     db: "", // who-reported-what view: benchmark; empty = automatic (P5.3)
+    noCharts: false, // P5.5: charts hidden, numbers shown
     dm: "", // and model
     filters: {
       families: new Set(), // empty = every family
@@ -99,6 +100,7 @@
     if (s.hm) put("hm", s.hm);
     if (s.hs.length) put("hs", s.hs.join(","));
     if (s.db) put("db", s.db);
+    if (s.noCharts) put("nc", "1");
     if (s.dm) put("dm", s.dm);
     const r = s.req, dr = d.req;
     if (r.openWeights) put("ow2", "1");
@@ -159,6 +161,7 @@
     }
     for (const k of split(q.get("rs")).slice(0, 4)) (systemIndex[k] ? s.radar.push(k) : dropped.value.push(`radar system "${k}"`));
     if (q.has("hm")) (models[q.get("hm")] ? (s.hm = q.get("hm")) : dropped.value.push(`model "${q.get("hm")}"`));
+    s.noCharts = q.get("nc") === "1";
     if (q.has("db")) (benchmarks[q.get("db")] ? (s.db = q.get("db")) : dropped.value.push(`benchmark "${q.get("db")}"`));
     if (q.has("dm")) (models[q.get("dm")] ? (s.dm = q.get("dm")) : dropped.value.push(`model "${q.get("dm")}"`));
     for (const k of split(q.get("hs")).slice(0, 4)) {
@@ -642,19 +645,25 @@
       const raw = p.parts.map((x) => `${x.b.name}: ${x.score} (best tracked ${x.best})`).join("; ");
       return el("td", { class: "nowrap", title: raw }, `${Math.round(p.value * 100)}% · ${p.n}/${p.m}`, el("span", { class: "sr-only" }, ` (${raw})`));
     };
-    table.replaceChildren(keys.length
+    const summaryId = `${name}-summary`;
+    const strongest = keys.map((k, i) => {
+      const best = profiles[i].slice(0, axes.length).filter((p) => p.value !== null).sort((a, b) => b.value - a.value)[0];
+      return best ? `${labelOf(k)} is strongest on ${best.family.name.toLowerCase()} (${Math.round(best.value * 100)}% of best, ${best.n}/${best.m} benchmarks)` : null;
+    }).filter(Boolean);
+    const summary = axes.length >= 3 && strongest.length ? el("p", { class: "summary", id: summaryId }, `${strongest.join("; ")}.`) : null;
+    table.replaceChildren(...[summary, keys.length
       ? el("table", { class: "profile", id: `${name}-profile` },
-        el("caption", { class: "sr-only" }, "Share of the best tracked score per family, with coverage"),
+        el("caption", {}, "Share of the best tracked score per family (D5), with how many of the family's benchmarks each system has."),
         el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "System"),
           ...withBench.map((x, i) => el("th", { scope: "col", class: i < axes.length ? "" : "off" }, swatch(x.f.id), x.f.name, i < axes.length ? "" : " (not on the radar)")))),
         el("tbody", {}, ...keys.map((k, i) => el("tr", {},
           el("th", { scope: "row" }, key(i), " ", labelOf(k)),
           ...profiles[i].map(cell)))))
-      : el("p", { class: "empty" }, empty));
+      : el("p", { class: "empty" }, empty)].filter(Boolean));
 
     if (charts[name]) { charts[name].destroy(); delete charts[name]; }
     if (axes.length < 3 || !keys.length || !window.Chart) { box.replaceChildren(); return axes; }
-    const canvas = el("canvas", { role: "img", "aria-label": "Radar of family profiles; the table beside it has the same numbers" });
+    const canvas = el("canvas", { role: "img", "aria-label": "Radar of family profiles; the table beside it has the same numbers", "aria-describedby": summaryId });
     box.replaceChildren(canvas);
     const series = keys.map((k, i) => {
       const p = profile(k, axes);
@@ -913,17 +922,24 @@
       const rec = records(b);
       const retired = b.status !== "active";
       const dates = new Set(rec.map((r) => r.date_reported)).size;
-      const canvas = el("canvas", { role: "img", "aria-label": `Best score so far on ${b.name}; the numbers are in the table below` });
+      const first = rec[0], latest = rec[rec.length - 1];
+      const when = (r) => monthLabel(ts(r.date_reported));
+      const sumText = rec.length >= 2
+        ? `Best score rose from ${first.score} (${when(first)}) to ${latest.score} (${when(latest)}) in ${rec.length} records; latest record ${latest.reported_by === "self" ? "self-reported" : `by the ${latest.reported_by}`}.`
+        : `Best score so far: ${first.score} (${when(first)}), ${systemText(first)}, ${first.reported_by === "self" ? "self-reported" : first.reported_by}.`;
+      const summary = el("p", { class: "summary", id: `trend-sum-${b.id}` }, sumText);
+      const canvas = el("canvas", { role: "img", "aria-label": `Best score so far on ${b.name}; the numbers are in the table below`, "aria-describedby": `trend-sum-${b.id}` });
       canvas.dataset.records = JSON.stringify(rec.map((r) => ({ date: r.date_reported, score: r.score, self: r.reported_by === "self" })));
-      const table = el("details", { class: "numbers" }, el("summary", {}, "Show the numbers"),
-        el("table", { class: "profile" },
+      const table = el("details", { class: "numbers", ...(state.noCharts ? { open: "" } : {}) }, el("summary", {}, "Show the numbers"),
+        el("div", { class: "table-x" }, el("table", { class: "profile" },
           el("thead", {}, el("tr", {}, ...["Date", "Best so far", "System", "Reported by", "Source"].map((h) => el("th", { scope: "col" }, h)))),
           el("tbody", {}, ...rec.map((r) => el("tr", {},
             el("td", { class: "nowrap" }, r.date_reported), el("td", {}, String(r.score)), el("td", {}, systemText(r)),
             el("td", {}, r.reported_by === "self" ? "self-reported" : r.reported_by),
-            el("td", {}, el("a", { href: r.source_url }, host(r.source_url))))))));
+            el("td", {}, el("a", { href: r.source_url }, host(r.source_url)))))))));
       const card = el("figure", { class: "trend", id: `trend-${b.id}` },
         el("figcaption", {}, swatch(b.family), b.name, retired ? el("span", { class: "tag" }, ` ${b.status}`) : null),
+        summary,
         el("div", { class: "trend-box" }, canvas),
         dates < 2 ? el("p", { class: "note one-date" }, "One date so far.",
           rec.some((r) => r.date_reported === r.date_fetched) ? " The source gives no date, so the point sits at the day it was fetched." : "") : null,
@@ -1330,6 +1346,9 @@
   }
 
   function renderControls() {
+    document.documentElement.dataset.charts = state.noCharts ? "off" : "on";
+    $("charts").textContent = state.noCharts ? "Show charts" : "Hide charts";
+    $("charts").setAttribute("aria-pressed", String(state.noCharts));
     if ($("text").value !== state.text) $("text").value = state.text;
     $("canonical-only").checked = state.canonicalOnly;
   }
@@ -1375,6 +1394,7 @@
     root.dataset.theme = dark ? "light" : "dark";
     update((s) => (s.theme = root.dataset.theme));
   });
+  $("charts").addEventListener("click", () => update((s) => (s.noCharts = !s.noCharts)));
   $("copy-link").addEventListener("click", () => {
     const button = $("copy-link");
     const box = $("copy-box");

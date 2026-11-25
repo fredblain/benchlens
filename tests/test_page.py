@@ -810,3 +810,47 @@ def test_an_update_adds_a_point_to_the_line(tmp_path):
     line = out["all"]["swe-bench-pro"]
     assert [r["score"] for r in line["records"]] == [top.score, top.score + 2]
     assert not line["one"]
+
+
+# P5.5: usable with charts hidden.
+NO_CHARTS = """
+const f = document.getElementById("f");
+f.onload = () => {
+  const d = f.contentDocument;
+  const before = { summaries: [...d.querySelectorAll("p.summary")].length };
+  d.getElementById("charts").click();
+  const visible = [...d.querySelectorAll("canvas")].filter((c) => c.offsetParent !== null).length;
+  const trends = [...d.querySelectorAll("#trends figure.trend")].map((fig) => ({
+    id: fig.id, summary: fig.querySelector("p.summary").textContent,
+    open: fig.querySelector("details.numbers").open,
+    described: fig.querySelector("canvas").getAttribute("aria-describedby"),
+  }));
+  document.getElementById("out").textContent = JSON.stringify({
+    before, visible, trends, canvases: d.querySelectorAll("canvas").length,
+    radarSummary: d.getElementById("main-summary") ? d.getElementById("main-summary").textContent : "",
+    radarTable: d.getElementById("main-profile").textContent,
+    trendText: d.getElementById("trends").textContent,
+    pressed: d.getElementById("charts").getAttribute("aria-pressed"),
+    hash: f.contentWindow.location.hash,
+  });
+};
+"""
+
+
+@needs_browser
+def test_page_is_usable_with_charts_hidden(tmp_path):
+    build(radar_data(), tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, NO_CHARTS, "#v=1&m=sys-a,sys-b")
+    assert out["canvases"] > 0 and out["visible"] == 0  # charts exist, none shown
+    assert out["pressed"] == "true" and "nc=1" in out["hash"]
+    assert (
+        "System A" in out["radarSummary"]
+        and "strongest on issue resolution" in out["radarSummary"]
+    )
+    assert re.search(r"\d+% · 2/2", out["radarTable"])  # the radar's numbers as text
+    assert out["trends"] and all(t["open"] for t in out["trends"])
+    assert all(t["summary"].startswith("Best score") for t in out["trends"])
+    assert all(
+        t["described"] == t["id"].replace("trend-", "trend-sum-") for t in out["trends"]
+    )
+    assert "80.9" in out["trendText"]  # a trend record as text

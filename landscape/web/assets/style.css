@@ -223,3 +223,10 @@ figure.trend .one-date { margin: 0.2rem 0 0; }
 details.numbers { font-size: 0.8rem; margin-top: 0.3rem; }
 details.numbers summary { cursor: pointer; color: var(--muted); }
 details.numbers table { margin-top: 0.3rem; font-size: 0.8rem; }
+
+/* P5.5: summaries and the hide-charts switch */
+p.summary { font-size: 0.875rem; margin: 0 0 0.5rem; }
+table.profile caption { caption-side: top; text-align: left; font-size: 0.8rem; color: var(--muted); padding-bottom: 0.3rem; }
+html[data-charts="off"] .radar-box, html[data-charts="off"] .trend-box { display: none; }
+html[data-charts="off"] .profiles { grid-template-columns: minmax(0, 1fr); }
+details.numbers td:nth-child(3) { min-width: 10rem; } /* system names stay readable; the table scrolls */

@@ -225,7 +225,7 @@ Phase 5 adds six views, each answering one question. The radar compares profiles
 - [x] **P5.2 Radar: same model, different scaffolds.** Confirm: one model, each scaffold as a polygon. This is the view that makes D1 visible to students. Done when: a model with two or more scaffolds renders.
 - [x] **P5.3 Disagreement view.** Confirm: for one benchmark, the same system's score as reported by each source, side by side, with who reported it and when. Done when: the SWE-bench Verified case (self-reported vs independent vs official) renders.
 - [x] **P5.4 Trends.** Confirm: best score per benchmark over time, one line per benchmark, saturation marked. Can wait until a few update runs have built history (D4). Done when: seed data plus one update shows two points per line.
-- [ ] **P5.5 Accessibility.** Confirm: every chart has a table alternative and text summary; colours meet contrast in both themes. Done when: the page is usable with charts hidden.
+- [x] **P5.5 Accessibility.** Confirm: every chart has a table alternative and text summary; colours meet contrast in both themes. Done when: the page is usable with charts hidden.
 - [ ] **P5.6 Family drill-down.** Confirm the D3d layout. Done when: clicking each family axis shows its benchmarks with raw scores and coverage.
 - [ ] **P5.7 Cost–quality Pareto chart.** Confirm the cost bases and axes (D14). Done when: the frontier is drawn for API $/task and for access tiers, and 'already have' settings move systems to zero cost.
 - [ ] **P5.8 Qualities radar (later).** Confirm: a second radar for the D3f qualities, next to the families radar, with the same coverage rules. Done when: two systems with at least 3 of the 4 qualities render.
