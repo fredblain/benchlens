@@ -346,6 +346,48 @@ def build_site(args) -> int:
     return 0
 
 
+def admit_names(args) -> int:
+    import yaml
+
+    from landscape.admit import AdmitError, apply, draft, write_draft
+
+    data, errors = load_and_validate(args.data, args.sources)
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+    if args.apply:
+        review = yaml.safe_load(args.apply.read_text()) or []
+        try:
+            new = apply(args.data, review, dry_run=args.dry_run)
+        except AdmitError as e:
+            print(f"nothing written: {e}", file=sys.stderr)
+            return 1
+        n = sum(1 for e in review if e.get("approve") is True)
+        verb = "would admit" if args.dry_run else "admitted"
+        print(f"{n} entries {verb} -> {', '.join(sorted(new)) or 'no data files'}")
+        if new and not args.dry_run:
+            subprocess.run(["git", "diff", "--stat", "--", str(args.data)], check=False)
+            print(
+                "Next: `landscape update --skip-fetch` turns their held rows into candidates."
+            )
+        return 0
+    kinds = (args.kind,) if args.kind else ("model", "scaffold")
+    held = (
+        yaml.safe_load(args.unresolved.read_text()) or []
+        if args.unresolved.exists()
+        else []
+    )
+    entries, never = draft(data, held, kinds, args.min_rows, args.limit)
+    write_draft(args.out, entries, never)
+    for e in entries:
+        flag = f"  [{e['note']}]" if e["note"] else ""
+        print(
+            f"{e['rows']:4} rows  {e['kind']:8} {e['id']}  ({', '.join(e['aliases'])}){flag}"
+        )
+    print(f"{len(entries)} proposed, {len(never)} never admitted -> {args.out}")
+    return 0
+
+
 def snapshot_week(args) -> int:
     from landscape.snapshot import SnapshotError, snapshot
 
@@ -538,6 +580,24 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--out", type=Path, default=Path("site"))
     b.add_argument("--lectures", type=Path, default=Path("lectures"))
     b.set_defaults(run=build_site)
+
+    ad = commands.add_parser(
+        "admit", help="held model/scaffold names -> reviewed data/ entities (P6.6)"
+    )
+    mode = ad.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--draft", action="store_true", help="write the review file")
+    mode.add_argument("--apply", type=Path, help="merge approved entries from FILE")
+    ad.add_argument("--kind", choices=["model", "scaffold"])
+    ad.add_argument("--min-rows", type=int, default=1)
+    ad.add_argument("--limit", type=int)
+    ad.add_argument(
+        "--dry-run", action="store_true", help="with --apply: write nothing"
+    )
+    ad.add_argument("--out", type=Path, default=Path("review/admit.yaml"))
+    ad.add_argument("--data", type=Path, default=Path("data"))
+    ad.add_argument("--sources", type=Path, default=Path("sources.yaml"))
+    ad.add_argument("--unresolved", type=Path, default=Path("unresolved.yaml"))
+    ad.set_defaults(run=admit_names)
 
     sn = commands.add_parser(
         "snapshot", help="frozen, dated copy of the page for a course week (P7.4)"

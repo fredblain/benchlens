@@ -1,0 +1,863 @@
+# Proposed entities (P6.6). Fill name and the facts from each entry's own page,
+# put that page in evidence_url, set approve: true, then `landscape admit --apply`.
+# Never admitted (not entity names):
+#   model 'Undisclosed' (swe-bench-leaderboards): not a model name
+#   model 'undisclosed' (mle-bench): not a model name
+#   scaffold 'Undisclosed' (swe-bench-leaderboards): not a scaffold name
+- kind: model
+  approve: true
+  rows: 17
+  sources:
+  - mle-bench
+  - swe-bench-leaderboards
+  id: gemini-2-5-pro
+  name: Gemini 2.5 Pro
+  provider: Google
+  open_weights: false
+  aliases:
+  - Gemini-2.5-Pro
+  - gemini-2.5-pro
+  evidence_url: https://aistudio.google.com/docs/models
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 16
+  sources:
+  - mle-bench
+  id: aide
+  name: AIDE
+  vendor: Weco AI
+  open_source: true
+  docs_url: https://github.com/wecoai/aideml
+  aliases:
+  - AIDE
+  evidence_url: https://github.com/wecoai/aideml
+  note: ''
+- kind: model
+  approve: true
+  rows: 15
+  sources:
+  - mle-bench
+  - swe-bench-leaderboards
+  id: gpt-4o-2024-08-06
+  name: GPT-4o (2024-08-06)
+  provider: OpenAI
+  open_weights: false
+  aliases:
+  - gpt-4o-2024-08-06
+  evidence_url: https://developers.openai.com/api/docs/models/gpt-4o
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 13
+  sources:
+  - mle-bench
+  - swe-bench-leaderboards
+  id: openhands
+  name: OpenHands
+  vendor: All Hands AI
+  open_source: true
+  docs_url: https://docs.openhands.dev/
+  aliases:
+  - OpenHands
+  evidence_url: https://docs.openhands.dev/
+  note: ''
+- kind: model
+  approve: true
+  rows: 12
+  sources:
+  - swe-bench-leaderboards
+  id: claude-3-5-sonnet-20241022
+  name: Claude 3.5 Sonnet (2024-10-22)
+  provider: Anthropic
+  open_weights: false
+  aliases:
+  - claude-3-5-sonnet-20241022
+  evidence_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
+  note: ''
+- kind: model
+  approve: true
+  rows: 9
+  sources:
+  - mle-bench
+  - swe-bench-leaderboards
+  id: o1-preview
+  name: o1-preview
+  provider: OpenAI
+  open_weights: false
+  aliases:
+  - o1-preview
+  evidence_url: https://developers.openai.com/api/docs/models/o1-preview
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 8
+  sources:
+  - mle-bench
+  id: pievolve
+  name: PiEvolve
+  vendor: Fractal AI Research
+  open_source: false
+  docs_url: https://github.com/FractalAIResearchLabs/PiEvolve
+  aliases:
+  - PiEvolve (Fractal AI Research)
+  evidence_url: https://github.com/FractalAIResearchLabs/PiEvolve
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 8
+  sources:
+  - mle-bench
+  id: rd-agent
+  name: RD-Agent
+  vendor: Microsoft
+  open_source: true
+  docs_url: https://github.com/microsoft/RD-Agent
+  aliases:
+  - R&D-Agent
+  evidence_url: https://github.com/microsoft/RD-Agent
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 8
+  sources:
+  - swe-bench-leaderboards
+  id: swe-agent
+  name: SWE-agent
+  vendor: SWE-agent team (Princeton
+  open_source: true
+  docs_url: https://github.com/SWE-agent/SWE-agent
+  aliases:
+  - SWE-agent
+  evidence_url: https://github.com/SWE-agent/SWE-agent
+  note: ''
+  Stanford): null
+- kind: model
+  approve: true
+  rows: 10
+  sources:
+  - swe-bench-leaderboards
+  id: claude-sonnet-4
+  name: Claude Sonnet 4
+  provider: Anthropic
+  open_weights: false
+  aliases:
+  - claude-4-sonnet-20250514
+  - claude-sonnet-4-20250514
+  evidence_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 6
+  sources:
+  - swe-bench-leaderboards
+  id: epam-ai-run-developer-agent
+  name: EPAM AI/Run Developer Agent
+  vendor: EPAM Systems
+  open_source: false
+  docs_url: https://github.com/SWE-bench/experiments/tree/main/evaluation/verified/20250804_epam-ai-run-claude-4-sonnet
+  aliases:
+  - EPAM AI/Run Developer Agent
+  evidence_url: https://github.com/SWE-bench/experiments/tree/main/evaluation/verified/20250804_epam-ai-run-claude-4-sonnet
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 6
+  sources:
+  - swe-bench-leaderboards
+  id: swe-bench-rag-baseline
+  name: SWE-bench RAG baseline
+  vendor: SWE-bench team
+  open_source: true
+  docs_url: https://github.com/SWE-bench/SWE-bench/tree/main/swebench/inference
+  aliases:
+  - RAG baseline
+  evidence_url: https://github.com/SWE-bench/SWE-bench/tree/main/swebench/inference
+  note: ''
+- kind: model
+  approve: true
+  rows: 4
+  sources:
+  - mle-bench
+  id: claude-3-5-sonnet-20240620
+  name: Claude 3.5 Sonnet (2024-06-20)
+  provider: Anthropic
+  open_weights: false
+  aliases:
+  - claude-3-5-sonnet-20240620
+  evidence_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
+  note: ''
+- kind: model
+  approve: true
+  rows: 4
+  sources:
+  - mle-bench
+  id: deepseek-v3-2-speciale
+  name: DeepSeek-V3.2-Speciale
+  provider: DeepSeek
+  open_weights: true
+  aliases:
+  - Deepseek-V3.2-Speciale
+  evidence_url: https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Speciale
+  note: ''
+- kind: model
+  approve: true
+  rows: 4
+  sources:
+  - swe-bench-leaderboards
+  id: gpt-4o-2024-05-13
+  name: GPT-4o (2024-05-13)
+  provider: OpenAI
+  open_weights: false
+  aliases:
+  - gpt-4o-2024-05-13
+  evidence_url: https://developers.openai.com/api/docs/models/gpt-4o
+  note: ''
+- kind: model
+  approve: true
+  rows: 7
+  sources:
+  - mle-bench
+  - swe-bench-leaderboards
+  id: gpt-5
+  name: GPT-5
+  provider: OpenAI
+  open_weights: false
+  aliases:
+  - gpt-5
+  - gpt-5-2025-08-07
+  evidence_url: https://developers.openai.com/api/docs/models/gpt-5
+  note: gpt-5-2025-08-07 is the dated ID of GPT-5 (its only snapshot on OpenAI's page); proposed as an alias
+- kind: model
+  approve: true
+  rows: 4
+  sources:
+  - mle-bench
+  id: gpt-5-codex
+  name: GPT-5-Codex
+  provider: OpenAI
+  open_weights: false
+  aliases:
+  - gpt-5-codex
+  evidence_url: https://developers.openai.com/api/docs/models/gpt-5-codex
+  note: ''
+- kind: model
+  approve: false
+  rows: 4
+  sources:
+  - mle-bench
+  id: gpt-5-low-verbosity-effort
+  name: ''
+  provider: ''
+  open_weights: null
+  aliases:
+  - gpt-5 (low verbosity/effort)
+  evidence_url: ''
+  note: 'ambiguous: a setting in the name; keep held or map by hand'
+- kind: model
+  approve: true
+  rows: 4
+  sources:
+  - mle-bench
+  id: llama-3-1-405b-instruct
+  name: Llama 3.1 405B Instruct
+  provider: Meta
+  open_weights: true
+  aliases:
+  - llama-3.1-405b-instruct
+  evidence_url: https://huggingface.co/meta-llama/Llama-3.1-405B-Instruct
+  note: ''
+- kind: model
+  approve: true
+  rows: 4
+  sources:
+  - mle-bench
+  id: o3
+  name: o3
+  provider: OpenAI
+  open_weights: false
+  aliases:
+  - o3
+  evidence_url: https://developers.openai.com/api/docs/models/o3
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 4
+  sources:
+  - mle-bench
+  id: aira-dojo
+  name: aira-dojo
+  vendor: Meta (FAIR)
+  open_source: false
+  docs_url: https://github.com/facebookresearch/aira-dojo
+  aliases:
+  - AIRA-dojo
+  evidence_url: https://github.com/facebookresearch/aira-dojo
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 4
+  sources:
+  - swe-bench-leaderboards
+  id: amazon-q-developer-agent
+  name: Amazon Q Developer Agent
+  vendor: Amazon Web Services
+  open_source: false
+  docs_url: https://aws.amazon.com/q/developer/
+  aliases:
+  - Amazon Q Developer Agent
+  evidence_url: https://aws.amazon.com/q/developer/
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 4
+  sources:
+  - mle-bench
+  id: cair-mars
+  name: CAIR MARS
+  vendor: Google Cloud AI Research
+  open_source: false
+  docs_url: https://arxiv.org/abs/2602.02660
+  aliases:
+  - CAIR MARS
+  evidence_url: https://arxiv.org/abs/2602.02660
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 4
+  sources:
+  - mle-bench
+  id: cair-mle-star-pro-1-0
+  name: CAIR MLE-STAR-Pro 1.0
+  vendor: Google Cloud AI Research
+  open_source: false
+  docs_url: https://research.google/blog/mle-star-a-state-of-the-art-machine-learning-engineering-agents/
+  aliases:
+  - CAIR MLE-STAR-Pro-1.0
+  evidence_url: https://research.google/blog/mle-star-a-state-of-the-art-machine-learning-engineering-agents/
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 4
+  sources:
+  - mle-bench
+  id: cair-mle-star-pro-1-5
+  name: CAIR MLE-STAR-Pro 1.5
+  vendor: Google Cloud AI Research
+  open_source: false
+  docs_url: https://research.google/blog/mle-star-a-state-of-the-art-machine-learning-engineering-agents/
+  aliases:
+  - CAIR MLE-STAR-Pro-1.5
+  evidence_url: https://research.google/blog/mle-star-a-state-of-the-art-machine-learning-engineering-agents/
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 4
+  sources:
+  - mle-bench
+  id: famou-agent
+  name: Famou-Agent
+  vendor: Baidu AI Cloud
+  open_source: false
+  docs_url: https://github.com/baidubce/FM-Agent
+  aliases:
+  - Famou-Agent
+  evidence_url: https://github.com/baidubce/FM-Agent
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 4
+  sources:
+  - mle-bench
+  id: leeroo
+  name: Leeroo (Kapso)
+  vendor: Leeroo
+  open_source: true
+  docs_url: https://github.com/Leeroo-AI/kapso
+  aliases:
+  - Leeroo
+  evidence_url: https://github.com/Leeroo-AI/kapso
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 4
+  sources:
+  - swe-bench-leaderboards
+  id: lingma-agent
+  name: Lingma Agent
+  vendor: Alibaba (Tongyi Lab)
+  open_source: false
+  docs_url: https://arxiv.org/abs/2406.01422
+  aliases:
+  - Lingma Agent
+  evidence_url: https://arxiv.org/abs/2406.01422
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 4
+  sources:
+  - mle-bench
+  id: ml-master
+  name: ML-Master
+  vendor: Shanghai Jiao Tong University (SAI)
+  open_source: true
+  docs_url: https://github.com/sjtu-sai-agents/ML-Master
+  aliases:
+  - ML-Master
+  evidence_url: https://github.com/sjtu-sai-agents/ML-Master
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 4
+  sources:
+  - mle-bench
+  id: ml-master-2-0
+  name: ML-Master 2.0
+  vendor: Shanghai Jiao Tong University (SAI)
+  open_source: true
+  docs_url: https://github.com/sjtu-sai-agents/EvoMaster
+  aliases:
+  - ML-Master 2.0
+  evidence_url: https://github.com/sjtu-sai-agents/EvoMaster
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 4
+  sources:
+  - mle-bench
+  id: mlab
+  name: MLAB (MLAgentBench ResearchAgent)
+  vendor: Stanford (SNAP)
+  open_source: true
+  docs_url: https://github.com/snap-stanford/MLAgentBench
+  aliases:
+  - MLAB
+  evidence_url: https://github.com/snap-stanford/MLAgentBench
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 4
+  sources:
+  - mle-bench
+  id: neo-multi-agent
+  name: Neo multi-agent
+  vendor: Neo Research
+  open_source: false
+  docs_url: https://heyneo.com/
+  aliases:
+  - Neo multi-agent
+  evidence_url: https://heyneo.com/
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 4
+  sources:
+  - mle-bench
+  id: operand-ensemble
+  name: Operand ensemble
+  vendor: Operand Research
+  open_source: false
+  docs_url: https://arxiv.org/abs/2510.11694
+  aliases:
+  - Operand ensemble
+  evidence_url: https://arxiv.org/abs/2510.11694
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 4
+  sources:
+  - mle-bench
+  id: thesis
+  name: Thesis
+  vendor: Thesis Labs
+  open_source: false
+  docs_url: https://thesislabs.ai
+  aliases:
+  - Thesis
+  evidence_url: https://thesislabs.ai
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 4
+  sources:
+  - swe-bench-leaderboards
+  id: anthropic-two-tools
+  name: Anthropic two-tool scaffold (bash + file edit)
+  vendor: Anthropic
+  open_source: false
+  docs_url: https://github.com/SWE-bench/experiments/tree/main/evaluation/verified/20250522_tools_claude-4-opus
+  aliases:
+  - Tools
+  evidence_url: https://github.com/SWE-bench/experiments/tree/main/evaluation/verified/20250522_tools_claude-4-opus
+  note: ''
+- kind: model
+  approve: true
+  rows: 3
+  sources:
+  - swe-bench-leaderboards
+  id: claude-3-7-sonnet-20250219
+  name: Claude 3.7 Sonnet
+  provider: Anthropic
+  open_weights: false
+  aliases:
+  - claude-3-7-sonnet-20250219
+  evidence_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
+  note: ''
+- kind: model
+  approve: false
+  rows: 3
+  sources:
+  - swe-bench-leaderboards
+  id: qwen-2-5
+  name: ''
+  provider: ''
+  open_weights: null
+  aliases:
+  - Qwen 2.5
+  evidence_url: ''
+  note: 'unconfirmed or not an entity of this kind: kept held'
+- kind: model
+  approve: true
+  rows: 3
+  sources:
+  - swe-bench-leaderboards
+  id: qwen2-5-coder-32b-instruct
+  name: Qwen2.5-Coder-32B-Instruct
+  provider: Qwen (Alibaba Cloud)
+  open_weights: true
+  aliases:
+  - Qwen2.5-Coder-32B-Instruct
+  evidence_url: https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct
+  note: ''
+- kind: model
+  approve: true
+  rows: 3
+  sources:
+  - swe-bench-leaderboards
+  id: qwen3-coder-30b-a3b-instruct
+  name: Qwen3-Coder-30B-A3B-Instruct
+  provider: Qwen (Alibaba Cloud)
+  open_weights: true
+  aliases:
+  - Qwen3-Coder-30B-A3B-Instruct
+  - https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct
+  evidence_url: https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 3
+  sources:
+  - terminal-bench
+  id: grok-build
+  name: Grok Build
+  vendor: xAI
+  open_source: true
+  docs_url: https://github.com/xai-org/grok-build
+  aliases:
+  - Grok Build
+  evidence_url: https://github.com/xai-org/grok-build
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 3
+  sources:
+  - terminal-bench
+  id: muse-code
+  name: Muse Code
+  vendor: Meta
+  open_source: false
+  docs_url: https://dev.meta.ai/docs/muse-code
+  aliases:
+  - Muse Code
+  evidence_url: https://dev.meta.ai/docs/muse-code
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 3
+  sources:
+  - swe-bench-leaderboards
+  id: solver
+  name: Solver
+  vendor: Laredo Labs
+  open_source: false
+  docs_url: https://solverai.com/
+  aliases:
+  - Solver
+  evidence_url: https://solverai.com/
+  note: ''
+- kind: model
+  approve: true
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: claude-3-opus-20240229
+  name: Claude 3 Opus
+  provider: Anthropic
+  open_weights: false
+  aliases:
+  - claude-3-opus-20240229
+  evidence_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
+  note: ''
+- kind: model
+  approve: true
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: claude-opus-4
+  name: Claude Opus 4
+  provider: Anthropic
+  open_weights: false
+  aliases:
+  - claude-4-opus-20250514
+  - claude-opus-4-20250514
+  evidence_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
+  note: ''
+- kind: model
+  approve: true
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: deepswe-preview
+  name: DeepSWE-Preview
+  provider: Agentica
+  open_weights: true
+  aliases:
+  - https://huggingface.co/agentica-org/DeepSWE-Preview
+  evidence_url: https://huggingface.co/agentica-org/DeepSWE-Preview
+  note: ''
+- kind: model
+  approve: true
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: glm-4-5
+  name: GLM-4.5
+  provider: Z.ai
+  open_weights: true
+  aliases:
+  - GLM-4.5
+  - https://huggingface.co/zai-org/GLM-4.5
+  evidence_url: https://huggingface.co/zai-org/GLM-4.5
+  note: ''
+- kind: model
+  approve: true
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: glm-4-6
+  name: GLM-4.6
+  provider: Z.ai
+  open_weights: true
+  aliases:
+  - glm-4.6
+  - https://huggingface.co/zai-org/GLM-4.6
+  evidence_url: https://huggingface.co/zai-org/GLM-4.6
+  note: ''
+- kind: model
+  approve: true
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: gpt-4-1106-preview
+  name: gpt-4-1106-preview
+  provider: OpenAI
+  open_weights: false
+  aliases:
+  - gpt-4-1106-preview
+  evidence_url: https://developers.openai.com/api/docs/deprecations
+  note: ''
+- kind: model
+  approve: true
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: gpt-5-2
+  name: GPT-5.2
+  provider: OpenAI
+  open_weights: false
+  aliases:
+  - gpt-5.2-2025-12-11
+  evidence_url: https://developers.openai.com/api/docs/models/gpt-5.2
+  note: ''
+- kind: model
+  approve: true
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: gpt-5-mini
+  name: GPT-5 mini
+  provider: OpenAI
+  open_weights: false
+  aliases:
+  - gpt-5-mini-2025-08-07
+  evidence_url: https://developers.openai.com/api/docs/models/gpt-5-mini
+  note: ''
+- kind: model
+  approve: true
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: kimi-k2-instruct
+  name: Kimi-K2-Instruct
+  provider: Moonshot AI
+  open_weights: true
+  aliases:
+  - Kimi-K2-Instruct
+  - kimi-k2-instruct
+  evidence_url: https://huggingface.co/moonshotai/Kimi-K2-Instruct
+  note: ''
+- kind: model
+  approve: true
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: qwen3-coder-480b-a35b-instruct
+  name: Qwen3-Coder-480B-A35B-Instruct
+  provider: Qwen (Alibaba Cloud)
+  open_weights: true
+  aliases:
+  - Qwen3-Coder-480B-A35B-Instruct
+  - https://huggingface.co/Qwen/Qwen3-Coder-480B-A35B-Instruct
+  evidence_url: https://huggingface.co/Qwen/Qwen3-Coder-480B-A35B-Instruct
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: agentless-1-5
+  name: Agentless 1.5
+  vendor: OpenAutoCoder
+  open_source: true
+  docs_url: https://github.com/OpenAutoCoder/Agentless
+  aliases:
+  - Agentless-1.5
+  evidence_url: https://github.com/OpenAutoCoder/Agentless
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: devlo
+  name: devlo
+  vendor: devlo
+  open_source: false
+  docs_url: https://devlo.ai
+  aliases:
+  - devlo
+  evidence_url: https://devlo.ai
+  note: ''
+- kind: scaffold
+  approve: false
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: entropo-r2e
+  name: ''
+  vendor: ''
+  open_source: null
+  docs_url: ''
+  aliases:
+  - EntroPO + R2E
+  evidence_url: ''
+  note: 'unconfirmed or not an entity of this kind: kept held'
+- kind: scaffold
+  approve: true
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: gru
+  name: Gru
+  vendor: Babelcloud
+  open_source: false
+  docs_url: https://gru.ai
+  aliases:
+  - Gru
+  evidence_url: https://gru.ai
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: lingxi-v1-5
+  name: Lingxi v1.5
+  vendor: Lingxi project
+  open_source: true
+  docs_url: https://github.com/lingxi-agent/Lingxi
+  aliases:
+  - Lingxi v1.5
+  - Lingxi-v1.5
+  evidence_url: https://github.com/lingxi-agent/Lingxi
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: live-swe-agent
+  name: Live-SWE-agent
+  vendor: OpenAutoCoder
+  open_source: true
+  docs_url: https://github.com/OpenAutoCoder/live-swe-agent
+  aliases:
+  - live-SWE-agent
+  evidence_url: https://github.com/OpenAutoCoder/live-swe-agent
+  note: ''
+- kind: scaffold
+  approve: false
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: nfactorial
+  name: ''
+  vendor: ''
+  open_source: null
+  docs_url: ''
+  aliases:
+  - nFactorial
+  evidence_url: ''
+  note: 'unconfirmed or not an entity of this kind: kept held'
+- kind: scaffold
+  approve: false
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: skywork-swe-32b
+  name: ''
+  vendor: ''
+  open_source: null
+  docs_url: ''
+  aliases:
+  - Skywork-SWE-32B
+  evidence_url: ''
+  note: 'unconfirmed or not an entity of this kind: kept held'
+- kind: scaffold
+  approve: true
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: sonar-foundation-agent
+  name: Sonar Foundation Agent
+  vendor: Sonar
+  open_source: false
+  docs_url: https://github.com/AutoCodeRoverSG/sonar-foundation-agent
+  aliases:
+  - Sonar Foundation Agent
+  evidence_url: https://github.com/AutoCodeRoverSG/sonar-foundation-agent
+  note: ''
+- kind: scaffold
+  approve: true
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: swe-fixer
+  name: SWE-Fixer
+  vendor: InternLM (Shanghai AI Laboratory)
+  open_source: false
+  docs_url: https://github.com/InternLM/SWE-Fixer
+  aliases:
+  - SWE-Fixer
+  evidence_url: https://github.com/InternLM/SWE-Fixer
+  note: ''

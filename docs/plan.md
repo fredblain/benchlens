@@ -239,6 +239,7 @@ Phase 6 wraps Phases 2–4 into one command you run by hand every week or two. A
 - [x] **P6.3 Failure handling.** Confirm: a source that fails or changes layout is reported and skipped, never blocks the run, and never deletes existing data. Done when: a deliberately broken source produces a warning and the rest completes.
 - [x] **P6.4 Public changelog.** Confirm: accepted changes become dated entries on the page ("new: Benchmark X v2", "Model Y added on 3 benchmarks"). Done when: the changelog section shows the last run.
 - [ ] **P6.5 Scheduling (optional, later).** Confirm when ready: a scheduled task or a local launchd job that runs `landscape update` and leaves `CHANGES.md` waiting for you. Merging always stays manual. Done when: a scheduled run produces a report without your involvement.
+- [x] **P6.6 Admit held names.** (Added 2026-11-26 at Fred's request.) Confirm: `landscape admit --draft` groups held model and scaffold spellings into proposed entries (dated snapshots, sizes and variants kept apart; generic names flagged), the facts (name, provider, open weights or open source, docs) are checked against each entry's own page, and `landscape admit --apply` merges the batch Fred approves, all or nothing. Done when: batch 1 (names with >= 2 held rows) is admitted and a `--skip-fetch` update turns its held rows into CHANGES.md candidates.
 
 ## Phase 7 — Explanation layer
 

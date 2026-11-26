@@ -3,58 +3,8 @@
   source: swe-bench-leaderboards
   rows: 24
   first_seen: '2026-11-25'
-- kind: model
-  name: claude-3-5-sonnet-20241022
-  source: swe-bench-leaderboards
-  rows: 12
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: OpenHands
-  source: swe-bench-leaderboards
-  rows: 9
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: SWE-agent
-  source: swe-bench-leaderboards
-  rows: 8
-  first_seen: '2026-11-25'
-- kind: model
-  name: claude-4-sonnet-20250514
-  source: swe-bench-leaderboards
-  rows: 7
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: EPAM AI/Run Developer Agent
-  source: swe-bench-leaderboards
-  rows: 6
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: RAG baseline
-  source: swe-bench-leaderboards
-  rows: 6
-  first_seen: '2026-11-25'
-- kind: model
-  name: gpt-4o-2024-05-13
-  source: swe-bench-leaderboards
-  rows: 4
-  first_seen: '2026-11-25'
 - kind: multi-model
   name: claude-3-5-sonnet-20241022 + gpt-4o-2024-08-06
-  source: swe-bench-leaderboards
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: Amazon Q Developer Agent
-  source: swe-bench-leaderboards
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: Lingma Agent
-  source: swe-bench-leaderboards
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: Tools
   source: swe-bench-leaderboards
   rows: 4
   first_seen: '2026-11-25'
@@ -62,71 +12,6 @@
   name: Qwen 2.5
   source: swe-bench-leaderboards
   rows: 3
-  first_seen: '2026-11-25'
-- kind: model
-  name: Qwen2.5-Coder-32B-Instruct
-  source: swe-bench-leaderboards
-  rows: 3
-  first_seen: '2026-11-25'
-- kind: model
-  name: claude-3-7-sonnet-20250219
-  source: swe-bench-leaderboards
-  rows: 3
-  first_seen: '2026-11-25'
-- kind: model
-  name: claude-sonnet-4-20250514
-  source: swe-bench-leaderboards
-  rows: 3
-  first_seen: '2026-11-25'
-- kind: model
-  name: gpt-4o-2024-08-06
-  source: swe-bench-leaderboards
-  rows: 3
-  first_seen: '2026-11-25'
-- kind: model
-  name: gpt-5-2025-08-07
-  source: swe-bench-leaderboards
-  rows: 3
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: Solver
-  source: swe-bench-leaderboards
-  rows: 3
-  first_seen: '2026-11-25'
-- kind: model
-  name: Qwen3-Coder-30B-A3B-Instruct
-  source: swe-bench-leaderboards
-  rows: 2
-  first_seen: '2026-11-25'
-- kind: model
-  name: claude-3-opus-20240229
-  source: swe-bench-leaderboards
-  rows: 2
-  first_seen: '2026-11-25'
-- kind: model
-  name: claude-4-opus-20250514
-  source: swe-bench-leaderboards
-  rows: 2
-  first_seen: '2026-11-25'
-- kind: model
-  name: gpt-4-1106-preview
-  source: swe-bench-leaderboards
-  rows: 2
-  first_seen: '2026-11-25'
-- kind: model
-  name: gpt-5-mini-2025-08-07
-  source: swe-bench-leaderboards
-  rows: 2
-  first_seen: '2026-11-25'
-- kind: model
-  name: gpt-5.2-2025-12-11
-  source: swe-bench-leaderboards
-  rows: 2
-  first_seen: '2026-11-25'
-- kind: model
-  name: https://huggingface.co/agentica-org/DeepSWE-Preview
-  source: swe-bench-leaderboards
-  rows: 2
   first_seen: '2026-11-25'
 - kind: multi-model
   name: claude-3-5-sonnet-20241022 + claude-3.5-sonnet-20241022
@@ -139,22 +24,7 @@
   rows: 2
   first_seen: '2026-11-25'
 - kind: scaffold
-  name: Agentless-1.5
-  source: swe-bench-leaderboards
-  rows: 2
-  first_seen: '2026-11-25'
-- kind: scaffold
   name: EntroPO + R2E
-  source: swe-bench-leaderboards
-  rows: 2
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: Gru
-  source: swe-bench-leaderboards
-  rows: 2
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: SWE-Fixer
   source: swe-bench-leaderboards
   rows: 2
   first_seen: '2026-11-25'
@@ -164,22 +34,7 @@
   rows: 2
   first_seen: '2026-11-25'
 - kind: scaffold
-  name: Sonar Foundation Agent
-  source: swe-bench-leaderboards
-  rows: 2
-  first_seen: '2026-11-25'
-- kind: scaffold
   name: Undisclosed
-  source: swe-bench-leaderboards
-  rows: 2
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: devlo
-  source: swe-bench-leaderboards
-  rows: 2
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: live-SWE-agent
   source: swe-bench-leaderboards
   rows: 2
   first_seen: '2026-11-25'
@@ -190,11 +45,6 @@
   first_seen: '2026-11-25'
 - kind: model
   name: 4x Scaled
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: model
-  name: Claude 3.7 Sonnet
   source: swe-bench-leaderboards
   rows: 1
   first_seen: '2026-11-25'
@@ -224,22 +74,12 @@
   rows: 1
   first_seen: '2026-11-25'
 - kind: model
-  name: GLM-4.5
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: model
   name: GPT-3.5
   source: swe-bench-leaderboards
   rows: 1
   first_seen: '2026-11-25'
 - kind: model
   name: Gemini 2.0 Flash (v20241212-experimental)
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: model
-  name: Kimi-K2-Instruct
   source: swe-bench-leaderboards
   rows: 1
   first_seen: '2026-11-25'
@@ -275,11 +115,6 @@
   first_seen: '2026-11-25'
 - kind: model
   name: MCTS-Refine-7B
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: model
-  name: Qwen3-Coder-480B-A35B-Instruct
   source: swe-bench-leaderboards
   rows: 1
   first_seen: '2026-11-25'
@@ -354,16 +189,6 @@
   rows: 1
   first_seen: '2026-11-25'
 - kind: model
-  name: gemini-2.5-pro
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: model
-  name: glm-4.6
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: model
   name: glm-5
   source: swe-bench-leaderboards
   rows: 1
@@ -380,11 +205,6 @@
   first_seen: '2026-11-25'
 - kind: model
   name: gpt-4o-20241120
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: model
-  name: gpt-5-2
   source: swe-bench-leaderboards
   rows: 1
   first_seen: '2026-11-25'
@@ -409,32 +229,7 @@
   rows: 1
   first_seen: '2026-11-25'
 - kind: model
-  name: https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: model
-  name: https://huggingface.co/Qwen/Qwen3-Coder-480B-A35B-Instruct
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: model
-  name: https://huggingface.co/zai-org/GLM-4.5
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: model
-  name: https://huggingface.co/zai-org/GLM-4.6
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: model
   name: kimi-k2-0905-preview
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: model
-  name: kimi-k2-instruct
   source: swe-bench-leaderboards
   rows: 1
   first_seen: '2026-11-25'
@@ -465,11 +260,6 @@
   first_seen: '2026-11-25'
 - kind: model
   name: moonshot/kimi-k2-0711-preview
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: model
-  name: o1-preview
   source: swe-bench-leaderboards
   rows: 1
   first_seen: '2026-11-25'
@@ -734,16 +524,6 @@
   rows: 1
   first_seen: '2026-11-25'
 - kind: scaffold
-  name: Lingxi v1.5
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: Lingxi-v1.5
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: scaffold
   name: MASAI
   source: swe-bench-leaderboards
   rows: 1
@@ -807,16 +587,6 @@
   name: ugaiforge
   source: swe-bench-leaderboards
   rows: 1
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: Grok Build
-  source: terminal-bench
-  rows: 3
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: Muse Code
-  source: terminal-bench
-  rows: 3
   first_seen: '2026-11-25'
 - kind: model
   name: Beam 1.0
@@ -1079,67 +849,7 @@
   rows: 1
   first_seen: '2026-11-25'
 - kind: model
-  name: Gemini-2.5-Pro
-  source: mle-bench
-  rows: 16
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: AIDE
-  source: mle-bench
-  rows: 16
-  first_seen: '2026-11-25'
-- kind: model
-  name: gpt-4o-2024-08-06
-  source: mle-bench
-  rows: 12
-  first_seen: '2026-11-25'
-- kind: model
-  name: o1-preview
-  source: mle-bench
-  rows: 8
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: PiEvolve (Fractal AI Research)
-  source: mle-bench
-  rows: 8
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: R&D-Agent
-  source: mle-bench
-  rows: 8
-  first_seen: '2026-11-25'
-- kind: model
-  name: Deepseek-V3.2-Speciale
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: model
-  name: claude-3-5-sonnet-20240620
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: model
-  name: gpt-5
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: model
   name: gpt-5 (low verbosity/effort)
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: model
-  name: gpt-5-codex
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: model
-  name: llama-3.1-405b-instruct
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: model
-  name: o3
   source: mle-bench
   rows: 4
   first_seen: '2026-11-25'
@@ -1150,71 +860,6 @@
   first_seen: '2026-11-25'
 - kind: multi-model
   name: o3 + GPT-4.1
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: AIRA-dojo
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: CAIR MARS
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: CAIR MLE-STAR-Pro-1.0
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: CAIR MLE-STAR-Pro-1.5
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: Famou-Agent
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: Leeroo
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: ML-Master
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: ML-Master 2.0
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: MLAB
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: Neo multi-agent
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: OpenHands
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: Operand ensemble
-  source: mle-bench
-  rows: 4
-  first_seen: '2026-11-25'
-- kind: scaffold
-  name: Thesis
   source: mle-bench
   rows: 4
   first_seen: '2026-11-25'

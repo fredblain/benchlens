@@ -27,7 +27,7 @@ Read the command output and `CHANGES.md`, then tell Fred, in this order:
    - flag self-reported numbers and conflicts between sources (D17).
 3. **Others:** counts only, unless something stands out (a new top score, a new model family).
 4. **What needs his decision:**
-   - held (unresolved) names, especially new benchmarks, which need a family (D3a) and properties (D3e);
+   - held (unresolved) names, especially new benchmarks, which need a family (D3a) and properties (D3e); held models and scaffolds are admitted in reviewed batches with `landscape admit --draft` / `--apply` (P6.6);
    - metadata changes, such as context length or prices;
    - new items in `discovery/to-look-at.md` (offer the `extract-results` skill for those).
 5. **Next commands:** `landscape accept --dry-run` → `landscape accept` → `landscape build`.

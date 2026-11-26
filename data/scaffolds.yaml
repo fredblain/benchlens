@@ -59,3 +59,228 @@
   name: InternAgent
   open_source: false
   docs_url: https://github.com/InternScience/InternAgent
+- id: aide
+  name: AIDE
+  vendor: Weco AI
+  open_source: true
+  aliases:
+  - AIDE
+  docs_url: https://github.com/wecoai/aideml
+- id: openhands
+  name: OpenHands
+  vendor: All Hands AI
+  open_source: true
+  aliases:
+  - OpenHands
+  docs_url: https://docs.openhands.dev/
+- id: pievolve
+  name: PiEvolve
+  vendor: Fractal AI Research
+  open_source: false
+  aliases:
+  - PiEvolve (Fractal AI Research)
+  docs_url: https://github.com/FractalAIResearchLabs/PiEvolve
+- id: rd-agent
+  name: RD-Agent
+  vendor: Microsoft
+  open_source: true
+  aliases:
+  - R&D-Agent
+  docs_url: https://github.com/microsoft/RD-Agent
+- id: swe-agent
+  name: SWE-agent
+  vendor: SWE-agent team (Princeton
+  open_source: true
+  aliases:
+  - SWE-agent
+  docs_url: https://github.com/SWE-agent/SWE-agent
+- id: epam-ai-run-developer-agent
+  name: EPAM AI/Run Developer Agent
+  vendor: EPAM Systems
+  open_source: false
+  aliases:
+  - EPAM AI/Run Developer Agent
+  docs_url: https://github.com/SWE-bench/experiments/tree/main/evaluation/verified/20250804_epam-ai-run-claude-4-sonnet
+- id: swe-bench-rag-baseline
+  name: SWE-bench RAG baseline
+  vendor: SWE-bench team
+  open_source: true
+  aliases:
+  - RAG baseline
+  docs_url: https://github.com/SWE-bench/SWE-bench/tree/main/swebench/inference
+- id: aira-dojo
+  name: aira-dojo
+  vendor: Meta (FAIR)
+  open_source: false
+  aliases:
+  - AIRA-dojo
+  docs_url: https://github.com/facebookresearch/aira-dojo
+- id: amazon-q-developer-agent
+  name: Amazon Q Developer Agent
+  vendor: Amazon Web Services
+  open_source: false
+  aliases:
+  - Amazon Q Developer Agent
+  docs_url: https://aws.amazon.com/q/developer/
+- id: cair-mars
+  name: CAIR MARS
+  vendor: Google Cloud AI Research
+  open_source: false
+  aliases:
+  - CAIR MARS
+  docs_url: https://arxiv.org/abs/2602.02660
+- id: cair-mle-star-pro-1-0
+  name: CAIR MLE-STAR-Pro 1.0
+  vendor: Google Cloud AI Research
+  open_source: false
+  aliases:
+  - CAIR MLE-STAR-Pro-1.0
+  docs_url: https://research.google/blog/mle-star-a-state-of-the-art-machine-learning-engineering-agents/
+- id: cair-mle-star-pro-1-5
+  name: CAIR MLE-STAR-Pro 1.5
+  vendor: Google Cloud AI Research
+  open_source: false
+  aliases:
+  - CAIR MLE-STAR-Pro-1.5
+  docs_url: https://research.google/blog/mle-star-a-state-of-the-art-machine-learning-engineering-agents/
+- id: famou-agent
+  name: Famou-Agent
+  vendor: Baidu AI Cloud
+  open_source: false
+  aliases:
+  - Famou-Agent
+  docs_url: https://github.com/baidubce/FM-Agent
+- id: leeroo
+  name: Leeroo (Kapso)
+  vendor: Leeroo
+  open_source: true
+  aliases:
+  - Leeroo
+  docs_url: https://github.com/Leeroo-AI/kapso
+- id: lingma-agent
+  name: Lingma Agent
+  vendor: Alibaba (Tongyi Lab)
+  open_source: false
+  aliases:
+  - Lingma Agent
+  docs_url: https://arxiv.org/abs/2406.01422
+- id: ml-master
+  name: ML-Master
+  vendor: Shanghai Jiao Tong University (SAI)
+  open_source: true
+  aliases:
+  - ML-Master
+  docs_url: https://github.com/sjtu-sai-agents/ML-Master
+- id: ml-master-2-0
+  name: ML-Master 2.0
+  vendor: Shanghai Jiao Tong University (SAI)
+  open_source: true
+  aliases:
+  - ML-Master 2.0
+  docs_url: https://github.com/sjtu-sai-agents/EvoMaster
+- id: mlab
+  name: MLAB (MLAgentBench ResearchAgent)
+  vendor: Stanford (SNAP)
+  open_source: true
+  aliases:
+  - MLAB
+  docs_url: https://github.com/snap-stanford/MLAgentBench
+- id: neo-multi-agent
+  name: Neo multi-agent
+  vendor: Neo Research
+  open_source: false
+  aliases:
+  - Neo multi-agent
+  docs_url: https://heyneo.com/
+- id: operand-ensemble
+  name: Operand ensemble
+  vendor: Operand Research
+  open_source: false
+  aliases:
+  - Operand ensemble
+  docs_url: https://arxiv.org/abs/2510.11694
+- id: thesis
+  name: Thesis
+  vendor: Thesis Labs
+  open_source: false
+  aliases:
+  - Thesis
+  docs_url: https://thesislabs.ai
+- id: anthropic-two-tools
+  name: Anthropic two-tool scaffold (bash + file edit)
+  vendor: Anthropic
+  open_source: false
+  aliases:
+  - Tools
+  docs_url: https://github.com/SWE-bench/experiments/tree/main/evaluation/verified/20250522_tools_claude-4-opus
+- id: grok-build
+  name: Grok Build
+  vendor: xAI
+  open_source: true
+  aliases:
+  - Grok Build
+  docs_url: https://github.com/xai-org/grok-build
+- id: muse-code
+  name: Muse Code
+  vendor: Meta
+  open_source: false
+  aliases:
+  - Muse Code
+  docs_url: https://dev.meta.ai/docs/muse-code
+- id: solver
+  name: Solver
+  vendor: Laredo Labs
+  open_source: false
+  aliases:
+  - Solver
+  docs_url: https://solverai.com/
+- id: agentless-1-5
+  name: Agentless 1.5
+  vendor: OpenAutoCoder
+  open_source: true
+  aliases:
+  - Agentless-1.5
+  docs_url: https://github.com/OpenAutoCoder/Agentless
+- id: devlo
+  name: devlo
+  vendor: devlo
+  open_source: false
+  aliases:
+  - devlo
+  docs_url: https://devlo.ai
+- id: gru
+  name: Gru
+  vendor: Babelcloud
+  open_source: false
+  aliases:
+  - Gru
+  docs_url: https://gru.ai
+- id: lingxi-v1-5
+  name: Lingxi v1.5
+  vendor: Lingxi project
+  open_source: true
+  aliases:
+  - Lingxi v1.5
+  - Lingxi-v1.5
+  docs_url: https://github.com/lingxi-agent/Lingxi
+- id: live-swe-agent
+  name: Live-SWE-agent
+  vendor: OpenAutoCoder
+  open_source: true
+  aliases:
+  - live-SWE-agent
+  docs_url: https://github.com/OpenAutoCoder/live-swe-agent
+- id: sonar-foundation-agent
+  name: Sonar Foundation Agent
+  vendor: Sonar
+  open_source: false
+  aliases:
+  - Sonar Foundation Agent
+  docs_url: https://github.com/AutoCodeRoverSG/sonar-foundation-agent
+- id: swe-fixer
+  name: SWE-Fixer
+  vendor: InternLM (Shanghai AI Laboratory)
+  open_source: false
+  aliases:
+  - SWE-Fixer
+  docs_url: https://github.com/InternLM/SWE-Fixer
