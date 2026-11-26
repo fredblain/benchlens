@@ -343,3 +343,9 @@ input[type="range"] { width: min(22rem, 100%); accent-color: var(--bar); }
 .answer p.sub { font-size: 0.875rem; color: var(--muted); margin-top: 0.35rem; }
 tr.below th, tr.below td { color: var(--muted); }
 span.ok { color: var(--bar); font-weight: 600; white-space: nowrap; }
+details.more { max-width: 58rem; border-top: 1px solid var(--grid); padding: 0.75rem 0; }
+details.more > summary { cursor: pointer; font-weight: 600; }
+.more-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.75rem 1.5rem; margin-top: 0.75rem; }
+.more-grid label { display: grid; gap: 0.2rem; font-size: 0.875rem; }
+.more-grid fieldset { grid-column: 1 / -1; border: 0; padding: 0; margin: 0; }
+details.req-group > summary { cursor: pointer; font-weight: 600; margin-top: 0.75rem; }

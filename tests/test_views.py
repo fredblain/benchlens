@@ -152,3 +152,62 @@ def test_smallest_starts_empty_until_a_kind_of_work_is_picked(tmp_path):
     )
     assert "Pick a kind of coding work above" in dom
     assert 'aria-pressed="true"' not in dom.split('id="sm-fam"')[1].split("</div>")[0]
+
+
+FIT = """
+const f = document.getElementById("f");
+f.onload = () => {
+  const d = f.contentDocument;
+  const names = (id) => [...d.querySelectorAll(`#${id} tbody tr`)].map((tr) => tr.children[1].textContent);
+  const items = (id) => [...d.querySelectorAll(`#${id} li b`)].map((b) => b.textContent).sort();
+  document.getElementById("out").textContent = JSON.stringify({
+    fit: names("fit-ranked"), panel: names("r-ranked"),
+    fitUnknown: items("fit-unknown"), panelUnknown: items("r-unknown"),
+    fitOut: items("fit-excluded"), panelOut: items("r-excluded"),
+    sentence: d.getElementById("fit-sentence").textContent,
+    run: d.getElementById("fit-run").value, ow: d.getElementById("r-ow").checked,
+  });
+};
+"""
+
+
+@needs_browser
+def test_fit_view_and_panel_agree(tmp_path):
+    """P7b.3: one state, one logic: the view lists what the panel lists, in order."""
+    build(DATA, tmp_path / "site")
+    for settings in (
+        "",
+        "&ow2=1&mem=64",
+        "&run=own",
+        "&budget=25",
+        "&run=service",
+        "&lic=permissive",
+    ):
+        out = drive(tmp_path / "site", tmp_path, FIT, "#v=1&view=fit" + settings)
+        assert out["fit"] == out["panel"], settings
+        assert out["fitUnknown"] == out["panelUnknown"], settings
+        assert out["fitOut"] == out["panelOut"], settings
+        n = len(out["fit"]) + 0
+        assert out["sentence"].split(" models fit")[0].split(" of ")[0].isdigit()
+        if "run=own" in settings or "ow2=1" in settings:
+            assert out["run"] == "own" and out["ow"]  # the two controls stay in sync
+        assert n >= 0
+
+
+@needs_browser
+def test_fit_view_shows_every_outcome(tmp_path):
+    """Fits, could not be checked, and does not fit, on the P4.7 synthetic models."""
+    from test_page import synthetic
+
+    data, tiny, _ = synthetic()
+    build(data, tmp_path / "site")
+    hash = "#v=1&view=fit&run=own&mem=16&lic=permissive&rank=family:issue-resolution"
+    out = drive(tmp_path / "site", tmp_path, FIT, hash)
+    assert out["fit"] == [tiny.name]
+    assert "Nolic 7B" in out["fitUnknown"]  # licence type not stated
+    assert "Big 70B" in out["fitOut"] and "Closed X" in out["fitOut"]
+    assert (
+        out["sentence"].startswith("1 of ")
+        and "could not be checked" in out["sentence"]
+    )
+    assert out["fit"] == out["panel"]

@@ -68,7 +68,41 @@
 <div class="view" id="view-fit" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>
   <h2 class="view-h">Which models fit my setup and budget?</h2>
-  <div id="fit-body"><p class="empty">Coming in the next step of the rebuild.</p></div>
+  <p class="lead">Answer three questions. The list shows the models that fit, ranked on the benchmarks they share, and what could not be checked.</p>
+  <div class="step">
+    <label class="step-label" for="fit-run">1. How will you run it?</label>
+    <select id="fit-run">
+      <option value="either">I don't mind</option>
+      <option value="own">On my own machine (needs open weights)</option>
+      <option value="service">As a service (an app, subscription or API)</option>
+    </select>
+    <div class="row" id="fit-mem-row" hidden>
+      <label>Memory you have (GB) <input type="number" id="fit-mem" min="0" step="any" inputmode="decimal" placeholder="e.g. 32"></label>
+      <span class="hint"><a href="choose.html#memory">How memory is estimated</a></span>
+    </div>
+  </div>
+  <div class="step">
+    <label class="step-label" for="fit-budget">2. Monthly budget (USD)</label>
+    <input type="number" id="fit-budget" min="0" step="any" inputmode="decimal" placeholder="no limit">
+  </div>
+  <div class="step">
+    <label class="step-label" for="fit-rank">3. Rank them by</label>
+    <select id="fit-rank"></select>
+  </div>
+  <details class="more" id="fit-more">
+    <summary>More conditions<span id="fit-more-count"></span></summary>
+    <div class="more-grid">
+      <label>Licence <select id="fit-lic"><option value="">any</option><option value="permissive">permissive</option><option value="not-proprietary">permissive or restricted</option></select></label>
+      <label>Permitted use <select id="fit-use"><option value="">any</option><option value="research">research</option><option value="commercial">commercial</option></select></label>
+      <label>Data stays <select id="fit-region"><option value="">anywhere</option><option value="local">on my machine</option><option value="local-eu">on my machine or in the EU</option></select></label>
+      <label>Released after <input type="date" id="fit-after"></label>
+      <label>Quantisation (for memory) <select id="fit-quant"></select></label>
+      <label>Context for memory <select id="fit-ctx"><option value="8000">8k tokens</option><option value="32000">32k tokens</option><option value="128000">128k tokens</option></select></label>
+      <fieldset><legend>Tools I already have (count as no extra cost)</legend><div class="choices" id="fit-have"></div></fieldset>
+    </div>
+  </details>
+  <div id="fit-out" aria-live="polite"></div>
+  <p class="note">Licence, data-region and price details are as stated by each provider and may change; this page is not legal advice. <a href="choose.html#panel">How to read this</a></p>
 </div>
 <div class="view" id="view-compare" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>

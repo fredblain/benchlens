@@ -33,6 +33,7 @@
     have: new Set(), // subscription access ids and "api:<provider>"
     rank: DEFAULT_RANK, // "family:<id>", "benchmark:<id>" or "mean"
     scaffold: "",
+    run: "either", // P7b.3: "own" (open weights, on my machine), "service" or "either"
   });
   // D22: question-first. "start" is the question list; "explore" is the full page.
   const VIEWS = ["start", "smallest", "fit", "compare", "cost", "disagree", "explore"];
@@ -136,6 +137,7 @@
     if (r.have.size) put("have", list(r.have));
     if (r.rank !== dr.rank) put("rank", r.rank);
     if (r.scaffold) put("scaf", r.scaffold);
+    if (r.run !== dr.run) put("run", r.run);
     // a link with settings but no view opens Explore, so name the view whenever anything is set
     if (s.sm) put("sm", s.sm);
     if (s.bar !== d.bar) put("bar", s.bar);
@@ -246,6 +248,10 @@
     if (n) notes.push(`This link named ${n} model${n === 1 ? "" : "s"} that ${n === 1 ? "is" : "are"} no longer tracked (${dropped.model.join(", ")}).`);
     if (dropped.family.length) notes.push(`Unknown families were ignored (${dropped.family.join(", ")}).`);
     if (dropped.value.length) notes.push(`Unknown settings were ignored: ${dropped.value.join(", ")}.`);
+    // P7b.3: "run on my own machine" and "open weights" are one setting
+    if (["own", "service"].includes(q.get("run"))) s.req.run = q.get("run");
+    if (s.req.run === "own") s.req.openWeights = true;
+    else if (s.req.openWeights) s.req.run = "own";
     return [s, notes];
   }
 
@@ -461,6 +467,9 @@
       else if (e.kind === "lower-bound") out.push({ unknown: `context memory unknown (weights alone ${e.gb} GB)` });
     }
     const options = accessOf[m.id] || [];
+    if (r.run === "service" && !options.some((a) => a.type !== "local")) {
+      out.push(options.length ? { fail: "no service offers it (as recorded)" } : { unknown: "no access option recorded" });
+    }
     if (r.region) {
       const local = m.open_weights || options.some((a) => a.type === "local");
       const eu = options.some((a) => a.data_region && EU.test(a.data_region));
@@ -540,6 +549,22 @@
     return { ranked, shared, scope, none, thin };
   }
 
+  // Which models meet every requirement, which could not be checked, which fail; ranked (P4.7).
+  // Shared by the requirements panel (Explore) and the "fit" question view (P7b.3).
+  function fitGroups(r) {
+    const groups = { ok: [], unknown: [], excluded: [] };
+    for (const m of data.models) {
+      const c = checks(m, r);
+      const failed = c.filter((x) => x.fail), unknown = c.filter((x) => x.unknown);
+      if (failed.length) groups.excluded.push({ m, why: failed.map((x) => x.fail) });
+      else if (unknown.length) groups.unknown.push({ m, why: unknown.map((x) => x.unknown) });
+      else groups.ok.push(m);
+    }
+    const res = rankModels(groups.ok, r);
+    const label = rankOptions().find((o) => o.value === r.rank).label;
+    return { groups, res, label };
+  }
+
   function renderRequirements() {
     const r = state.req;
     $("r-ow").checked = r.openWeights;
@@ -564,16 +589,7 @@
       "so the model is listed under could not check unless the weights alone are too big. One number covers GPU memory and " +
       "unified memory; the kind of hardware is not modelled.";
 
-    const groups = { ok: [], unknown: [], excluded: [] };
-    for (const m of data.models) {
-      const c = checks(m, r);
-      const failed = c.filter((x) => x.fail), unknown = c.filter((x) => x.unknown);
-      if (failed.length) groups.excluded.push({ m, why: failed.map((x) => x.fail) });
-      else if (unknown.length) groups.unknown.push({ m, why: unknown.map((x) => x.unknown) });
-      else groups.ok.push(m);
-    }
-    const res = rankModels(groups.ok, r);
-    const label = rankOptions().find((o) => o.value === r.rank).label;
+    const { groups, res, label } = fitGroups(r);
     const out = [];
     const use = el("button", { type: "button", id: "r-use-selection" }, "Use as selection");
     use.addEventListener("click", () => update((s) => {
@@ -1937,8 +1953,60 @@
   $("sm-open").addEventListener("change", (e) => update((s) => (s.smOpen = e.target.checked)));
   $("sm-size").addEventListener("change", (e) => update((s) => (s.smSize = e.target.value)));
 
+  // ---- P7b.3: which models fit my setup and budget ------------------------
+  function renderFit() {
+    const r = state.req;
+    $("fit-run").value = r.openWeights ? "own" : r.run === "service" ? "service" : "either";
+    $("fit-mem-row").hidden = $("fit-run").value !== "own";
+    for (const [id, key] of [["fit-mem", "memory"], ["fit-budget", "budget"], ["fit-after", "after"]]) if ($(id).value !== r[key]) $(id).value = r[key];
+    for (const [id, key] of [["fit-lic", "licence"], ["fit-use", "use"], ["fit-region", "region"], ["fit-ctx", "context"]]) $(id).value = r[key];
+    fillOptions("fit-quant", Object.keys(MEM.bits).map((k) => ({ value: k, label: k })), r.quant);
+    fillOptions("fit-rank", rankOptions(), r.rank);
+    $("fit-have").replaceChildren(...haveOptions().map((o) => {
+      const box = el("input", { type: "checkbox", value: o.value });
+      box.checked = r.have.has(o.value);
+      box.addEventListener("change", () => update((s) => (box.checked ? s.req.have.add(o.value) : s.req.have.delete(o.value))));
+      return el("label", {}, box, o.label);
+    }));
+    const more = [r.licence, r.use, r.region, r.after, r.have.size ? "have" : ""].filter(Boolean).length;
+    $("fit-more-count").textContent = more ? ` (${more} set)` : "";
+
+    const { groups, res, label } = fitGroups(r);
+    const reasons = {};
+    for (const x of groups.unknown) for (const w of x.why) reasons[w] = (reasons[w] || 0) + 1;
+    const why = Object.entries(reasons).sort((a, b) => b[1] - a[1]).map(([w, n]) => `${w} (${n})`).join("; ");
+    const fits = groups.ok.length;
+    const answer = el("div", { class: "answer", id: "fit-sentence" },
+      el("p", {}, el("b", {}, `${fits} of ${data.models.length} models fit`), fits ? "." : ": none meets every condition you set.",
+        groups.unknown.length ? ` ${groups.unknown.length} more could not be checked: ${why}.` : ""),
+      el("p", { class: "sub" }, res.ranked.length
+        ? `Ranked by ${label.toLowerCase()}, on the ${res.shared.length} benchmark${res.shared.length === 1 ? "" : "s"} they all have results on. ${res.none.length + res.thin.length ? `${res.none.length + res.thin.length} that fit have no comparable results and are listed below.` : ""}`
+        : fits ? "None of the models that fit has results to rank them by; they are listed below." : "Loosen a condition, or open “More conditions” to see what is set."));
+    const table = res.ranked.length ? el("div", { class: "table-x" }, el("table", { class: "req", id: "fit-ranked" },
+      el("thead", {}, el("tr", {}, ...["#", "Model", "Size", "Quality", "Results on", ...(r.memory !== "" && r.openWeights ? ["Memory"] : []), ...(r.budget !== "" ? ["Cost"] : [])].map((h) => el("th", { scope: "col" }, h)))),
+      el("tbody", {}, ...res.ranked.map((x, i) => {
+        const e = r.memory !== "" && r.openWeights ? memoryEstimate(x.m, r.quant, Number(r.context)) : null;
+        return el("tr", {},
+          el("td", {}, String(i + 1)),
+          el("td", { class: "m" }, x.m.name),
+          el("td", { class: "nowrap muted" }, sizeShort(x.m)),
+          el("td", { class: "nowrap" }, `${Math.round(x.score * 100)}% of best`),
+          el("td", { class: "nowrap" }, `${x.covered} of ${res.scope.length} benchmarks`),
+          ...(r.memory !== "" && r.openWeights ? [el("td", { class: "nowrap" }, e ? `${e.gb} GB` : "—")] : []),
+          ...(r.budget !== "" ? [el("td", { class: "nowrap" }, costNote(x.m, r))] : []));
+      })))) : null;
+    const list = (title, id, items) => items.length ? el("details", { class: "req-group", id },
+      el("summary", {}, `${title} (${items.length})`),
+      el("ul", { class: "plain" }, ...items.map((x) => el("li", {}, el("b", {}, x.m.name), x.why ? `: ${x.why.join("; ")}` : "")))) : null;
+    $("fit-out").replaceChildren(...[answer, table,
+      list("Fit, but no comparable results", "fit-none", [...res.none, ...res.thin].map((m) => ({ m, why: null }))),
+      list("Could not be checked", "fit-unknown", groups.unknown),
+      list("Do not fit", "fit-excluded", groups.excluded)].filter(Boolean));
+  }
+
   function render() {
     renderViews();
+    renderFit();
     renderSmallest();
     renderControls();
     renderSummary();
@@ -2006,11 +2074,24 @@
   $("hm").addEventListener("change", (e) => update((s) => { s.hm = e.target.value; s.hs = []; }));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderProfiles(); renderTrends(); });
   const reqInputs = [
-    ["r-ow", "openWeights", "change", (e) => e.target.checked],
     ["r-lic", "licence"], ["r-use", "use"], ["r-region", "region"], ["r-quant", "quant"], ["r-ctx", "context"],
     ["r-rank", "rank"], ["r-scaf", "scaffold"], ["r-after", "after"],
     ["r-act", "maxActive", "input"], ["r-budget", "budget", "input"], ["r-mem", "memory", "input"],
   ];
+  // "Open weights" and "How will you run it?" (P7b.3) are one setting seen from two places
+  $("r-ow").addEventListener("change", (e) => update((s) => {
+    s.req.openWeights = e.target.checked;
+    s.req.run = e.target.checked ? "own" : s.req.run === "own" ? "either" : s.req.run;
+  }));
+  $("fit-run").addEventListener("change", (e) => update((s) => {
+    s.req.run = e.target.value;
+    s.req.openWeights = e.target.value === "own";
+  }));
+  const fitInputs = [
+    ["fit-mem", "memory", "input"], ["fit-budget", "budget", "input"], ["fit-after", "after"],
+    ["fit-lic", "licence"], ["fit-use", "use"], ["fit-region", "region"], ["fit-quant", "quant"], ["fit-ctx", "context"], ["fit-rank", "rank"],
+  ];
+  for (const [id, key, event = "change"] of fitInputs) $(id).addEventListener(event, (e) => update((s) => (s.req[key] = e.target.value)));
   for (const [id, key, event = "change", read = (e) => e.target.value] of reqInputs) {
     $(id).addEventListener(event, (e) => update((s) => (s.req[key] = read(e))));
   } // a pasted link, or back/forward
