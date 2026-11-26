@@ -701,7 +701,7 @@
       ? el("table", { class: "profile", id: `${name}-profile` },
         el("caption", {}, "Share of the best tracked score per family (D5), with how many of the family's benchmarks each system has."),
         el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "System"),
-          ...withBench.map((x, i) => el("th", { scope: "col", class: i < axes.length ? "" : "off" }, swatch(x.f.id), familyButton(x.f), i < axes.length ? "" : " (not on the radar)")))),
+          ...withBench.map((x, i) => el("th", { scope: "col", class: i < axes.length ? "" : "off" }, swatch(x.f.id), familyButton(x.f), " ", aboutFamily(x.f), i < axes.length ? "" : " (not on the radar)")))),
         el("tbody", {}, ...keys.map((k, i) => el("tr", {},
           el("th", { scope: "row" }, key(i), " ", labelOf(k)),
           ...profiles[i].map(cell)))))
@@ -825,6 +825,9 @@
     update((s) => (s.fd = id));
     $("drill").scrollIntoView({ block: "start" });
   }
+  // P7.6: every family view links to its section on the families page
+  const aboutFamily = (f, text = "about") =>
+    el("a", { class: "about-fam", href: `families.html#${f.id}`, title: `About ${f.name}: what the agent must do and why it is a family` }, text);
   function familyButton(f) {
     const b = el("button", { type: "button", class: "link fam", title: `Show ${f.name}: its benchmarks and raw scores` }, f.name);
     b.addEventListener("click", () => openFamily(f.id));
@@ -878,7 +881,7 @@
     close.addEventListener("click", () => update((s) => (s.fd = "")));
     box.replaceChildren(...[
       el("div", { class: "drill-head" }, el("h4", {}, swatch(f.id), f.name), close),
-      el("p", { class: "lead" }, f.description),
+      el("p", { class: "lead" }, f.description, " ", aboutFamily(f, "About this family")),
       keys.length
         ? el("div", { class: "table-x" }, el("table", { class: "profile", id: "drill-table" },
           el("caption", {}, "Raw scores (share of the best tracked score); the family value is the mean of the shares over the benchmarks each system has."),
@@ -1608,7 +1611,7 @@
     return el("article", { class: inRadar ? "entry" : "entry retired", id: `bench-${b.id}` },
       el("h3", {}, swatch(b.family), b.name, version, " ", here(b.id)),
       el("dl", { class: "spec" },
-        el("dt", {}, "Family"), el("dd", {}, fam.name),
+        el("dt", {}, "Family"), el("dd", {}, fam.name, " · ", aboutFamily(fam, "About this family")),
         ...explainerRows(b, fam),
         el("dt", {}, "Size"), el("dd", {}, size),
         el("dt", {}, "Graded by"), el("dd", {}, GRADING[b.grading] || b.grading),

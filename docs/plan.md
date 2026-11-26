@@ -249,7 +249,7 @@ Phase 7 makes the page a documentation resource: what each benchmark measures, w
 - [x] **P7.3 Glossary.** Confirm the terms: scaffold, harness, pass@k, resolve rate, contamination, saturation, effort setting. Done when: terms on the page link to the glossary.
 - [x] **P7.4 Lecture snapshots.** Confirm: a frozen, dated snapshot of the page for a given course week, so lecture slides refer to fixed numbers. Done when: `landscape snapshot 2027-W06` produces a static copy.
 - [x] **P7.5 How-to-choose page.** Confirm: how to read the requirements panel, coverage and the Pareto chart, plus the generic 'run a model locally' guide. Done when: both pages are linked from the panel.
-- [ ] **P7.6 Families page.** Confirm: one short section per family (what the agent must do, example benchmarks, why it is a separate family), plus why benchmark properties and qualities are not families. Done when: every radar axis links to its section.
+- [x] **P7.6 Families page.** Confirm: one short section per family (what the agent must do, example benchmarks, why it is a separate family), plus why benchmark properties and qualities are not families. Done when: every radar axis links to its section.
 
 ## Phase 8 — Publishing
 

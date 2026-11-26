@@ -168,3 +168,37 @@ def test_guide_links_are_checked():
     assert "https://github.com/ggml-org/llama.cpp" in found
     where = panel_links(DATA)
     assert all(url in where for url in found)
+
+
+@needs_browser
+def test_families_page_has_a_section_per_family(tmp_path):
+    """P7.6: one section per family, in radar order, plus what isn't a family."""
+    build(DATA, tmp_path / "site")
+    dom = dom_of(tmp_path / "site", "families.html")
+    ids = re.findall(r'<section id="([^"]+)"', dom)
+    order = [f.id for f in sorted(DATA["families"], key=lambda f: f.axis_order)]
+    assert ids == [*order, "not-families"]
+    for f in DATA["families"]:
+        part = re.sub("<[^>]+>", "", section(dom, f.id))
+        assert f.description in part and f.why in part, f.id
+    swe = re.sub("<[^>]+>", "", section(dom, "issue-resolution"))
+    assert "SWE-bench Verified" in swe and "On the radar" in swe
+    assert 'href="index.html#at=swe-bench-verified"' in dom
+
+
+@needs_browser
+def test_every_family_view_links_to_its_section(tmp_path):
+    """P7.6: drill-down (opened from an axis), table headings and cards link here."""
+    build(DATA, tmp_path / "site")
+    site = tmp_path / "site"
+    index = dom_of(site, "index.html")
+    profile = index.split('id="profile-table"')[1].split("</table>")[0]
+    for f in DATA["families"]:
+        dom = chromium("--dump-dom", (site / "index.html").as_uri() + f"#fd={f.id}")
+        drill = dom.split('id="drill"')[1].split("</table>")[0]
+        assert f'href="families.html#{f.id}"' in drill, f.id
+    benched = {b.family for b in DATA["benchmarks"]}
+    for fid in benched:
+        assert f'href="families.html#{fid}"' in profile, fid
+    cards = index.split('id="directory"')[1]
+    assert all(f'href="families.html#{fid}"' in cards for fid in benched)

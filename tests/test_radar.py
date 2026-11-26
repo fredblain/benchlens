@@ -4,9 +4,11 @@ from landscape.radar import radar_families
 from landscape.schema import Benchmark, Family
 
 FAMILIES = [
-    Family(id="a", name="A", description="", axis_order=2),
-    Family(id="b", name="B", description="", axis_order=1),
-    Family(id="base", name="Base", description="", axis_order=3, on_radar=False),
+    Family(id="a", name="A", description="", why="w", axis_order=2),
+    Family(id="b", name="B", description="", why="w", axis_order=1),
+    Family(
+        id="base", name="Base", description="", why="w", axis_order=3, on_radar=False
+    ),
 ]
 
 

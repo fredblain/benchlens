@@ -1,41 +1,61 @@
 - id: issue-resolution
   name: Issue resolution
   description: Fix a reported bug in an existing repo.
+  why: The agent starts from a description of something broken in an existing codebase and must find and fix it; tests that
+    reproduce the problem judge the fix. Locating a cause in unfamiliar code is a different task from adding new behaviour.
   axis_order: 1
 - id: feature-evolution
   name: Feature work and evolution
   description: Add or change behaviour in an existing codebase, possibly over many steps.
+  why: The agent adds or changes behaviour in existing code, often across many files and steps, while keeping what already
+    works. There is no failing case to start from, only a description of what should exist.
   axis_order: 2
 - id: build-from-spec
   name: Build from a specification
   description: Create a program or library from a spec.
+  why: The agent creates a program or library from a specification, with little or no existing code to build on. It covers
+    the design and completeness of a whole codebase rather than a targeted change.
   axis_order: 3
 - id: terminal-environment
   name: Terminal and environment
   description: Set up, configure and operate a system through the shell.
+  why: The agent works through a shell to set up, configure or operate a system; success is a working system or output rather
+    than a code change. It depends on tool use and system knowledge more than on editing code.
   axis_order: 4
 - id: codebase-understanding
   name: Codebase understanding
   description: Answer questions about an unfamiliar repo.
+  why: The agent answers questions about an unfamiliar repository without having to change it. Reading and explaining code
+    is a different task from writing it.
   axis_order: 5
 - id: testing
   name: Testing
   description: Write tests that catch real bugs.
+  why: The agent writes tests, judged by whether they catch real bugs. Writing tests that find faults is a different task
+    from writing the code under test.
   axis_order: 6
 - id: performance
   name: Performance engineering
   description: Make existing code faster without breaking it.
+  why: The agent makes existing code faster without breaking it, judged by measured speed and unchanged behaviour. Working
+    code is the starting point, not the goal.
   axis_order: 7
 - id: frontend-apps
   name: Front-end and apps
   description: Build or fix interfaces judged visually or by behaviour.
+  why: The agent builds or fixes user interfaces, judged visually or by how the interface behaves. Layout and interaction
+    are hard to check with ordinary unit tests.
   axis_order: 8
 - id: data-ml-science
   name: Data, ML and scientific code
   description: Analysis, ML experiments, research code.
+  why: The agent analyses data, runs machine-learning experiments or writes research code, judged by the quality of the result
+    (for example a model's score) rather than by tests passing.
   axis_order: 9
 - id: function-level
   name: Function-level baseline
   description: Write a single function.
+  why: The agent writes a single function from a description, judged by unit tests. It is kept as a baseline and not drawn
+    on the radar, because it involves no work inside a repository, which every other family does.
   axis_order: 10
   on_radar: false

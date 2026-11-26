@@ -15,6 +15,7 @@ SAMPLE = {
             "id": "example-family",
             "name": "Example family",
             "description": "A kind of task.",
+            "why": "It is a different kind of task.",
             "axis_order": 1,
         }
     ],

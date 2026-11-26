@@ -46,6 +46,7 @@ class Entity(Strict):
 class Family(Entity):
     name: str
     description: str
+    why: str = Field(min_length=1)  # P7.6: why it is a separate kind of task
     axis_order: int
     on_radar: bool = True
 
