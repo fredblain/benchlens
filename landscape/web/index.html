@@ -123,7 +123,29 @@
 <div class="view" id="view-cost" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>
   <h2 class="view-h">What does it cost?</h2>
-  <div id="cost-body"><p class="empty">Coming in the next step of the rebuild.</p></div>
+  <p class="lead">Start with what you already pay for. You get the cheapest way to use a model that is good enough for the kind of work you pick.</p>
+  <div class="step">
+    <span class="step-label">1. Tools I already have</span>
+    <p class="hint">Subscriptions and API accounts you pay for already count as no extra cost.</p>
+    <div class="choices" id="cost-have"></div>
+  </div>
+  <div class="step">
+    <span class="step-label" id="cost-fam-label">2. What kind of coding work?</span>
+    <div class="chips" id="cost-fam" role="group" aria-labelledby="cost-fam-label"></div>
+  </div>
+  <div class="step">
+    <label class="step-label" for="cost-bar">3. How good is good enough? <span id="cost-bar-val"></span></label>
+    <p class="hint">The same bar as in “smallest model”: a share of the best score any tracked model reached.</p>
+    <input type="range" id="cost-bar" min="30" max="100" step="5" value="80">
+  </div>
+  <div id="cost-answer" aria-live="polite"></div>
+  <div class="tabs" role="tablist" aria-label="Chart">
+    <button type="button" role="tab" id="cost-tab-tier" data-tab="tier">By access</button>
+    <button type="button" role="tab" id="cost-tab-task" data-tab="task">By cost per task</button>
+  </div>
+  <div class="profiles" id="cost-panel-tier" role="tabpanel" aria-labelledby="cost-tab-tier"><div class="radar-box cq-box" id="cv-tier-box"></div><div id="cv-tier-side"></div></div>
+  <div class="profiles" id="cost-panel-task" role="tabpanel" aria-labelledby="cost-tab-task"><div class="radar-box cq-box" id="cv-task-box"></div><div id="cv-task-side"></div></div>
+  <p class="note">Quality is each model's share of the best tracked score on the kind of work you picked, at its best reported setup per benchmark. Prices are as stated by each provider on the date shown in Explore's next steps. Running a model yourself is free of fees but needs hardware: <a href="run-locally.html">how to run a model locally</a>.</p>
 </div>
 <div class="view" id="view-disagree" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>

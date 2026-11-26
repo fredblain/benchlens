@@ -311,3 +311,127 @@ def test_compare_cells_match_the_model_profile(tmp_path):
     assert f"cms=-{out['sortedBy']}" in out["hash"]
     assert out["drill"] and f"fd={out['sortedBy']}" in out["hash"]
     assert out["systemHead"].startswith("System")
+
+
+COST = """
+const f = document.getElementById("f");
+f.onload = () => {
+  const d = f.contentDocument, out = {};
+  const answer = () => { const a = d.getElementById("cost-sentence");
+    return a ? { model: a.dataset.model, tier: a.dataset.tier, local: a.dataset.local, text: a.textContent } : null; };
+  out.base = answer();
+  out.have = {};
+  const tick = (v) => d.querySelector(`#cost-have input[value="${v}"]`).click(); // re-rendered on every change
+  for (const v of [...d.querySelectorAll("#cost-have input")].map((b) => b.value)) {
+    tick(v);
+    out.have[v] = answer();
+    tick(v);
+  }
+  out.tierCanvas = !!d.querySelector("#cv-tier-box canvas") && !d.getElementById("cost-panel-tier").hidden;
+  d.getElementById("cost-tab-task").click();
+  const c = d.querySelector("#cv-task-box canvas");
+  out.taskPoints = c ? JSON.parse(c.dataset.points) : null;
+  out.taskShown = !d.getElementById("cost-panel-task").hidden && d.getElementById("cost-panel-tier").hidden;
+  out.hash = f.contentWindow.location.hash;
+  document.getElementById("out").textContent = JSON.stringify(out);
+};
+"""
+
+
+def reference_cheapest(fam, bar, have=frozenset()):
+    """Python reference for P7b.5: the service tier key of every model at or above
+    the bar (1 already have, 2 cheapest subscription, 3 pay per use by token price)."""
+    shares = reference_shares()
+    access = {}
+    for a in DATA["access"]:
+        access.setdefault(a.model_id, []).append(a)
+    keys = {}
+    for m, by_fam in shares.items():
+        if fam not in by_fam or by_fam[fam][0] * 100 < bar - 1e-9:
+            continue
+        options = [a for a in access.get(m, []) if a.type != "local"]
+        if any(a.id in have or f"api:{a.provider}" in have for a in options):
+            keys[m] = (1, 0, 0)
+            continue
+        subs = [
+            a.price.per_month
+            for a in options
+            if a.type == "subscription" and a.price and a.price.per_month is not None
+        ]
+        priced = sorted(
+            (
+                a
+                for a in options
+                if a.type == "api"
+                and a.price
+                and a.price.per_mtok_in is not None
+                and a.price.per_mtok_out is not None
+            ),
+            key=lambda a: bool(a.data_region),
+        )
+        if subs:
+            keys[m] = (2, min(subs), 0)
+        elif priced:
+            keys[m] = (3, 0, priced[0].price.per_mtok_in + priced[0].price.per_mtok_out)
+        elif any(a.type == "api" for a in options):
+            keys[m] = (3, 0, float("inf"))  # price not recorded: last
+    return keys
+
+
+@needs_browser
+def test_cost_names_the_cheapest_model_meeting_the_bar(tmp_path):
+    """P7b.5: the answer is the cheapest service option at or above the bar, and a
+    tool under "already have" moves the answer to that tool's model."""
+    build(DATA, tmp_path / "site")
+    access = {}
+    for a in DATA["access"]:
+        access.setdefault(a.model_id, []).append(a)
+    for fam in ("issue-resolution", "terminal-environment"):
+        out = drive(tmp_path / "site", tmp_path, COST, f"#v=1&view=cost&sm={fam}")
+        keys = reference_cheapest(fam, 80)
+        assert out["base"]["model"] in keys, fam
+        assert keys[out["base"]["model"]] == min(keys.values()), fam
+        assert out["base"]["text"].startswith("The cheapest way to use a model")
+        changed = 0
+        for tool, ans in out["have"].items():
+            mine = reference_cheapest(fam, 80, {tool})
+            if any(k[0] == 1 for k in mine.values()):
+                assert ans["tier"] == "Already have", (fam, tool)
+                assert mine[ans["model"]][0] == 1, (fam, tool)  # that tool's model
+                assert "already have" in ans["text"]
+                changed += (
+                    ans["model"] != out["base"]["model"]
+                    or ans["tier"] != out["base"]["tier"]
+                )
+            else:
+                assert ans == out["base"], (fam, tool)
+        assert changed, fam
+    assert out["tierCanvas"]
+
+
+@needs_browser
+def test_cost_view_draws_both_charts(tmp_path):
+    from test_page import Result
+
+    def with_cost(model, cost):
+        r = next(
+            r for r in DATA["results"]
+            if r.model_id == model and r.benchmark_id == "swe-bench-verified"
+        )  # fmt: skip
+        return Result.model_validate(
+            {
+                **r.model_dump(),
+                "cost_per_task": cost,
+                "source_url": f"https://example.org/{model}",
+            }
+        )
+
+    extra = [with_cost("claude-sonnet-4-5", 2.0), with_cost("claude-opus-4-6", 9.0)]
+    build({**DATA, "results": [*DATA["results"], *extra]}, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, COST, "#v=1&view=cost&sm=issue-resolution")
+    assert out["tierCanvas"] and out["taskShown"]
+    assert {p["model"] for p in out["taskPoints"]} >= {
+        "claude-sonnet-4-5",
+        "claude-opus-4-6",
+    }
+    assert "ct=task" in out["hash"]

@@ -53,6 +53,7 @@
     cmpSort: { key: "", dir: -1 }, // P7b.4: "" = the kind of work with most models; "name", "size" or a family id
     cmpWho: "results", // "results" = every model with results, "sel" = the selection
     cmpRadar: false, // also draw the radar (up to 4 rows)
+    costTab: "tier", // P7b.5: the cost chart shown, "tier" (by access) or "task" (by cost per task)
     preset: watch.default_preset,
     models: new Set(watch.presets[watch.default_preset].models),
     showAll: false,
@@ -149,6 +150,7 @@
     if (s.cmpSort.key) put("cms", (s.cmpSort.dir < 0 ? "-" : "") + s.cmpSort.key);
     if (s.cmpWho !== d.cmpWho) put("cmw", s.cmpWho);
     if (s.cmpRadar) put("cmr", "1");
+    if (s.costTab !== d.costTab) put("ct", s.costTab);
     if (s.view !== "start" || out.length) out.unshift(`view=${s.view}`);
     return out.length ? [`v=${HASH_VERSION}`, ...out].join("&") : "";
   }
@@ -178,6 +180,7 @@
     }
     if (q.get("cmw") === "sel") s.cmpWho = "sel";
     s.cmpRadar = q.get("cmr") === "1";
+    if (q.get("ct") === "task") s.costTab = "task";
     const known = (key) => new Set(data.benchmarks.map((b) => b[key]).filter(Boolean));
     const langs = new Set(data.benchmarks.flatMap((b) => (b.languages && b.languages.length ? b.languages : ["not stated"])));
     if (q.has("p")) {
@@ -402,8 +405,15 @@
   for (const a of data.access) (accessOf[a.model_id] = accessOf[a.model_id] || []).push(a);
   const eligible = (b) => b.status === "active" && !(b.succeeded_by || []).length; // D3c
 
+  // "claude-pro-claude-code" reads "Claude Pro (Claude Code)"
+  const title = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
+  function accessName(a) {
+    if (a.type !== "subscription") return `${a.provider} API`;
+    const plan = title(a.id.replace(new RegExp(`-${a.scaffold_id}$`), "").replace(/-/g, " "));
+    return a.scaffold_id && scaffolds[a.scaffold_id] ? `${plan} (${scaffolds[a.scaffold_id].name})` : plan;
+  }
   function haveOptions() {
-    const subs = data.access.filter((a) => a.type === "subscription").map((a) => ({ value: a.id, label: a.id.replace(/-/g, " ") }));
+    const subs = data.access.filter((a) => a.type === "subscription").map((a) => ({ value: a.id, label: accessName(a) }));
     const apis = [...new Set(data.access.filter((a) => a.type === "api").map((a) => a.provider))].sort()
       .map((p) => ({ value: `api:${p}`, label: `${p} API` }));
     return [...subs, ...apis];
@@ -1286,14 +1296,17 @@
     const est = Math.min(...tok.map((r) => (r.tokens_in_per_task * api.price.per_mtok_in + r.tokens_out_per_task * api.price.per_mtok_out) / 1e6));
     return { cost: Math.round(est * 10000) / 10000, estimate: true, via: api.id };
   }
-  function cheapestTier(m) {
+  // local = false skips running it yourself (P7b.5: "as a service"); via names the access option.
+  function cheapestTier(m, local = true) {
     const options = accessOf[m.id] || [];
     const have = state.req.have;
-    if (m.open_weights || options.some((a) => a.type === "local")) return { rank: 0, label: "Local (free)" };
-    if (options.some((a) => have.has(a.id) || (a.type === "api" && have.has(`api:${a.provider}`)))) return { rank: 1, label: "Already have" };
-    const subs = options.filter((a) => a.type === "subscription" && a.price && a.price.per_month !== undefined).map((a) => a.price.per_month);
-    if (subs.length) { const p = Math.min(...subs); return { rank: 2, price: p, label: `USD ${p} / month` }; }
-    if (options.some((a) => a.type === "api")) return { rank: 3, label: "API (pay per use)" };
+    if (local && (m.open_weights || options.some((a) => a.type === "local"))) return { rank: 0, label: "Local (free)" };
+    const had = options.find((a) => a.type !== "local" && (have.has(a.id) || (a.type === "api" && have.has(`api:${a.provider}`))));
+    if (had) return { rank: 1, label: "Already have", via: had };
+    const subs = options.filter((a) => a.type === "subscription" && a.price && a.price.per_month !== undefined).sort((a, b) => a.price.per_month - b.price.per_month);
+    if (subs.length) { const p = subs[0].price.per_month; return { rank: 2, price: p, label: `USD ${p} / month`, via: subs[0] }; }
+    const api = options.find((a) => a.type === "api");
+    if (api) return { rank: 3, label: "API (pay per use)", via: api };
     return null;
   }
   function frontier(points) { // non-dominated: nobody has >= quality at <= cost, one strictly better
@@ -1352,20 +1365,32 @@
     fillOptions("cq", [...data.families.filter((f) => f.on_radar !== false).map((f) => ({ value: f.id, label: f.name })),
       { value: "mean", label: "Mean of families" }], basis);
     const pool = data.models.filter((m) => state.showAll || state.models.has(m.id));
-    const quality = pool.map((m) => ({ m, q: modelQuality(m, basis) })).filter((x) => x.q);
+    const { missing, noScore } = costCharts("cq", pool, (m) => modelQuality(m, basis), ["task", "tier"]);
+    $("cq-notes").replaceChildren(...[
+      missing.length ? el("p", {}, `No access option recorded: ${missing.join(", ")}.`) : null,
+      noScore.length ? el("p", {}, `No result in this family: ${noScore.join(", ")}.`) : null,
+      el("p", {}, "Tick tools under \"Find models that fit\", Tools I already have, to move their models to \"Already have\" (no extra cost, D14). Estimates use the model's API price and the tokens a source reports per task.")].filter(Boolean));
+  }
+
+  // The two cost charts (P5.7) for a pool of models and a quality function; prefix picks the
+  // target ids (<prefix>-task-box, -task-side, -tier-box, -tier-side); which = charts to draw.
+  function costCharts(prefix, pool, qualityOf, which) {
+    const quality = pool.map((m) => ({ m, q: qualityOf(m) })).filter((x) => x.q);
+    const drop = (name) => { if (charts[name]) { charts[name].destroy(); delete charts[name]; } };
     // chart 1: API $/task
     const p1 = quality.map(({ m, q }) => ({ m, q, d: dollarsPerTask(m) })).filter((x) => x.d)
       .map(({ m, q, d }) => ({ m, key: q.key, y: q.value * 100, x: d.cost, cost: d.cost, estimate: d.estimate }));
     const usd = (p) => `USD ${p.cost} per task`;
-    if (p1.length) {
+    if (!which.includes("task")) { drop(`${prefix}-task`); $(`${prefix}-task-box`).replaceChildren(); $(`${prefix}-task-side`).replaceChildren(); }
+    else if (p1.length) {
       const nice = (v) => [1, 2, 5].includes(Math.round(v / 10 ** Math.floor(Math.log10(v)))) && Math.abs(v / 10 ** Math.floor(Math.log10(v)) - Math.round(v / 10 ** Math.floor(Math.log10(v)))) < 1e-9;
-      const front = cqChart("cq-task", $("cq-task-box"), p1, { type: "logarithmic", title: { display: true, text: "USD per task (log scale)" },
+      const front = cqChart(`${prefix}-task`, $(`${prefix}-task-box`), p1, { type: "logarithmic", title: { display: true, text: "USD per task (log scale)" },
         ticks: { autoSkip: false, maxRotation: 0, callback: (v) => (nice(v) ? `$${v}` : "") } }, usd);
-      $("cq-task-side").replaceChildren(cqSummary("cq-task-summary", front, usd), cqTable("cq-task-table", p1, front, usd));
+      $(`${prefix}-task-side`).replaceChildren(cqSummary(`${prefix}-task-summary`, front, usd), cqTable(`${prefix}-task-table`, p1, front, usd));
     } else {
-      if (charts["cq-task"]) { charts["cq-task"].destroy(); delete charts["cq-task"]; }
-      $("cq-task-box").replaceChildren();
-      $("cq-task-side").replaceChildren(el("p", { class: "empty", id: "cq-task-empty" }, "No source reports cost or tokens per task yet."));
+      drop(`${prefix}-task`);
+      $(`${prefix}-task-box`).replaceChildren();
+      $(`${prefix}-task-side`).replaceChildren(el("p", { class: "empty", id: `${prefix}-task-empty` }, "No source reports cost or tokens per task yet."));
     }
     // chart 2: access tiers
     const tiered = quality.map(({ m, q }) => ({ m, q, t: cheapestTier(m) }));
@@ -1378,21 +1403,18 @@
       return { m, key: q.key, y: q.value * 100, cost: i, x: i + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 0.12, tier: t.label };
     });
     const tierLabel = (p) => p.tier;
-    if (p2.length) {
-      const front = cqChart("cq-tier", $("cq-tier-box"), p2, { type: "linear", min: -0.5, max: cats.length - 0.5,
+    if (!which.includes("tier")) { drop(`${prefix}-tier`); $(`${prefix}-tier-box`).replaceChildren(); $(`${prefix}-tier-side`).replaceChildren(); }
+    else if (p2.length) {
+      const front = cqChart(`${prefix}-tier`, $(`${prefix}-tier-box`), p2, { type: "linear", min: -0.5, max: cats.length - 0.5,
         afterBuildTicks: (axis) => { axis.ticks = cats.map((_, i) => ({ value: i })); }, // one tick per tier
         ticks: { autoSkip: false, maxRotation: 0, callback: (v) => (cats[v] ? cats[v].label : "") } }, tierLabel);
-      $("cq-tier-side").replaceChildren(cqSummary("cq-tier-summary", front, tierLabel), cqTable("cq-tier-table", p2, front, tierLabel));
+      $(`${prefix}-tier-side`).replaceChildren(cqSummary(`${prefix}-tier-summary`, front, tierLabel), cqTable(`${prefix}-tier-table`, p2, front, tierLabel));
     } else {
-      $("cq-tier-box").replaceChildren();
-      $("cq-tier-side").replaceChildren(el("p", { class: "empty" }, "No selected model has both a score here and an access option."));
+      drop(`${prefix}-tier`);
+      $(`${prefix}-tier-box`).replaceChildren();
+      $(`${prefix}-tier-side`).replaceChildren(el("p", { class: "empty" }, "No model has both a score here and an access option."));
     }
-    const missing = tiered.filter((x) => !x.t).map((x) => x.m.name);
-    const noScore = pool.filter((m) => !quality.some((x) => x.m === m)).map((m) => m.name);
-    $("cq-notes").replaceChildren(...[
-      missing.length ? el("p", {}, `No access option recorded: ${missing.join(", ")}.`) : null,
-      noScore.length ? el("p", {}, `No result in this family: ${noScore.join(", ")}.`) : null,
-      el("p", {}, "Tick tools under \"Find models that fit\", Tools I already have, to move their models to \"Already have\" (no extra cost, D14). Estimates use the model's API price and the tokens a source reports per task.")].filter(Boolean));
+    return { missing: tiered.filter((x) => !x.t).map((x) => x.m.name), noScore: pool.filter((m) => !quality.some((x) => x.m === m)).map((m) => m.name) };
   }
 
   // ---- next steps (P4.8, D15): sentences built from the data, never hand-written ----
@@ -1874,18 +1896,27 @@
     return { rows, pool, sized, pass, unsized: pool.filter((x) => !sizeOfModel(x.m, by)), closed: rows.length - pool.length };
   }
 
-  function renderSmallest() {
+  // Kind-of-work chips and the quality bar: one choice (state.sm, state.bar) shared by the
+  // smallest-model and cost views, so "good enough" means the same in both.
+  function famChips(id) {
     const withResults = familyBenchmarks();
     const fams = [...withResults.axes, ...withResults.off].filter((x) => x.list.length).sort((a, b) => a.f.axis_order - b.f.axis_order);
-    $("sm-fam").replaceChildren(...fams.map(({ f }) => {
+    $(id).replaceChildren(...fams.map(({ f }) => {
       const n = goodEnough(f.id).length;
       const b = el("button", { type: "button", class: "chip", "aria-pressed": String(state.sm === f.id), "data-fam": f.id },
         f.name, el("small", {}, ` ${n} model${n === 1 ? "" : "s"}`));
       b.addEventListener("click", () => update((s) => (s.sm = f.id)));
       return b;
     }));
-    if ($("sm-bar").value !== String(state.bar)) $("sm-bar").value = state.bar;
-    $("sm-bar-val").textContent = `(at least ${state.bar}% of the best)`;
+  }
+  function barControl(prefix) {
+    if ($(`${prefix}-bar`).value !== String(state.bar)) $(`${prefix}-bar`).value = state.bar;
+    $(`${prefix}-bar-val`).textContent = `(at least ${state.bar}% of the best)`;
+  }
+
+  function renderSmallest() {
+    famChips("sm-fam");
+    barControl("sm");
     $("sm-open").checked = state.smOpen;
     $("sm-size").value = state.smSize;
     const by = state.smSize;
@@ -1971,7 +2002,7 @@
     if (r.closed) left.push(`${r.closed} closed model${r.closed === 1 ? "" : "s"} left out because you want to run it yourself; their makers do not publish sizes`);
     $("sm-left").textContent = left.length ? `Not shown: ${left.join("; ")}.` : "";
   }
-  $("sm-bar").addEventListener("input", (e) => update((s) => (s.bar = Number(e.target.value))));
+  for (const id of ["sm-bar", "cost-bar"]) $(id).addEventListener("input", (e) => update((s) => (s.bar = Number(e.target.value))));
   $("sm-open").addEventListener("change", (e) => update((s) => (s.smOpen = e.target.checked)));
   $("sm-size").addEventListener("change", (e) => update((s) => (s.smSize = e.target.value)));
 
@@ -2165,8 +2196,87 @@
   $("cmp-who").addEventListener("change", (e) => update((s) => (s.cmpWho = e.target.value)));
   $("cmp-radar").addEventListener("change", (e) => update((s) => (s.cmpRadar = e.target.checked)));
 
+  // ---- P7b.5: what does it cost --------------------------------------------
+  // Among models at or above the bar (goodEnough, as in P7b.2): the cheapest way to use one
+  // as a service (cheapestTier without "local": already have, then the cheapest
+  // subscription, then pay per use by cost per task), and separately the open-weights
+  // models you could run yourself, smallest first.
+  function cheapestFor(famId, bar) {
+    const ok = goodEnough(famId).filter((x) => x.p.value * 100 >= bar - 1e-9);
+    // pay per use: by cost per task where a source reports it, then by token price (input + output per million)
+    const perTask = (x) => { const d = dollarsPerTask(x.m); return d ? d.cost : Infinity; };
+    const perTok = (x) => { const a = apiPrice(x.m); return a ? a.price.per_mtok_in + a.price.per_mtok_out : Infinity; };
+    const diff = (f, a, b) => { const u = f(a), v = f(b); return u === v ? 0 : u - v; };
+    const service = ok.map((x) => ({ ...x, t: cheapestTier(x.m, false) })).filter((x) => x.t).sort((a, b) =>
+      a.t.rank - b.t.rank || (a.t.price || 0) - (b.t.price || 0) || (a.t.rank === 3 ? diff(perTask, a, b) || diff(perTok, a, b) : 0)
+      || b.p.value - a.p.value || a.m.name.localeCompare(b.m.name));
+    const local = ok.filter((x) => x.m.open_weights).sort((a, b) =>
+      (a.m.params_total || Infinity) - (b.m.params_total || Infinity) || b.p.value - a.p.value || a.m.name.localeCompare(b.m.name));
+    const nowhere = ok.filter((x) => !x.m.open_weights && !cheapestTier(x.m, false));
+    return { ok, service, local, nowhere };
+  }
+  // A model-level quality for the cost charts, with the system behind its best share (for the table).
+  function famQuality(famId) {
+    const fam = [...familyBenchmarks().axes, ...familyBenchmarks().off].find((x) => x.f.id === famId);
+    return (m) => {
+      const p = profile(`model:${m.id}`, [fam])[0];
+      if (p.value === null) return null;
+      const top = p.parts.reduce((a, x) => (x.score / x.best > a.score / a.best ? x : a));
+      return { value: p.value, key: systemKey(top.r) };
+    };
+  }
+
+  function renderCostView() {
+    $("cost-have").replaceChildren(...haveOptions().map((o) => {
+      const box = el("input", { type: "checkbox", value: o.value });
+      box.checked = state.req.have.has(o.value);
+      box.addEventListener("change", () => update((s) => (box.checked ? s.req.have.add(o.value) : s.req.have.delete(o.value))));
+      return el("label", {}, box, o.label);
+    }));
+    famChips("cost-fam");
+    barControl("cost");
+    for (const tab of ["tier", "task"]) {
+      $(`cost-tab-${tab}`).setAttribute("aria-selected", String(state.costTab === tab));
+      $(`cost-panel-${tab}`).hidden = state.costTab !== tab;
+    }
+    if (state.view !== "cost") return; // charts are drawn when the view is open
+    if (!state.sm) {
+      $("cost-answer").replaceChildren(el("p", { class: "empty" }, "Pick a kind of coding work above to see the answer."));
+      costCharts("cv", [], () => null, []);
+      return;
+    }
+    const fam = families[state.sm];
+    const r = cheapestFor(state.sm, state.bar);
+    const top = r.service[0];
+    const work = fam.name.toLowerCase();
+    const how = (x) => {
+      const a = x.t.via, name = accessName(a);
+      if (x.t.rank === 1) return [" through ", el("b", {}, a.type === "api" ? `your ${a.provider} API account` : name), ", which you already have: no extra cost."];
+      if (x.t.rank === 2) return [" with the ", el("b", {}, name), ` subscription, ${usd(x.t.price)} per month.`];
+      const d = dollarsPerTask(x.m), api = apiPrice(x.m);
+      const price = d ? `, about ${usd(d.cost)} per task${d.estimate ? " (estimate)" : ""}`
+        : api ? `, ${usd(api.price.per_mtok_in)} in and ${usd(api.price.per_mtok_out)} out per million tokens` : "";
+      return [` through the ${a.provider} API, pay per use${price}.`];
+    };
+    const own = r.local[0];
+    const mem = own ? memoryEstimate(own.m, state.req.quant, Number(state.req.context)) : null;
+    $("cost-answer").replaceChildren(el("div", { class: "answer", id: "cost-sentence", "data-model": top ? top.m.id : "", "data-tier": top ? top.t.label : "", "data-local": own ? own.m.id : "" },
+      top ? el("p", {}, `The cheapest way to use a model at or above ${state.bar}% of the best on `, el("b", {}, work), ": ",
+        el("b", {}, top.m.name), ...how(top))
+        : el("p", {}, `No model at or above ${state.bar}% on `, el("b", {}, work), ` is available as a service in our records${r.ok.length ? "" : "; none reaches the bar at all. Lower the bar"}.`),
+      el("p", { class: "sub" }, own
+        ? `Free if you run it yourself: ${own.m.name} (open weights, ${sizeShort(own.m)}${mem ? `; ${mem.kind === "lower-bound" ? "at least " : "about "}${mem.gb} GB of memory at ${state.req.quant}` : ""}) also clears the bar. `
+        : "No open-weights model clears this bar, so running it yourself is not an option here. ",
+        r.service.length > 1 ? `${r.service.length - 1} other service option${r.service.length === 2 ? "" : "s"} clear${r.service.length === 2 ? "s" : ""} the bar; the chart below shows them all.` : "",
+        r.nowhere.length ? ` No access option is recorded for ${r.nowhere.map((x) => x.m.name).join(", ")}.` : "")));
+    const pool = goodEnough(state.sm).map((x) => x.m);
+    costCharts("cv", pool, famQuality(state.sm), [state.costTab]);
+  }
+  for (const tab of ["tier", "task"]) $(`cost-tab-${tab}`).addEventListener("click", () => update((s) => (s.costTab = tab)));
+
   function render() {
     renderViews();
+    renderCostView();
     renderCompare();
     renderFit();
     renderSmallest();
