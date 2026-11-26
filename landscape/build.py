@@ -118,16 +118,41 @@ def site_data(data: dict) -> dict:
     }
 
 
-def build(data: dict, out: Path) -> dict[str, int]:
-    """Write site/ from validated data; returns file sizes in bytes."""
-    payload = json.dumps(site_data(data), sort_keys=True, ensure_ascii=False, indent=1)
+def lecture_list(lectures: Path | None) -> list[dict]:
+    """Frozen copies for course weeks (P7.4), newest first, with their data date."""
+    if lectures is None or not lectures.is_dir():
+        return []
+    out = []
+    for d in sorted(lectures.iterdir(), reverse=True):
+        meta = d / "data.json"
+        if d.is_dir() and meta.exists():
+            as_of = json.loads(meta.read_text())["meta"].get("as_of")
+            out.append({"week": d.name, "as_of": as_of})
+    return out
+
+
+def build(
+    data: dict, out: Path, lectures: Path | None = None, frozen: str | None = None
+) -> dict[str, int]:
+    """Write site/ from validated data; returns file sizes in bytes.
+
+    lectures: frozen weeks to publish under site/lectures/ (P7.4). frozen: the
+    week this build is a frozen copy for (set by `landscape snapshot`).
+    """
+    site = site_data(data)
+    site["lectures"] = lecture_list(lectures)
+    if frozen:
+        site["meta"]["frozen"] = frozen
+    payload = json.dumps(site, sort_keys=True, ensure_ascii=False, indent=1)
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(WEB, out)
+    if site["lectures"]:
+        shutil.copytree(lectures, out / "lectures")
     (out / "data.json").write_text(payload + "\n")
     (out / "data.js").write_text(f"window.LANDSCAPE = {payload};\n")
     return {
         str(p.relative_to(out)): p.stat().st_size
         for p in sorted(out.rglob("*"))
-        if p.is_file()
+        if p.is_file() and p.relative_to(out).parts[0] != "lectures"
     }

@@ -1657,6 +1657,14 @@
   const CHANGELOG_DATES = 5;
   function renderChangelog() {
     const items = data.changelog || [];
+    const weeks = data.lectures || [];
+    // P7.4: frozen copies for course weeks, newest first
+    $("lectures").replaceChildren(...(weeks.length
+      ? [el("h3", { class: "sub" }, "Frozen copies for lectures"),
+        el("ul", { class: "plain lectures" }, ...weeks.map((w) => el("li", {},
+          el("a", { href: `lectures/${w.week}/index.html` }, w.week),
+          w.as_of ? el("span", { class: "muted" }, ` (data as of ${w.as_of})`) : null)))]
+      : []));
     if (!items.length) {
       $("changes").replaceChildren(el("p", { class: "empty" }, "No published changes yet."));
       return;

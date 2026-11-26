@@ -295,3 +295,7 @@ dl.glossary dt a.anchor { color: var(--ink); text-decoration: none; }
 dl.glossary dt:target { box-shadow: inset 3px 0 0 var(--bar); padding-left: 0.5rem; }
 dl.glossary dd { margin: 0.25rem 0 0; line-height: 1.55; }
 dl.glossary dd p { margin: 0.2rem 0; }
+
+/* P7.4 frozen copies */
+p.frozen { margin: 0 0 1rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; border: 1px solid var(--bar); border-left-width: 4px; background: var(--surface); color: var(--ink); }
+ul.lectures { columns: 1; max-width: 48rem; }

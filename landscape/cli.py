@@ -339,10 +339,27 @@ def build_site(args) -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    files = build(data, args.out)
+    files = build(data, args.out, lectures=args.lectures)
     for name, size in files.items():
         print(f"  {name}  {_size_n(size)}")
     print(f"built {args.out}/ ({len(files)} files); open {args.out}/index.html")
+    return 0
+
+
+def snapshot_week(args) -> int:
+    from landscape.snapshot import SnapshotError, snapshot
+
+    data, errors = load_and_validate(args.data, args.sources)
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+    try:
+        out = snapshot(data, args.week, args.lectures, force=args.force)
+    except SnapshotError as e:
+        print(f"nothing written: {e}", file=sys.stderr)
+        return 1
+    print(f"frozen copy for {args.week} -> {out}/index.html")
+    print("Commit it, then `landscape build` publishes it under site/lectures/.")
     return 0
 
 
@@ -519,7 +536,18 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--data", type=Path, default=Path("data"))
     b.add_argument("--sources", type=Path, default=Path("sources.yaml"))
     b.add_argument("--out", type=Path, default=Path("site"))
+    b.add_argument("--lectures", type=Path, default=Path("lectures"))
     b.set_defaults(run=build_site)
+
+    sn = commands.add_parser(
+        "snapshot", help="frozen, dated copy of the page for a course week (P7.4)"
+    )
+    sn.add_argument("week", help="ISO week, e.g. 2027-W06")
+    sn.add_argument("--force", action="store_true", help="replace an existing week")
+    sn.add_argument("--data", type=Path, default=Path("data"))
+    sn.add_argument("--sources", type=Path, default=Path("sources.yaml"))
+    sn.add_argument("--lectures", type=Path, default=Path("lectures"))
+    sn.set_defaults(run=snapshot_week)
 
     li = commands.add_parser("links", help="check every next-steps link (network)")
     li.add_argument("--data", type=Path, default=Path("data"))
