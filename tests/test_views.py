@@ -211,3 +211,103 @@ def test_fit_view_shows_every_outcome(tmp_path):
         and "could not be checked" in out["sentence"]
     )
     assert out["fit"] == out["panel"]
+
+
+def reference_shares():
+    """Python reference for P7b.4: per model and family, the model-level profile
+    value (mean D5 share over the family's eligible benchmarks it has) and n/m."""
+    from landscape.build import site_data
+
+    site = site_data(DATA)
+    fams = {f["id"] for f in site["families"] if f.get("on_radar") is not False}
+    benches = {
+        b["id"]: b
+        for b in site["benchmarks"]
+        if b["family"] in fams and b["status"] == "active" and not b["succeeded_by"]
+    }
+    per_fam = {}
+    for b in benches.values():
+        per_fam.setdefault(b["family"], []).append(b["id"])
+    rows = [
+        r
+        for r in site["results"]
+        if r["latest"]
+        and r["canonical"]
+        and r["benchmark_id"] in benches
+        and r["metric"] == benches[r["benchmark_id"]]["primary_metric"]
+    ]
+    best = {}
+    for r in rows:
+        best[r["benchmark_id"]] = max(best.get(r["benchmark_id"], 0), r["score"])
+    out = {}
+    for m in DATA["models"]:
+        mine = {}
+        for r in rows:
+            if r["model_id"] == m.id:
+                b = r["benchmark_id"]
+                mine[b] = max(mine.get(b, 0), r["score"])
+        for fam, ids in per_fam.items():
+            have = [b for b in ids if b in mine]
+            if have:
+                share = sum(mine[b] / best[b] for b in have) / len(have)
+                out.setdefault(m.id, {})[fam] = (share, f"{len(have)}/{len(ids)}")
+    return out
+
+
+CMP = """
+const f = document.getElementById("f");
+f.onload = () => {
+  const d = f.contentDocument, out = {};
+  const read = () => {
+    const cols = [...d.querySelectorAll("#cmp-rows thead button.sort")].map((b) => b.dataset.sort).slice(2);
+    return { cols, rows: [...d.querySelectorAll("#cmp-rows tbody tr")].map((tr) => ({
+      key: tr.dataset.key,
+      cells: [...tr.querySelectorAll("td[data-v]")].map((td) => [td.dataset.v, td.dataset.n || ""]),
+    })) };
+  };
+  out.first = read();
+  out.summary = d.getElementById("cmp-summary").textContent;
+  const col = out.first.cols[out.first.cols.length - 1];
+  d.querySelector(`#cmp-rows button.sort[data-sort="${col}"]`).click();
+  out.sortedBy = col;
+  out.sorted = read();
+  d.querySelector(`#cmp-rows button.link[data-fam="${col}"]`).click();
+  out.drill = !!d.getElementById("cmp-drill-table");
+  out.hash = f.contentWindow.location.hash;
+  d.getElementById("cmp-level").value = "system";
+  d.getElementById("cmp-level").dispatchEvent(new Event("change"));
+  out.systemHead = d.querySelector("#cmp-rows thead button.sort").textContent;
+  document.getElementById("out").textContent = JSON.stringify(out);
+};
+"""
+
+
+@needs_browser
+def test_compare_cells_match_the_model_profile(tmp_path):
+    """P7b.4: every cell is the model-level profile value for that model and family."""
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, CMP, "#v=1&view=compare")
+    ref = reference_shares()
+    first = out["first"]
+    assert first["cols"] and first["rows"]
+    assert {r["key"] for r in first["rows"]} == {f"model:{m}" for m in ref}
+    for row in first["rows"]:
+        mine = ref[row["key"][6:]]
+        for fam, (v, n) in zip(first["cols"], row["cells"], strict=True):
+            if fam in mine:
+                assert abs(float(v) - mine[fam][0]) < 1e-9, (row["key"], fam)
+                assert n == mine[fam][1], (row["key"], fam)
+            else:
+                assert v == "", (row["key"], fam)  # a gap, never a zero
+    assert set(first["cols"]) == {f for m in ref.values() for f in m}
+    assert "models with results" in out["summary"]
+
+    # sorting by a column: best first, gaps last
+    i = out["sorted"]["cols"].index(out["sortedBy"])
+    vals = [r["cells"][i][0] for r in out["sorted"]["rows"]]
+    filled = [float(v) for v in vals if v]
+    assert vals[: len(filled)] == [v for v in vals if v]
+    assert filled == sorted(filled, reverse=True)
+    assert f"cms=-{out['sortedBy']}" in out["hash"]
+    assert out["drill"] and f"fd={out['sortedBy']}" in out["hash"]
+    assert out["systemHead"].startswith("System")

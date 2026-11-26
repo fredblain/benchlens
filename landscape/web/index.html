@@ -107,7 +107,18 @@
 <div class="view" id="view-compare" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>
   <h2 class="view-h">How do models compare on a kind of work?</h2>
-  <div id="compare-body"><p class="empty">Coming in the next step of the rebuild.</p></div>
+  <p class="lead">One row per model, one column per kind of coding work. Click a column name to sort by it; “scores” shows the benchmarks behind a column.</p>
+  <div class="row cmp-controls">
+    <label>Compare <select id="cmp-level"><option value="model">models (each at its best setup per benchmark)</option><option value="system">systems (model + harness + effort, like with like)</option></select></label>
+    <label>Show <select id="cmp-who"><option value="results">every model with results</option><option value="sel">only my selection (from Explore)</option></select></label>
+    <label><input type="checkbox" id="cmp-radar"> Also show as a radar (up to 4)</label>
+  </div>
+  <div class="answer" id="cmp-summary" aria-live="polite"></div>
+  <div class="table-x" id="cmp-table"></div>
+  <div class="radar-box" id="cmp-radar-box"></div>
+  <p class="note" id="cmp-radar-note"></p>
+  <div id="cmp-drill" aria-live="polite"></div>
+  <p class="note">At model level each benchmark uses the model's best reported setup, so the harness and effort can differ from one column to the next (<a href="why.html#scaffold">why that matters</a>). Compare systems to see like with like.</p>
 </div>
 <div class="view" id="view-cost" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>

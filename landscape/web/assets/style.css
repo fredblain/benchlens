@@ -181,7 +181,7 @@ table.profile thead th { color: var(--muted); font-weight: 600; background: var(
 table.profile th[scope="row"] { font-weight: 600; }
 table.profile .off { color: var(--muted); font-weight: 400; }
 #radar-off ul { margin: 0.3rem 0 0; padding-left: 1.1rem; }
-.table-x { overflow-x: auto; }
+.table-x { overflow-x: auto; position: relative; } /* contains the sr-only text of its cells, so it cannot widen the page */
 table.profile th[scope="row"] { background: none; }
 @media (max-width: 700px) {
   .profiles { grid-template-columns: minmax(0, 1fr); }
@@ -349,3 +349,15 @@ details.more > summary { cursor: pointer; font-weight: 600; }
 .more-grid label { display: grid; gap: 0.2rem; font-size: 0.875rem; }
 .more-grid fieldset { grid-column: 1 / -1; border: 0; padding: 0; margin: 0; }
 details.req-group > summary { cursor: pointer; font-weight: 600; margin-top: 0.75rem; }
+/* P7b.4: compare view */
+.cmp-controls { gap: 0.6rem 1.5rem; }
+#cmp-rows th[scope="col"] { vertical-align: bottom; }
+#cmp-rows th[scope="col"] button.link { font-size: 0.8rem; font-weight: 400; }
+#cmp-rows abbr.self { text-decoration: none; color: var(--muted); margin-left: 0.15rem; }
+#cmp-drill .drill-head h3 { margin: 1.25rem 0 0.3rem; font-size: 1rem; }
+#cmp-drill-table .tag { font-size: 0.75rem; color: var(--muted); }
+#cmp-rows thead th { white-space: normal; min-width: 6.5rem; max-width: 9.5rem; }
+#cmp-rows thead th:nth-child(-n+3) { min-width: 0; }
+#cmp-rows thead th button.link { display: block; margin-top: 0.15rem; }
+.cmp-controls label { max-width: 100%; }
+.cmp-controls select { max-width: min(100%, calc(100vw - 7rem)); }

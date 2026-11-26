@@ -50,6 +50,9 @@
     bar: 80, // share of the best tracked score that counts as good enough (%)
     smOpen: true, // only models with open weights
     smSize: "total", // "total" or "active" parameters
+    cmpSort: { key: "", dir: -1 }, // P7b.4: "" = the kind of work with most models; "name", "size" or a family id
+    cmpWho: "results", // "results" = every model with results, "sel" = the selection
+    cmpRadar: false, // also draw the radar (up to 4 rows)
     preset: watch.default_preset,
     models: new Set(watch.presets[watch.default_preset].models),
     showAll: false,
@@ -143,6 +146,9 @@
     if (s.bar !== d.bar) put("bar", s.bar);
     if (!s.smOpen) put("smo", "0");
     if (s.smSize !== d.smSize) put("sms", s.smSize);
+    if (s.cmpSort.key) put("cms", (s.cmpSort.dir < 0 ? "-" : "") + s.cmpSort.key);
+    if (s.cmpWho !== d.cmpWho) put("cmw", s.cmpWho);
+    if (s.cmpRadar) put("cmr", "1");
     if (s.view !== "start" || out.length) out.unshift(`view=${s.view}`);
     return out.length ? [`v=${HASH_VERSION}`, ...out].join("&") : "";
   }
@@ -165,6 +171,13 @@
     }
     if (q.get("smo") === "0") s.smOpen = false;
     if (q.get("sms") === "active") s.smSize = "active";
+    if (q.has("cms")) {
+      const raw = q.get("cms"), key = raw.replace(/^-/, "");
+      if (["name", "size"].includes(key) || families[key]) s.cmpSort = { key, dir: raw.startsWith("-") ? -1 : 1 };
+      else dropped.value.push(`sort "${raw}"`);
+    }
+    if (q.get("cmw") === "sel") s.cmpWho = "sel";
+    s.cmpRadar = q.get("cmr") === "1";
     const known = (key) => new Set(data.benchmarks.map((b) => b[key]).filter(Boolean));
     const langs = new Set(data.benchmarks.flatMap((b) => (b.languages && b.languages.length ? b.languages : ["not stated"])));
     if (q.has("p")) {
@@ -659,6 +672,12 @@
 
   // One system's value per family: mean of score / best tracked score (D5) over the
   // family's eligible benchmarks it has; null when it has none (a gap, never a zero).
+  // The key's best latest canonical primary-metric row on one benchmark, or null.
+  function bestRow(k, b) {
+    const flag = state.filters.hideSelf ? "canonical_no_self" : "canonical";
+    return data.results.filter((r) => r.latest && r[flag] && matches(r, k) && r.benchmark_id === b.id && r.metric === b.primary_metric)
+      .reduce((a, r) => (!a || r.score > a.score ? r : a), null);
+  }
   function profile(key, fams) {
     const flag = state.filters.hideSelf ? "canonical_no_self" : "canonical";
     const rows = data.results.filter((r) => r.latest && r[flag] && matches(r, key));
@@ -752,23 +771,33 @@
     });
   }
 
+  // One profile table cell: share of best · n/m, the raw scores behind it on hover and for screen readers.
+  function profileCell(p, byModel) {
+    if (p.value === null) return el("td", {}, el("span", { class: "muted" }, `— · 0/${p.m}`));
+    const via = (x) => (byModel ? `, ${systemText(x.r)}` : "");
+    const raw = p.parts.map((x) => `${x.b.name}: ${x.score}${via(x)} (best tracked ${x.best})`).join("; ");
+    return el("td", { class: "nowrap", title: raw, "data-v": String(p.value), "data-n": `${p.n}/${p.m}` },
+      `${Math.round(p.value * 100)}% · ${p.n}/${p.m}`, el("span", { class: "sr-only" }, ` (${raw})`));
+  }
+  function radarSeries(keys, axes, labelOf) {
+    const css = getComputedStyle(document.documentElement);
+    return keys.map((k, i) => {
+      const p = profile(k, axes);
+      return { key: k, label: labelOf(k), color: css.getPropertyValue(SERIES[i]).trim(),
+        data: p.map((x) => (x.value === null ? null : Math.round(x.value * 1000) / 10)), coverage: p.map((x) => [x.n, x.m]) };
+    });
+  }
+
   // Shared by the system radar (P5.1) and the same-model radar (P5.2).
   const charts = {};
   function drawProfiles({ name, box, table, keys, labelOf, empty }) {
     const { axes, off } = familyBenchmarks();
     const withBench = [...axes, ...off.filter((x) => x.list.length)];
-    const css = getComputedStyle(document.documentElement);
-    const color = (v) => css.getPropertyValue(v).trim();
     const key = (i) => el("span", { class: "key", style: `--c: var(${SERIES[i]})`, "aria-hidden": "true" });
 
     // table: always shown; radar axes first, then families not yet on the radar
     const profiles = keys.map((k) => profile(k, withBench).map((p) => ({ ...p, byModel: isModelKey(k) })));
-    const cell = (p) => {
-      if (p.value === null) return el("td", {}, el("span", { class: "muted" }, `— · 0/${p.m}`));
-      const via = (x) => (p.byModel ? `, ${systemText(x.r)}` : "");
-      const raw = p.parts.map((x) => `${x.b.name}: ${x.score}${via(x)} (best tracked ${x.best})`).join("; ");
-      return el("td", { class: "nowrap", title: raw }, `${Math.round(p.value * 100)}% · ${p.n}/${p.m}`, el("span", { class: "sr-only" }, ` (${raw})`));
-    };
+    const cell = (p) => profileCell(p, p.byModel);
     const summaryId = `${name}-summary`;
     const strongest = keys.map((k, i) => {
       const best = profiles[i].slice(0, axes.length).filter((p) => p.value !== null).sort((a, b) => b.value - a.value)[0];
@@ -787,12 +816,7 @@
 
     if (charts[name]) { charts[name].destroy(); delete charts[name]; }
     if (axes.length < 3 || !keys.length || !window.Chart) { box.replaceChildren(); return axes; }
-    const series = keys.map((k, i) => {
-      const p = profile(k, axes);
-      return { key: k, label: labelOf(k), color: color(SERIES[i]),
-        data: p.map((x) => (x.value === null ? null : Math.round(x.value * 1000) / 10)), coverage: p.map((x) => [x.n, x.m]) };
-    });
-    radarChart(name, box, axes.map((x) => x.f.name), series, summaryId, (i) => openFamily(axes[i].f.id));
+    radarChart(name, box, axes.map((x) => x.f.name), radarSeries(keys, axes, labelOf), summaryId, (i) => openFamily(axes[i].f.id));
     return axes;
   }
 
@@ -936,11 +960,9 @@
     const f = families[state.fd];
     const { axes, off } = familyBenchmarks();
     const keys = radarSystems([...axes, ...off.filter((x) => x.list.length)]);
-    const flag = state.filters.hideSelf ? "canonical_no_self" : "canonical";
     const all = directoryOrder.filter((b) => b.family === f.id);
     const counted = all.filter(eligible);
-    const cellRow = (k, b) => data.results.filter((r) => r.latest && r[flag] && matches(r, k) && r.benchmark_id === b.id && r.metric === b.primary_metric)
-      .reduce((a, r) => (!a || r.score > a.score ? r : a), null);
+    const cellRow = bestRow;
     const head = el("tr", {}, el("th", { scope: "col" }, "Benchmark"),
       ...keys.map((k, i) => el("th", { scope: "col" }, el("span", { class: "key", style: `--c: var(${SERIES[i]})`, "aria-hidden": "true" }), " ", keyText(k))),
       el("th", { scope: "col" }, "Best tracked"));
@@ -2004,8 +2026,148 @@
       list("Do not fit", "fit-excluded", groups.excluded)].filter(Boolean));
   }
 
+  // ---- P7b.4: how models compare on a kind of work -------------------------
+  // One row per model (or system), one column per kind of work with results; each
+  // cell is profile() at that level, the same value as the radar and its table.
+  function compareData() {
+    const { axes, off } = familyBenchmarks();
+    const fams = [...axes, ...off].filter((x) => x.list.length).sort((a, b) => a.f.axis_order - b.f.axis_order);
+    const flag = state.filters.hideSelf ? "canonical_no_self" : "canonical";
+    const keyOf = state.level === "system" ? systemKey : (r) => `model:${r.model_id}`;
+    const pick = (r) => state.cmpWho !== "sel" || state.showAll || state.models.has(r.model_id);
+    const keys = [...new Set(data.results.filter((r) => r.latest && r[flag] && pick(r)).map(keyOf))];
+    let rows = keys.map((k) => ({ k, m: models[modelOfKey(k)], label: keyText(k), p: profile(k, fams) }));
+    rows = rows.filter((x) => x.p.some((v) => v.value !== null));
+    const used = fams.map((_, i) => rows.some((x) => x.p[i].value !== null));
+    const cols = fams.filter((_, i) => used[i]);
+    for (const x of rows) x.p = x.p.filter((_, i) => used[i]);
+    const count = (i) => rows.filter((x) => x.p[i].value !== null).length;
+    const autoKey = cols.length ? cols[cols.map((_, i) => count(i)).reduce((a, n, i, all) => (n > all[a] ? i : a), 0)].f.id : "name";
+    const sortKey = state.cmpSort.key && (["name", "size"].includes(state.cmpSort.key) || cols.some((c) => c.f.id === state.cmpSort.key)) ? state.cmpSort.key : autoKey;
+    const dir = state.cmpSort.key === sortKey ? state.cmpSort.dir : sortKey === "name" ? 1 : -1;
+    const ci = cols.findIndex((c) => c.f.id === sortKey);
+    const val = (x) => (sortKey === "name" ? null : sortKey === "size" ? x.m.params_total || null : x.p[ci].value);
+    rows.sort((a, b) => {
+      if (sortKey === "name") return dir * a.label.localeCompare(b.label);
+      const va = val(a), vb = val(b);
+      if (va === null || vb === null) return (va === null) - (vb === null) || a.label.localeCompare(b.label); // gaps last
+      return dir * (va - vb) || a.label.localeCompare(b.label);
+    });
+    return { rows, cols, axes: axes.filter((a) => cols.some((c) => c.f.id === a.f.id)), sortKey, dir };
+  }
+
+  function sortCompare(key) {
+    update((s) => {
+      const cur = compareData();
+      const first = key === "name" || key === "size" ? 1 : -1; // names A-Z, sizes smallest first, scores best first
+      s.cmpSort = cur.sortKey === key ? { key, dir: -cur.dir } : { key, dir: key === "size" ? 1 : first };
+    });
+  }
+
+  function renderCompare() {
+    $("cmp-level").value = state.level;
+    $("cmp-who").value = state.cmpWho;
+    $("cmp-radar").checked = state.cmpRadar;
+    if (state.view !== "compare") return; // the table is built when its view is open
+    const { rows, cols, axes, sortKey, dir } = compareData();
+    const unit = state.level === "system" ? "system" : "model";
+    const sortButton = (key, text) => {
+      const b = el("button", { type: "button", class: "sort", "data-sort": key }, text, sortKey === key ? (dir < 0 ? " ▼" : " ▲") : "");
+      b.addEventListener("click", () => sortCompare(key));
+      return b;
+    };
+    const th = (key, ...kids) => el("th", { scope: "col", ...(sortKey === key ? { "aria-sort": dir < 0 ? "descending" : "ascending" } : {}) }, ...kids);
+    const detailsButton = (f) => {
+      const b = el("button", { type: "button", class: "link", "data-fam": f.id, title: `The benchmarks and raw scores behind ${f.name}` }, "scores");
+      b.addEventListener("click", () => { update((s) => (s.fd = f.id)); $("cmp-drill").scrollIntoView({ block: "start" }); });
+      return b;
+    };
+    const onRadar = state.radar.filter((k) => isModelKey(k) === (unit === "model") && rows.some((x) => x.k === k));
+    // default radar: the rows covering the most kinds of work, then in table order
+    const covered = (x) => x.p.filter((v) => v.value !== null).length;
+    const radarKeys = onRadar.length ? onRadar : rows.map((x, i) => [x, i]).sort((a, b) => covered(b[0]) - covered(a[0]) || a[1] - b[1]).slice(0, 4).map(([x]) => x.k);
+    const sorted = sortKey === "name" ? "name" : sortKey === "size" ? "size" : families[sortKey].name.toLowerCase();
+    const top = rows[0];
+    $("cmp-summary").replaceChildren(...(rows.length ? [
+      el("p", {}, `${rows.length} ${unit}s with results on ${cols.length} kind${cols.length === 1 ? "" : "s"} of work, sorted by ${sorted}. `,
+        families[sortKey] && top && top.p[cols.findIndex((c) => c.f.id === sortKey)].value !== null
+          ? [el("b", {}, top.label), ` leads on ${sorted} at ${Math.round(top.p[cols.findIndex((c) => c.f.id === sortKey)].value * 100)}% of the best tracked score.`] : ""),
+      el("p", { class: "sub" }, "Each cell: share of the best tracked score (100% = the best result we track), then how many of that kind's benchmarks the row has results on. A dash means no result, not a zero.")] : [
+      el("p", {}, state.cmpWho === "sel" ? "No model in your selection has results. Show every model with results instead." : "No results yet.")]));
+
+    $("cmp-table").replaceChildren(...(rows.length ? [el("table", { class: "profile", id: "cmp-rows" },
+      el("caption", { class: "sr-only" }, `Share of the best tracked score per kind of work, one row per ${unit}`),
+      el("thead", {}, el("tr", {},
+        state.cmpRadar ? el("th", { scope: "col" }, el("span", { class: "sr-only" }, "On the radar")) : null,
+        th("name", sortButton("name", unit === "model" ? "Model" : "System")),
+        th("size", sortButton("size", "Size")),
+        ...cols.map((c) => th(c.f.id, swatch(c.f.id), sortButton(c.f.id, c.f.name), " ", detailsButton(c.f))))),
+      el("tbody", {}, ...rows.map((x) => el("tr", { "data-key": x.k },
+        state.cmpRadar ? el("td", {}, (() => {
+          const box = el("input", { type: "checkbox", "aria-label": `Show ${x.label} on the radar` });
+          box.checked = radarKeys.includes(x.k);
+          box.disabled = !box.checked && radarKeys.length >= 4;
+          box.addEventListener("change", () => update((s) => {
+            const next = new Set(radarKeys);
+            if (box.checked) next.add(x.k); else next.delete(x.k);
+            s.radar = [...next];
+          }));
+          return box;
+        })()) : null,
+        el("th", { scope: "row" }, x.label),
+        el("td", { class: "nowrap muted" }, x.m.params_total ? sizeShort(x.m) : x.m.open_weights ? "not stated" : "not published"),
+        ...x.p.map((v) => {
+          if (v.value === null) return el("td", { "data-v": "" }, el("span", { class: "muted" }, "—"), el("span", { class: "sr-only" }, " no result"));
+          const td = profileCell(v, unit === "model");
+          if (v.parts.some((y) => y.r.reported_by === "self")) td.append(el("abbr", { class: "self", title: "includes a self-reported score" }, "*"));
+          return td;
+        }))))),
+      el("p", { class: "note" }, "* includes a score the model's maker reported about itself.")] : []));
+
+    // optional radar: up to 4 rows, on the kinds of work that qualify as axes (D3a)
+    if (charts.cmp) { charts.cmp.destroy(); delete charts.cmp; }
+    const box = $("cmp-radar-box");
+    if (!state.cmpRadar || !window.Chart) { box.replaceChildren(); $("cmp-radar-note").textContent = ""; }
+    else if (axes.length < 3) { box.replaceChildren(); $("cmp-radar-note").textContent = "A radar needs at least 3 kinds of work with results; the table shows the same numbers."; }
+    else {
+      const keys = radarKeys.filter((k) => profile(k, axes).some((v) => v.value !== null));
+      radarChart("cmp", box, axes.map((x) => x.f.name), radarSeries(keys, axes, keyText), "cmp-radar-note", (i) => update((s) => (s.fd = axes[i].f.id)));
+      $("cmp-radar-note").textContent = `On the radar: ${keys.map(keyText).join(", ")}. Tick rows in the table to change them (up to 4).`;
+    }
+
+    // the scores behind one kind of work (the drill-down, as a row per model)
+    const fam = state.fd && cols.find((c) => c.f.id === state.fd);
+    if (!fam) { $("cmp-drill").replaceChildren(); return; }
+    const mine = rows.filter((x) => x.p[cols.indexOf(fam)].value !== null);
+    const close = el("button", { type: "button" }, "Close");
+    close.addEventListener("click", () => update((s) => (s.fd = "")));
+    const notCounted = directoryOrder.filter((b) => b.family === fam.f.id && !eligible(b));
+    $("cmp-drill").replaceChildren(
+      el("div", { class: "drill-head" }, el("h3", {}, swatch(fam.f.id), `${fam.f.name}: the scores behind the column`), close),
+      el("p", { class: "lead" }, fam.f.description, " ", aboutFamily(fam.f, "About this kind of work")),
+      el("div", { class: "table-x" }, el("table", { class: "profile", id: "cmp-drill-table" },
+        el("caption", {}, "Raw scores, with the share of the best tracked score in brackets; the column value is the mean of the shares."),
+        el("thead", {}, el("tr", {}, el("th", { scope: "col" }, unit === "model" ? "Model" : "System"),
+          ...fam.list.map((b) => el("th", { scope: "col" }, b.name, el("span", { class: "muted" }, ` ${metricName(b.primary_metric)}`))),
+          el("th", { scope: "col" }, "Value"))),
+        el("tbody", {}, ...mine.map((x) => el("tr", {}, el("th", { scope: "row" }, x.label),
+          ...fam.list.map((b) => {
+            const r = bestRow(x.k, b);
+            if (!r) return el("td", {}, el("span", { class: "muted" }, "—"));
+            return el("td", { class: "nowrap", title: unit === "model" ? systemText(r) : "" }, `${r.score} (${Math.round((r.score / best(b)) * 100)}%)`,
+              r.reported_by === "self" ? el("span", { class: "tag" }, " self-reported") : null);
+          }),
+          el("td", { class: "nowrap" }, `${Math.round(x.p[cols.indexOf(fam)].value * 100)}%`)))),
+        el("tfoot", {}, el("tr", {}, el("th", { scope: "row" }, "Best tracked"), ...fam.list.map((b) => el("td", {}, String(best(b)))), el("td", {}, "100%"))))),
+      notCounted.length ? el("p", { class: "note" }, `Not counted: ${notCounted.map((b) => `${b.name} (${whyNot(b)})`).join("; ")}.`) : "");
+  }
+  $("cmp-level").addEventListener("change", (e) => update((s) => { s.level = e.target.value; s.radar = []; }));
+  $("cmp-who").addEventListener("change", (e) => update((s) => (s.cmpWho = e.target.value)));
+  $("cmp-radar").addEventListener("change", (e) => update((s) => (s.cmpRadar = e.target.checked)));
+
   function render() {
     renderViews();
+    renderCompare();
     renderFit();
     renderSmallest();
     renderControls();
