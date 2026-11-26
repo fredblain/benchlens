@@ -571,7 +571,7 @@ def radar_data():
 @needs_browser
 def test_radar_shows_different_shapes_and_gaps(tmp_path):
     build(radar_data(), tmp_path / "site")
-    out = drive(tmp_path / "site", tmp_path, RADAR, "#v=1&m=sys-a,sys-b")
+    out = drive(tmp_path / "site", tmp_path, RADAR, "#v=1&m=sys-a,sys-b&lv=system")
     radar = out["radar"]
     flat = [" ".join(x) if isinstance(x, list) else x for x in radar["labels"]]
     assert flat == [  # one active benchmark makes an axis (Fred, 2026-11-26)
@@ -854,7 +854,7 @@ f.onload = () => {
 @needs_browser
 def test_page_is_usable_with_charts_hidden(tmp_path):
     build(radar_data(), tmp_path / "site")
-    out = drive(tmp_path / "site", tmp_path, NO_CHARTS, "#v=1&m=sys-a,sys-b")
+    out = drive(tmp_path / "site", tmp_path, NO_CHARTS, "#v=1&m=sys-a,sys-b&lv=system")
     assert out["canvases"] > 0 and out["visible"] == 0  # charts exist, none shown
     assert out["pressed"] == "true" and "nc=1" in out["hash"]
     assert (
@@ -941,7 +941,10 @@ def test_radar_axis_click_and_saturating_benchmark(tmp_path):
     data = {**data, "benchmarks": [*data["benchmarks"], old]}
     build(data, tmp_path / "site")
     out = drive(
-        tmp_path / "site", tmp_path, "window.AXIS = 3;" + DRILL, "#v=1&m=sys-a,sys-b"
+        tmp_path / "site",
+        tmp_path,
+        "window.AXIS = 3;" + DRILL,
+        "#v=1&m=sys-a,sys-b&lv=system",
     )
     assert "Terminal and environment" in out["axisClick"]["title"]  # fourth axis
     issue = out["opened"]["Issue resolution"]
@@ -1080,7 +1083,7 @@ def quality_data():
 @needs_browser
 def test_qualities_radar_shapes_and_gap(tmp_path):
     build(quality_data(), tmp_path / "site")
-    out = drive(tmp_path / "site", tmp_path, QUAL, "#v=1&m=sys-a,sys-b")
+    out = drive(tmp_path / "site", tmp_path, QUAL, "#v=1&m=sys-a,sys-b&lv=system")
     radar = out["radar"]
     assert radar["labels"] == ["Reliability", "Code quality", "Integrity", "Efficiency"]
     s = {x["key"].split("~")[0]: x["data"] for x in radar["series"]}
@@ -1147,3 +1150,37 @@ def test_cards_show_explainers_and_fallback(tmp_path):
     assert str(x.checked) in card
     other = dom.split('id="bench-bare-bench"')[1].split("</article>")[0]
     assert "benchmark explainer to come" in other
+
+
+@needs_browser
+def test_model_level_radar_joins_a_models_systems(tmp_path):
+    """Fred, 2026-11-26: the radar can compare models, each benchmark taking the
+    model's best system; systems stay one switch away (D1)."""
+    build(radar_data(), tmp_path / "site")
+    site = tmp_path / "site"
+    out = drive(
+        site, tmp_path, RADAR, "#v=1&m=sys-a,sys-b"
+    )  # model level is the default
+    series = {s["key"]: s for s in out["radar"]["series"]}
+    assert set(series) == {"model:sys-a", "model:sys-b"}
+    out_sys = drive(site, tmp_path, RADAR, "#v=1&m=sys-a,sys-b&lv=system")
+    assert all("~" in s["key"] for s in out_sys["radar"]["series"])
+    # one system each here, so both levels draw the same values
+    by_model = {s["key"].split("~")[0]: s["data"] for s in out_sys["radar"]["series"]}
+    assert series["model:sys-a"]["data"] == by_model["sys-a"]
+
+
+@needs_browser
+def test_model_level_takes_the_best_system_per_benchmark(tmp_path):
+    from landscape.radar import radar_families
+
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, RADAR, "#v=1&rs=model:claude-opus-4-6")
+    [s] = out["radar"]["series"]
+    axes = radar_families(DATA["families"], DATA["benchmarks"])
+    covered = [axes[i] for i, v in enumerate(s["data"]) if v is not None]
+    families = {
+        b.family for b in DATA["benchmarks"]
+        if any(r.model_id == "claude-opus-4-6" and r.benchmark_id == b.id for r in DATA["results"])
+    }  # fmt: skip
+    assert set(covered) == families & set(axes) and len(covered) >= 2
