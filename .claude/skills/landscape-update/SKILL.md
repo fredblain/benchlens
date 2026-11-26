@@ -21,7 +21,7 @@ uv run landscape update --engine ollama # only if Fred asks (D9 fallback)
 Each run appends one line to `runs.log` (P6.2); `landscape accept` adds its own. Compare with the previous lines when something looks unusual, e.g. a source that failed last time too.
 
 Read the command output and `CHANGES.md`, then tell Fred, in this order:
-1. **Run health:** sources fetched, unchanged and failed, with the error for each failure. A failed stage doesn't stop the later ones. Failures in one source never block the rest.
+1. **Run health:** sources fetched, unchanged and failed, with the error for each failure (also listed under "Problems in this run" at the end of `CHANGES.md`). "0 rows, had N: layout may have changed" means the page needs a look or its parser a fix; its previous candidates were kept. A failed stage doesn't stop the later ones. Failures in one source never block the rest.
 2. **Watched systems:** one line per system, saying what is new or changed:
    - the score, the benchmark and who reported it;
    - flag self-reported numbers and conflicts between sources (D17).

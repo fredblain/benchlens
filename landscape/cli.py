@@ -116,8 +116,12 @@ def fetch_source(args) -> int:
     for source in targets:
         try:
             fetched = fetch(source, latest_meta(args.snapshots, source.id))
-        except FetchError as e:  # report and carry on with the other sources
-            print(e, file=sys.stderr)
+        # P6.3: any failure in one source is reported; the old snapshot stays
+        except Exception as e:  # noqa: BLE001
+            print(
+                f"{source.id}: {e}" if not isinstance(e, FetchError) else e,
+                file=sys.stderr,
+            )
             stats["failures"].append(f"fetch {source.id} ({_why(e)})")
             failed += 1
             continue
@@ -177,6 +181,23 @@ def _parseable(source) -> bool:
     )
 
 
+def _layout_changed(path: Path, n: int, source_id: str, stats: dict) -> bool:
+    """P6.3: 0 rows where there were some means the page layout probably
+    changed: keep the previous candidates. A drop by more than half is only a
+    warning, since a board can shrink for real."""
+    had = len(path.read_text().splitlines()) if path.exists() else 0
+    if had and not n:
+        why = f"0 rows, had {had}: layout may have changed; previous candidates kept"
+        print(f"{source_id}: {why}", file=sys.stderr)
+        stats["failures"].append(f"parse {source_id} ({why})")
+        return True
+    if had and n < had / 2:
+        why = f"warning: {n} rows, had {had}"
+        print(f"{source_id}: {why}", file=sys.stderr)
+        stats["failures"].append(f"parse {source_id} ({why})")
+    return False
+
+
 def parse(args) -> int:
     data, errors = load_and_validate(args.data, args.sources)
     if errors:
@@ -198,12 +219,24 @@ def parse(args) -> int:
     today = date.today().isoformat()
     bad = 0
     for source in targets:
-        parsed = parse_source(source, data, args.snapshots, args.engine)
+        try:
+            parsed = parse_source(source, data, args.snapshots, args.engine)
+        # P6.3: skip a failing parser; its candidates stay as they were
+        except Exception as e:  # noqa: BLE001
+            why = f"{type(e).__name__}: {e}".splitlines()[0][:120]
+            print(f"{source.id}: parser failed, skipped ({why})", file=sys.stderr)
+            stats["failures"].append(f"parse {source.id} ({why})")
+            bad += 1
+            continue
         if parsed is None:
             print(f"{source.id}: no snapshot yet (run `landscape fetch {source.id}`)")
             continue
         if is_metadata_source(source):
-            write_facts(args.candidates / f"{source.id}.access.jsonl", parsed.facts)
+            path = args.candidates / f"{source.id}.access.jsonl"
+            if _layout_changed(path, len(parsed.facts), source.id, stats):
+                bad += 1
+                continue
+            write_facts(path, parsed.facts)
             print(
                 f"{source.id}: {len(parsed.facts)} facts, {parsed.skipped} for "
                 f"untracked models skipped, {len(parsed.invalid)} invalid"
@@ -215,7 +248,11 @@ def parse(args) -> int:
                     f'  {f["model_id"]} {f["field"]} {f["value"]} | "{f["source_quote"]}"'
                 )
             continue
-        write_candidates(args.candidates / f"{source.id}.jsonl", parsed.candidates)
+        path = args.candidates / f"{source.id}.jsonl"
+        if _layout_changed(path, len(parsed.candidates), source.id, stats):
+            bad += 1
+            continue
+        write_candidates(path, parsed.candidates)
         update_unresolved(args.unresolved, source.id, parsed.held, today)
         held = sum(parsed.held.values())
         held_names.update(parsed.held)
@@ -412,6 +449,10 @@ def update(args) -> int:
             if len(stats["failures"]) == before:
                 stats["failures"].append(f"{name} failed")
     stats["held_names"] = len(stats.pop("held", ()))
+    if stats["failures"] and "diff" not in failed and args.changes.exists():
+        problems = "".join(f"- {f}\n" for f in stats["failures"])
+        with args.changes.open("a") as f:  # information only, never tickable
+            f.write(f"\n## Problems in this run\n\n{problems}")
     logged = runlog.append(args.log, runlog.update_line(stats, fetching))
     print(f"logged to {args.log}: {logged.strip()}")
     print(

@@ -1,9 +1,9 @@
 {
   "url": "https://aistudio.google.com/docs/models/gemini-3-flash-preview",
-  "fetched_at": "2026-11-26T08:21:38+00:00",
+  "fetched_at": "2026-11-26T08:34:35+00:00",
   "status": 200,
-  "content_hash": "2d421040162d4ca1f3cde72d763c598fa385726cf1908ff1409c4f4cb0bbafdf",
-  "size": 45057,
+  "content_hash": "a86906373f3cde753d3b522832d79455347882919369691e1e81f5f91eacc7b2",
+  "size": 45040,
   "etag": null,
   "last_modified": null
 }

@@ -163,3 +163,22 @@ def test_accept_logs_its_line(ticked, tmp_path):
     assert cli.main(base) == 0
     [line] = log_lines(tmp_path)
     assert line.endswith(" accept · accepted 1, rejected 0 · data: results.jsonl")
+
+
+def test_problems_are_listed_in_changes(stages, tmp_path, monkeypatch):
+    """P6.3: failures reach the review report, as information only."""
+
+    def fetch(args):
+        args.stats["failures"].append("fetch gone (HTTP 404)")
+        return 1
+
+    def diff(args):
+        args.out.write_text("# Changes\n")
+        return 0
+
+    monkeypatch.setattr(cli, "fetch_source", fetch)
+    monkeypatch.setattr(cli, "diff", diff)
+    assert cli.main(args(tmp_path)) == 1
+    text = (tmp_path / "CHANGES.md").read_text()
+    assert text.endswith("## Problems in this run\n\n- fetch gone (HTTP 404)\n")
+    assert "- [ ]" not in text
