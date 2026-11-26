@@ -70,7 +70,11 @@ def resolve(raws: list[Raw], data: dict) -> Parsed:
             ("scaffold", scaffolds, raw.scaffold),
         ):
             if kind == "scaffold" and raw.scaffold_id:
-                ids[kind] = raw.scaffold_id
+                # a parser's fixed id must exist too; never pass an unknown one through
+                if raw.scaffold_id in {s.id for s in data["scaffolds"]}:
+                    ids[kind] = raw.scaffold_id
+                else:
+                    hold(kind, raw.scaffold_id)
                 continue
             try:
                 ids[kind] = resolver.resolve(name or "")

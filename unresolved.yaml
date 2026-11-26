@@ -3,6 +3,11 @@
   source: swe-bench-leaderboards
   rows: 24
   first_seen: '2026-11-25'
+- kind: scaffold
+  name: mini-swe-agent-v0
+  source: swe-bench-leaderboards
+  rows: 6
+  first_seen: '2026-11-26'
 - kind: multi-model
   name: claude-3-5-sonnet-20241022 + gpt-4o-2024-08-06
   source: swe-bench-leaderboards

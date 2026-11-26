@@ -139,3 +139,25 @@ def test_unresolved_keeps_first_seen_and_other_sources(tmp_path):
     x = next(e for e in entries if e["name"] == "X")
     assert (x["rows"], x["first_seen"]) == (5, "2026-11-01")
     assert any(e["name"] == "Y" for e in entries)
+
+
+def test_unknown_fixed_scaffold_id_is_held_not_passed_through():
+    """A parser that builds a scaffold id (mini-swe-agent-v<major>) must not invent
+    one: an id missing from data/ is held like any unknown name."""
+    from pathlib import Path
+
+    from landscape.parse import Raw, resolve
+    from landscape.schema import load_and_validate
+
+    data = load_and_validate(Path("data"))[0]
+    row = next(r for r in data["results"] if r.scaffold_id == "mini-swe-agent-v1")
+    fields = row.model_dump(mode="json", exclude={"model_id", "scaffold_id"})
+    parsed = resolve(
+        [
+            Raw(row.model_id, fields, scaffold_id="mini-swe-agent-v1"),
+            Raw(row.model_id, fields, scaffold_id="mini-swe-agent-v0"),
+        ],
+        data,
+    )
+    assert [c.scaffold_id for c in parsed.candidates] == ["mini-swe-agent-v1"]
+    assert parsed.held == {("scaffold", "mini-swe-agent-v0"): 1}

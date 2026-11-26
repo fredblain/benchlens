@@ -8,7 +8,7 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 | | Watched | Others |
 | --- | --- | --- |
-| new result | 23 | 100 |
+| new result | 23 | 99 |
 | metadata change | 1 | 0 |
 | new access | 2 | 2 |
 
@@ -51,7 +51,7 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 ## Other systems: accept in bulk
 
-- [ ] `all-others` accept every line in this section
+- [x] `all-others` accept every line in this section
 
 ### claude-3-5-sonnet-20240620
 
@@ -73,7 +73,6 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 - [ ] `063c9b42` **swe-bench-verified** (unversioned, resolve_rate) · claude-3-7-sonnet-20250219 · anthropic-two-tools: 63.2 · new system · **self-reported** · 2025-02-24 · [source](https://www.swebench.com/)
 - [ ] `e0009382` **swe-bench-verified** (unversioned, resolve_rate) · claude-3-7-sonnet-20250219 · swe-agent: 62.4 · new system · **self-reported** · 2025-02-25 · [source](https://www.swebench.com/)
-- [ ] `4b86a1db` **swe-bench-verified** (unversioned, resolve_rate) · claude-3-7-sonnet-20250219 · mini-swe-agent-v0: 52.8 · new system · maintainer · 2025-07-20 · [source](https://www.swebench.com/)
 
 ### claude-3-opus-20240229
 
@@ -269,9 +268,10 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 ## Unresolved names
 
-176 names held in `unresolved.yaml` (219 rows); the top 20:
+177 names held in `unresolved.yaml` (225 rows); the top 20:
 
 - model 'Undisclosed' · swe-bench-leaderboards · 24 rows
+- scaffold 'mini-swe-agent-v0' · swe-bench-leaderboards · 6 rows
 - multi-model 'claude-3-5-sonnet-20241022 + gpt-4o-2024-08-06' · swe-bench-leaderboards · 4 rows
 - model 'gpt-5 (low verbosity/effort)' · mle-bench · 4 rows
 - model 'undisclosed' · mle-bench · 4 rows
@@ -290,7 +290,6 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 - model 'FrogBoss-32B-2510' · swe-bench-leaderboards · 1 rows
 - model 'FrogMini-14B-2510' · swe-bench-leaderboards · 1 rows
 - model 'GPT-3.5' · swe-bench-leaderboards · 1 rows
-- model 'Gemini 2.0 Flash (v20241212-experimental)' · swe-bench-leaderboards · 1 rows
 
 ## Unchanged
 
