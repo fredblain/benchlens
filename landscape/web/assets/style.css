@@ -376,3 +376,6 @@ nav.toc { max-width: 58rem; margin: 0 0 1.5rem; }
 nav.toc ul { margin: 0.25rem 0 0; padding-left: 1.1rem; columns: 2 22rem; column-gap: 2rem; }
 nav.toc li { margin: 0; padding: 0.1rem 0; break-inside: avoid; color: var(--muted); font-size: 0.9rem; }
 nav.toc li a { font-weight: 600; }
+/* P7b.8: a select with long option names never widens the page */
+select { max-width: 100%; min-width: 0; }
+label:has(> select) { display: inline-flex; align-items: baseline; gap: 0.3rem; max-width: 100%; min-width: 0; }

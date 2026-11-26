@@ -754,7 +754,12 @@ def test_who_reported_what_shows_board_and_vendor(tmp_path):
         "no thinking",
     ]
     assert vendor[7] == "2025-11-24" and vendor[8] == "anthropic.com"
-    assert board[2:6] == ["maintainer", "leaderboard", "mini-SWE-agent 2.x", "high"]
+    assert board[2:6] == [
+        "benchmark maintainer",
+        "leaderboard",
+        "mini-SWE-agent 2.x",
+        "high",
+    ]
     assert board[8] == "swebench.com"
     assert "different systems (D1)" in out["body"]
     assert "null" not in out["body"]
@@ -780,7 +785,8 @@ def test_who_reported_what_brackets_the_same_system(tmp_path):
     lettered = [r for r in out["rows"] if r[0] == "A"]
     assert len(lettered) == 2  # the board row and the vendor row are one system
     assert any(
-        "canonical" in r[2] and r[2].startswith("maintainer") for r in lettered
+        "canonical" in r[2] and r[2].startswith("benchmark maintainer")
+        for r in lettered
     )  # D17
     assert "Same system from 2 sources: they differ by 1.5 points" in out["groups"]
     assert "the canonical row is swebench.com" in out["groups"]

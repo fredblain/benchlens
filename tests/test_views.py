@@ -554,3 +554,29 @@ def test_explore_index_reaches_every_section(tmp_path):
     assert out["links"] == out["sections"]  # same order as the page
     for id, j in out["jumps"].items():
         assert j["near"] and j["hashKept"] and j["shown"], id
+
+
+PHONE = """
+const f = document.getElementById("f");
+f.onload = async () => {
+  f.width = "390";
+  const d = f.contentDocument, w = f.contentWindow, out = {};
+  const wait = () => new Promise((r) => setTimeout(r, 150));
+  for (const v of ["start", "smallest", "fit", "compare", "cost", "disagree", "explore"]) {
+    w.location.hash = `#v=1&view=${v}&all=1&sm=issue-resolution&cmr=1&fd=issue-resolution`;
+    await wait();
+    out[v] = [d.documentElement.clientWidth, d.documentElement.scrollWidth];
+  }
+  document.getElementById("out").textContent = JSON.stringify(out);
+};
+"""
+
+
+@needs_browser
+def test_no_view_scrolls_sideways_on_a_phone(tmp_path):
+    """P7b.8: at 390px wide, wide tables scroll inside their box; the page never does."""
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, PHONE)
+    assert len(out) == 7
+    for view, (client, scroll) in out.items():
+        assert client <= 390 and scroll <= client, (view, client, scroll)

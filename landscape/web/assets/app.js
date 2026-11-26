@@ -407,21 +407,26 @@
 
   // "claude-pro-claude-code" reads "Claude Pro (Claude Code)"
   const title = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
+  // P7b.8: plain names for provider ids and reporter kinds (as on the guide pages)
+  const PROVIDERS = { openai: "OpenAI", "aws-bedrock": "AWS Bedrock", "google-cloud": "Google Cloud", "hugging-face": "Hugging Face", ollama: "Ollama" };
+  const providerName = (p) => PROVIDERS[p] || title(String(p).replace(/-/g, " "));
+  const WHO_TEXT = { self: "self-reported", maintainer: "benchmark maintainer", independent: "independent group" };
+  const whoText = (r) => WHO_TEXT[r.reported_by] || r.reported_by;
   function accessName(a) {
-    if (a.type !== "subscription") return `${a.provider} API`;
+    if (a.type !== "subscription") return `${providerName(a.provider)} API`;
     const plan = title(a.id.replace(new RegExp(`-${a.scaffold_id}$`), "").replace(/-/g, " "));
     return a.scaffold_id && scaffolds[a.scaffold_id] ? `${plan} (${scaffolds[a.scaffold_id].name})` : plan;
   }
   function haveOptions() {
     const subs = data.access.filter((a) => a.type === "subscription").map((a) => ({ value: a.id, label: accessName(a) }));
     const apis = [...new Set(data.access.filter((a) => a.type === "api").map((a) => a.provider))].sort()
-      .map((p) => ({ value: `api:${p}`, label: `${p} API` }));
+      .map((p) => ({ value: `api:${p}`, label: `${providerName(p)} API` }));
     return [...subs, ...apis];
   }
   function rankOptions() {
-    const fams = data.families.filter((f) => f.on_radar !== false).map((f) => ({ value: `family:${f.id}`, label: `Family: ${f.name}` }));
+    const fams = data.families.filter((f) => f.on_radar !== false).map((f) => ({ value: `family:${f.id}`, label: `Kind of work: ${f.name}` }));
     const benches = directoryOrder.filter(eligible).map((b) => ({ value: `benchmark:${b.id}`, label: `Benchmark: ${b.name}` }));
-    return [...fams, { value: "mean", label: "Mean of families" }, ...benches];
+    return [...fams, { value: "mean", label: "Average over all kinds of work" }, ...benches];
   }
   function scaffoldOptions() {
     return [...new Set(data.results.filter((r) => r.latest).map((r) => r.scaffold_id))].sort();
@@ -1091,7 +1096,7 @@
             el("th", { scope: "row" }, el("span", { class: "key", style: `--c: var(${SERIES[i]})`, "aria-hidden": "true" }), " ", harnessLabel(k)),
             ...benches.map((b) => {
               const r = cells[`${k}|${b.id}`];
-              return r ? el("td", { class: "nowrap", title: `${r.reported_by === "self" ? "self-reported" : r.reported_by}, ${host(r.source_url)}, ${r.date_reported}` }, String(r.score))
+              return r ? el("td", { class: "nowrap", title: `${whoText(r)}, ${host(r.source_url)}, ${r.date_reported}` }, String(r.score))
                 : el("td", {}, el("span", { class: "muted" }, "—"));
             }))),
           el("tr", { class: "spread" }, el("th", { scope: "row" }, "Spread (points)"), ...benches.map((b) => el("td", {}, spread(b))))))
@@ -1148,7 +1153,7 @@
       return el("tr", { class: old ? "earlier" : "" },
         el("td", { class: "grp" }, g ? el("span", { class: "badge", title: "same system as the other rows with this letter" }, g) : ""),
         scoreCell(r),
-        el("td", { class: "nowrap", "data-label": "Reported by" }, r.reported_by === "self" ? "self-reported" : r.reported_by,
+        el("td", { class: "nowrap", "data-label": "Reported by" }, whoText(r),
           g && r.canonical ? el("span", { class: "canon" }, " canonical") : null),
         el("td", { class: "nowrap", "data-label": "Source type" }, SOURCE_TYPE_LABEL[r.source_type] || r.source_type),
         el("td", { "data-label": "Harness" }, scaffoldName(r)),
@@ -1218,7 +1223,7 @@
           el("thead", {}, el("tr", {}, ...["Date", "Best so far", "System", "Reported by", "Source"].map((h) => el("th", { scope: "col" }, h)))),
           el("tbody", {}, ...rec.map((r) => el("tr", {},
             el("td", { class: "nowrap" }, r.date_reported), el("td", {}, String(r.score)), el("td", {}, systemText(r)),
-            el("td", {}, r.reported_by === "self" ? "self-reported" : r.reported_by),
+            el("td", {}, whoText(r)),
             el("td", {}, el("a", { href: r.source_url }, host(r.source_url)))))))));
       const card = el("figure", { class: "trend", id: `trend-${b.id}` },
         el("figcaption", {}, swatch(b.family), b.name, retired ? el("span", { class: "tag" }, ` ${b.status}`) : null),
@@ -1252,7 +1257,7 @@
                 title: (items) => items[0].raw.r.date_reported,
                 label: (c) => {
                   const r = c.raw.r;
-                  return `${r.score}%: ${systemText(r)}, ${r.reported_by === "self" ? "self-reported" : r.reported_by}, ${host(r.source_url)}`;
+                  return `${r.score}%: ${systemText(r)}, ${whoText(r)}, ${host(r.source_url)}`;
                 },
               } },
             },
@@ -1363,7 +1368,7 @@
   function renderCost() {
     const basis = cqBasis();
     fillOptions("cq", [...data.families.filter((f) => f.on_radar !== false).map((f) => ({ value: f.id, label: f.name })),
-      { value: "mean", label: "Mean of families" }], basis);
+      { value: "mean", label: "Average over all kinds of work" }], basis);
     const pool = data.models.filter((m) => state.showAll || state.models.has(m.id));
     const { missing, noScore } = costCharts("cq", pool, (m) => modelQuality(m, basis), ["task", "tier"]);
     $("cq-notes").replaceChildren(...[
@@ -1431,13 +1436,13 @@
       const plan = a.id.replace(new RegExp(`-${a.scaffold_id}$`), "").replace(/-/g, " ");
       const price = a.price && a.price.per_month !== undefined ? ` (${usd(a.price.per_month)} per month)` : "";
       const via = a.scaffold_id && scaffolds[a.scaffold_id] ? `, used through ${scaffolds[a.scaffold_id].name}` : "";
-      parts.push(`Included in the ${a.provider} subscription "${plan}"${price}${via}.`);
+      parts.push(`Included in the ${providerName(a.provider)} subscription "${plan}"${price}${via}.`);
     } else {
       const p = a.price || {};
       const price = p.per_mtok_in !== undefined && p.per_mtok_out !== undefined
         ? `: ${usd(p.per_mtok_in)} per million input tokens, ${usd(p.per_mtok_out)} per million output tokens`
         : "; price not recorded";
-      parts.push(`Pay per use through the ${a.provider} API${price}.`);
+      parts.push(`Pay per use through the ${providerName(a.provider)} API${price}.`);
     }
     if (a.data_region && a.type !== "local") parts.push(stop(`Data region, as stated by the provider: ${a.data_region}`));
     if (a.usage_limits) parts.push(stop(`Usage limits, as stated: ${a.usage_limits}`));
@@ -1629,7 +1634,7 @@
         el("td", { class: "sys" }, el("span", { class: "m" }, models[r.model_id].name), " ", el("span", { class: "s" }, detail), conflictNote(r)),
         el("td", { class: "bench" }, swatch(b.family), b.name, setting ? el("span", { class: "muted" }, `, ${setting}`) : null),
         scoreCell(r),
-        el("td", { class: "nowrap" }, r.reported_by === "self" ? "self-reported" : r.reported_by),
+        el("td", { class: "nowrap" }, whoText(r)),
         el("td", { class: "hide-sm nowrap" }, r.date_reported),
         el("td", { class: "hide-sm" }, el("a", { href: r.source_url }, host(r.source_url))),
         ...qcols.map(([key]) => el("td", { class: "nowrap" }, extra[i][key] || "—"))
@@ -1724,7 +1729,7 @@
           el("span", { class: "bar" },
             el("span", { class: "track" }, el("span", { class: r.reported_by === "self" ? "fill self" : "fill", style: `--v: ${r.score}` })),
             el("span", { class: "val" }, String(r.score))),
-          el("span", { class: "by" }, r.reported_by === "self" ? "self-reported" : r.reported_by))));
+          el("span", { class: "by" }, whoText(r)))));
   }
 
   function card(b) {
@@ -2262,12 +2267,12 @@
     const work = fam.name.toLowerCase();
     const how = (x) => {
       const a = x.t.via, name = accessName(a);
-      if (x.t.rank === 1) return [" through ", el("b", {}, a.type === "api" ? `your ${a.provider} API account` : name), ", which you already have: no extra cost."];
+      if (x.t.rank === 1) return [" through ", el("b", {}, a.type === "api" ? `your ${providerName(a.provider)} API account` : name), ", which you already have: no extra cost."];
       if (x.t.rank === 2) return [" with the ", el("b", {}, name), ` subscription, ${usd(x.t.price)} per month.`];
       const d = dollarsPerTask(x.m), api = apiPrice(x.m);
       const price = d ? `, about ${usd(d.cost)} per task${d.estimate ? " (estimate)" : ""}`
         : api ? `, ${usd(api.price.per_mtok_in)} in and ${usd(api.price.per_mtok_out)} out per million tokens` : "";
-      return [` through the ${a.provider} API, pay per use${price}.`];
+      return [` through the ${providerName(a.provider)} API, pay per use${price}.`];
     };
     const own = r.local[0];
     const mem = own ? memoryEstimate(own.m, state.req.quant, Number(state.req.context)) : null;
@@ -2339,7 +2344,7 @@
     const counts = {};
     for (const r of rows) if (r !== top) for (const c of causesOf(r, top)) counts[c] = (counts[c] || 0) + 1;
     const lo = Math.min(...rows.map((r) => r.score));
-    const who = (r) => (r.reported_by === "self" ? "self-reported" : r.reported_by);
+    const who = whoText;
     const chip = (c) => el("a", { class: "cause", href: `why.html#${CAUSES[c][1]}`, "data-cause": c, title: CAUSES[c][2] }, CAUSES[c][0]);
     const earlier = data.results.filter((r) => !r.latest && r.model_id === m && r.benchmark_id === pair.b && !qualityOf(r)).length;
     $("why-out").replaceChildren(
