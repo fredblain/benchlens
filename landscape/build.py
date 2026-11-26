@@ -11,7 +11,7 @@ import json
 import shutil
 from pathlib import Path
 
-from landscape import memory
+from landscape import memory, radar
 from landscape.conflicts import canonical, comparison_key, find_conflicts, group
 from landscape.links import runtime_links
 
@@ -84,6 +84,8 @@ def site_data(data: dict) -> dict:
                 for k in ("families", "benchmarks", "models", "scaffolds", "access")
             }
             | {"results": len(data["results"])},
+            # D3a: the page draws radar axes with the same threshold as landscape.radar
+            "radar_min_benchmarks": radar.MIN_BENCHMARKS,
             # D20: the page's memory estimate uses the same constants as landscape.memory
             "memory": {
                 "bits": memory.BITS,

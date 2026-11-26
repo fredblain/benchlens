@@ -573,13 +573,14 @@
   for (const r of data.results) if (r.latest) systemIndex[systemKey(r)] = r;
   const SERIES = ["--s1", "--s2", "--s3", "--s4"];
 
-  // Families with eligible benchmarks; an axis needs >= 2, counted once per lineage (D3a).
+  // Families with eligible benchmarks; an axis needs RADAR_MIN, counted once per lineage (D3a).
+  const RADAR_MIN = data.meta.radar_min_benchmarks || 1; // landscape/radar.py
   function familyBenchmarks() {
     const out = data.families.filter((f) => f.on_radar !== false).map((f) => {
       const list = directoryOrder.filter((b) => b.family === f.id && eligible(b));
       return { f, list, lineages: new Set(list.map((b) => b.lineage)).size };
     });
-    return { axes: out.filter((x) => x.lineages >= 2), off: out.filter((x) => x.lineages < 2) };
+    return { axes: out.filter((x) => x.lineages >= RADAR_MIN), off: out.filter((x) => x.lineages < RADAR_MIN) };
   }
 
   // One system's value per family: mean of score / best tracked score (D5) over the
@@ -741,7 +742,7 @@
     const offList = off.filter((x) => x.list.length).map((x) => el("li", {}, `${x.f.name} (${x.list.length} active benchmark${x.list.length === 1 ? "" : "s"})`));
     const none = off.filter((x) => !x.list.length).map((x) => x.f.name);
     $("radar-off").replaceChildren(...[
-      axes.length < 3 ? el("p", { id: "radar-needs" }, `The radar needs at least 3 families with 2 or more benchmarks; today ${axes.length} qualif${axes.length === 1 ? "ies" : "y"}. The tables show every family with results.`) : null,
+      axes.length < 3 ? el("p", { id: "radar-needs" }, `The radar needs at least 3 families with ${RADAR_MIN} or more active benchmark${RADAR_MIN === 1 ? "" : "s"}; today ${axes.length} qualif${axes.length === 1 ? "ies" : "y"}. The tables show every family with results.`) : null,
       offList.length ? el("div", { id: "radar-not-yet" }, "Not yet on the radar:", el("ul", {}, ...offList)) : null,
       none.length ? el("p", {}, `No benchmarks yet: ${none.join(", ")}.`) : null].filter(Boolean));
     renderQualities();

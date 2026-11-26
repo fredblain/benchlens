@@ -1,13 +1,11 @@
 """The D3a radar rule: which families are drawn as radar axes."""
 
-MIN_BENCHMARKS = 2
+MIN_BENCHMARKS = 1  # Fred, 2026-11-26: was 2 (P1.4, P5.1)
 
 
 def radar_families(families: list, benchmarks: list) -> list[str]:
-    """Ids of on-radar families with at least 2 active benchmarks, in axis order.
-
-    Benchmarks are counted once per lineage, so two active versions of the
-    same benchmark cannot make an axis on their own.
+    """Ids of on-radar families with at least MIN_BENCHMARKS active benchmarks,
+    in axis order. Benchmarks are counted once per lineage.
     """
     lineages: dict[str, set[str]] = {}
     for b in benchmarks:

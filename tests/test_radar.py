@@ -24,7 +24,9 @@ def bench(id, family, lineage=None, status="active"):
     )
 
 
-def test_two_active_lineages_make_an_axis():
+def test_one_active_benchmark_makes_an_axis():
+    """Fred, 2026-11-26: the threshold is one active benchmark (was two)."""
+    assert radar_families(FAMILIES, [bench("a1", "a")]) == ["a"]
     assert radar_families(FAMILIES, [bench("a1", "a"), bench("a2", "a")]) == ["a"]
 
 
@@ -33,17 +35,20 @@ def test_axes_follow_axis_order():
     assert radar_families(FAMILIES, benches) == ["b", "a"]
 
 
-def test_one_benchmark_is_not_enough():
-    assert radar_families(FAMILIES, [bench("a1", "a")]) == []
+def test_no_benchmark_no_axis():
+    assert radar_families(FAMILIES, []) == []
 
 
 def test_same_lineage_counts_once():
     benches = [bench("a-v1", "a", "a"), bench("a-v2", "a", "a")]
-    assert radar_families(FAMILIES, benches) == []
+    assert radar_families(FAMILIES, benches) == ["a"]  # one lineage is enough
 
 
 def test_inactive_benchmarks_do_not_count():
-    benches = [bench("a1", "a"), bench("a2", "a", status="archived")]
+    benches = [
+        bench("a1", "a", status="archived"),
+        bench("a2", "a", status="saturating"),
+    ]
     assert radar_families(FAMILIES, benches) == []
 
 
