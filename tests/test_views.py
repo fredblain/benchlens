@@ -435,3 +435,91 @@ def test_cost_view_draws_both_charts(tmp_path):
         "claude-opus-4-6",
     }
     assert "ct=task" in out["hash"]
+
+
+WHY = """
+const f = document.getElementById("f");
+f.onload = () => {
+  const d = f.contentDocument, out = {};
+  const read = () => [...d.querySelectorAll("#why-table tbody tr")].map((tr) => ({
+    score: tr.children[0].textContent, top: tr.classList.contains("top"), causes: tr.dataset.causes,
+    links: [...tr.querySelectorAll("a.cause")].map((a) => a.getAttribute("href")) }));
+  const pick = (id, v) => { const s = d.getElementById(id); s.value = v; s.dispatchEvent(new Event("change")); };
+  for (const m of [...d.querySelectorAll("#why-m option")].map((o) => o.value)) {
+    pick("why-m", m);
+    for (const b of [...d.querySelectorAll("#why-b option")].map((o) => o.value)) {
+      pick("why-b", b);
+      out[`${m}|${b}`] = read();
+    }
+  }
+  document.getElementById("out").textContent = JSON.stringify(out);
+};
+"""
+
+
+@needs_browser
+def test_every_score_but_the_highest_has_a_cause(tmp_path):
+    """P7b.6 on real data: each pair's rows, each non-top row labelled, links to the guide."""
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, WHY, "#v=1&view=disagree")
+    assert out
+    for pair, rows in out.items():
+        assert len(rows) >= 2, pair
+        assert sum(r["top"] for r in rows) == 1, pair
+        top = max(float(r["score"]) for r in rows)
+        for r in rows:
+            if r["top"]:
+                assert float(r["score"]) == top and not r["links"]
+            else:
+                assert r["causes"] and r["links"], (pair, r)
+                assert all(h.startswith("why.html#") for h in r["links"])
+
+
+@needs_browser
+def test_each_cause_is_named_when_only_that_differs(tmp_path):
+    """One synthetic row per cause, differing from the highest in that field only."""
+    from test_page import Model, Result
+
+    board = next(r for r in DATA["results"] if r.benchmark_id == "swe-bench-verified")
+    other = next(s.id for s in DATA["scaffolds"] if s.id != board.scaffold_id)
+    model = Model.model_validate(
+        {"id": "nums-x", "name": "Nums X", "provider": "x", "open_weights": False}
+    )
+    base = {
+        **board.model_dump(mode="json", exclude_none=True),
+        "model_id": "nums-x",
+        "effort": "high",
+        "reported_by": "independent",
+        "date_reported": "2026-06-01",
+    }
+    variants = {
+        "top": {},
+        "harness": {"scaffold_id": other},
+        "effort": {"effort": "low"},
+        "split": {"split": "lite"},
+        "reporter": {"reported_by": "self"},
+        "date": {"date_reported": "2025-12-01"},
+        "same": {},
+    }
+    rows = [
+        Result.model_validate(
+            {
+                **base,
+                **change,
+                "score": 90.0 - 5 * i,
+                "source_url": f"https://example.org/{name}",
+            }
+        )
+        for i, (name, change) in enumerate(variants.items())
+    ]
+    data = {
+        **DATA,
+        "models": [*DATA["models"], model],
+        "results": [*DATA["results"], *rows],
+    }
+    build(data, tmp_path / "site")
+    hash = "#v=1&view=disagree&dm=nums-x&db=swe-bench-verified"
+    out = drive(tmp_path / "site", tmp_path, WHY, hash)
+    got = {r["score"]: r["causes"] for r in out["nums-x|swe-bench-verified"]}
+    for i, name in enumerate(variants):
+        assert got[f"{90.0 - 5 * i:g}"] == ("" if name == "top" else name), name

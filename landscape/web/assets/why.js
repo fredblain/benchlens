@@ -49,7 +49,7 @@
       el("thead", {}, el("tr", {}, ...cols.map((c) => el("th", { scope: "col" }, COLS[c][0])), el("th", { scope: "col" }, ""))),
       el("tbody", {}, ...sorted.map((r) => el("tr", {},
         ...cols.map((c) => el("td", { class: c === "score" ? "num" : "" }, COLS[c][1](r))),
-        el("td", {}, liveLink(r.model_id, r.benchmark_id, "who reported what")))))));
+        el("td", {}, liveLink(r.model_id, r.benchmark_id, "every score")))))));
   }
 
   const none = () => el("p", { class: "empty" }, "No example in the current data.");

@@ -150,7 +150,13 @@
 <div class="view" id="view-disagree" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>
   <h2 class="view-h">Why do the numbers disagree?</h2>
-  <div id="disagree-body"><p class="empty">Coming in the next step of the rebuild.</p></div>
+  <p class="lead">The same model can get very different scores on the same benchmark. Pick a model and a benchmark to see every score reported for it, and what is different about each one compared with the highest.</p>
+  <div class="row">
+    <label>Model <select id="why-m"></select></label>
+    <label>Benchmark <select id="why-b"></select></label>
+  </div>
+  <div id="why-out" aria-live="polite"></div>
+  <p class="note">Each label links to its part of <a href="why.html">Why rankings disagree</a>. A label says what differs, not which score is right. Dates count when reports are more than three months apart.</p>
 </div>
 <div class="view" id="view-explore" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>

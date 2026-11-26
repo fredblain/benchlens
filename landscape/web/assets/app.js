@@ -2274,8 +2274,90 @@
   }
   for (const tab of ["tier", "task"]) $(`cost-tab-${tab}`).addEventListener("click", () => update((s) => (s.costTab = tab)));
 
+  // ---- P7b.6: why do the numbers disagree -----------------------------------
+  // Every latest score for one model and benchmark; each is compared with the highest and
+  // labelled with what differs, by the rules of the why page (P7.2). Describes, never judges.
+  const CAUSES = {
+    harness: ["harness", "scaffold", "the harness (the agent program around the model) differs"],
+    effort: ["effort", "budget", "the effort or budget setting differs"],
+    split: ["version or split", "split", "the benchmark version, split or metric differs"],
+    reporter: ["reporter", "who", "someone else reported it"],
+    date: ["date", "contamination", "reported more than three months apart"],
+    same: ["same setup, different source", "who", "nothing recorded differs: the sources disagree (D17 shows one)"],
+  };
+  const DATE_GAP_DAYS = 90;
+  function causesOf(r, top) {
+    const out = [];
+    if (r.scaffold_id !== top.scaffold_id) out.push("harness");
+    if ((r.effort || "") !== (top.effort || "")) out.push("effort");
+    if (r.benchmark_version !== top.benchmark_version || (r.split || "") !== (top.split || "") || r.metric !== top.metric || (r.k || "") !== (top.k || "")) out.push("split");
+    if (r.reported_by !== top.reported_by) out.push("reporter");
+    if (Math.abs(Date.parse(r.date_reported) - Date.parse(top.date_reported)) > DATE_GAP_DAYS * DAY) out.push("date");
+    return out.length ? out : ["same"];
+  }
+  function disagreePairs() {
+    const pairs = {};
+    for (const r of data.results) {
+      if (!r.latest || qualityOf(r)) continue;
+      const id = `${r.model_id}|${r.benchmark_id}`;
+      (pairs[id] = pairs[id] || []).push(r);
+    }
+    return Object.values(pairs).filter((l) => l.length >= 2)
+      .map((l) => ({ m: l[0].model_id, b: l[0].benchmark_id, rows: l, sources: new Set(l.map((r) => r.source_url)).size }))
+      .sort((x, y) => y.sources - x.sources || y.rows.length - x.rows.length
+        || models[x.m].name.localeCompare(models[y.m].name) || benchmarks[x.b].name.localeCompare(benchmarks[y.b].name));
+  }
+
+  function renderDisagree() {
+    const pairs = disagreePairs();
+    if (!pairs.length) {
+      $("why-m").replaceChildren(); $("why-b").replaceChildren();
+      $("why-out").replaceChildren(el("p", { class: "empty" }, "No model has two scores on the same benchmark yet."));
+      return;
+    }
+    const m = pairs.some((p) => p.m === state.dm) ? state.dm : pairs[0].m;
+    const forM = pairs.filter((p) => p.m === m);
+    const pair = forM.find((p) => p.b === state.db) || forM[0];
+    fillOptions("why-m", [...new Set(pairs.map((p) => p.m))].sort((x, y) => models[x].name.localeCompare(models[y].name))
+      .map((id) => ({ value: id, label: models[id].name })), m);
+    fillOptions("why-b", forM.map((p) => ({ value: p.b, label: `${benchmarks[p.b].name} (${p.rows.length} scores)` })), pair.b);
+    if (state.view !== "disagree") return;
+
+    const top = pair.rows.reduce((a, r) => (r.score > a.score || (r.score === a.score && r.date_reported > a.date_reported) ? r : a));
+    const rows = pair.rows.slice().sort((x, y) => y.date_reported.localeCompare(x.date_reported) || y.score - x.score);
+    const counts = {};
+    for (const r of rows) if (r !== top) for (const c of causesOf(r, top)) counts[c] = (counts[c] || 0) + 1;
+    const lo = Math.min(...rows.map((r) => r.score));
+    const who = (r) => (r.reported_by === "self" ? "self-reported" : r.reported_by);
+    const chip = (c) => el("a", { class: "cause", href: `why.html#${CAUSES[c][1]}`, "data-cause": c, title: CAUSES[c][2] }, CAUSES[c][0]);
+    const earlier = data.results.filter((r) => !r.latest && r.model_id === m && r.benchmark_id === pair.b && !qualityOf(r)).length;
+    $("why-out").replaceChildren(
+      el("div", { class: "answer", id: "why-sentence" },
+        el("p", {}, `${rows.length} scores for `, el("b", {}, models[m].name), " on ", el("b", {}, benchmarks[pair.b].name),
+          `, from ${lo} to ${top.score} (a gap of ${Math.round((top.score - lo) * 100) / 100} points), from ${pair.sources} source${pair.sources === 1 ? "" : "s"}.`),
+        el("p", { class: "sub" }, `Compared with the highest (${top.score}, ${who(top)}, ${scaffoldName(top)}${top.effort ? `, ${top.effort}` : ""}): `,
+          Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([c, n]) => `${CAUSES[c][0]} in ${n} of ${rows.length - 1}`).join("; "), ".")),
+      el("div", { class: "table-x" }, el("table", { class: "profile", id: "why-table" },
+        el("caption", {}, "Every latest score, newest first; each labelled with what differs from the highest."),
+        el("thead", {}, el("tr", {}, ...["Score", "What differs from the highest", "Reported by", "Harness", "Effort", "Version · split", "Date", "Source"]
+          .map((x) => el("th", { scope: "col" }, x)))),
+        el("tbody", {}, ...rows.map((r) => el("tr", { class: r === top ? "top" : "", "data-causes": r === top ? "" : causesOf(r, top).join(",") },
+          el("td", { class: "nowrap" }, String(r.score)),
+          el("td", {}, ...(r === top ? [el("b", {}, "the highest")] : causesOf(r, top).flatMap((c, i) => [i ? " " : "", chip(c)]))),
+          el("td", { class: "nowrap" }, who(r)),
+          el("td", {}, scaffoldName(r)),
+          el("td", {}, r.effort || el("span", { class: "muted" }, "not stated")),
+          el("td", {}, [r.benchmark_version !== "unversioned" ? r.benchmark_version : null, r.split, r.metric !== benchmarks[pair.b].primary_metric ? metricName(r.metric) : null].filter(Boolean).join(" · ") || el("span", { class: "muted" }, "—")),
+          el("td", { class: "nowrap" }, r.date_reported),
+          el("td", {}, el("a", { href: r.source_url }, host(r.source_url)))))))),
+      earlier ? el("p", { class: "note" }, `${earlier} earlier score${earlier === 1 ? " was" : "s were"} replaced by newer ones from the same source; Explore's “Who reported what” lists them.`) : "");
+  }
+  $("why-m").addEventListener("change", (e) => update((s) => { s.dm = e.target.value; s.db = ""; }));
+  $("why-b").addEventListener("change", (e) => update((s) => (s.db = e.target.value)));
+
   function render() {
     renderViews();
+    renderDisagree();
     renderCostView();
     renderCompare();
     renderFit();

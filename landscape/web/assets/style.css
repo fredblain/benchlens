@@ -366,3 +366,8 @@ details.req-group > summary { cursor: pointer; font-weight: 600; margin-top: 0.7
 .tabs button { border: 1px solid transparent; border-bottom: 0; border-radius: 3px 3px 0 0; background: none; padding: 0.35rem 0.8rem; cursor: pointer; color: var(--muted); }
 .tabs button[aria-selected="true"] { border-color: var(--grid); background: var(--surface); color: var(--ink); font-weight: 600; margin-bottom: -1px; }
 .tabs button:focus-visible { outline: 3px solid var(--bar); outline-offset: 2px; }
+/* P7b.6: disagree view */
+a.cause { display: inline-block; font-size: 0.8rem; padding: 0.05rem 0.45rem; border: 1px solid var(--grid); border-radius: 999px; color: var(--ink); text-decoration: none; margin: 0.1rem 0; }
+a.cause:hover { border-color: var(--bar); }
+a.cause:focus-visible { outline: 3px solid var(--bar); outline-offset: 2px; }
+#why-table tr.top td { font-weight: 600; }

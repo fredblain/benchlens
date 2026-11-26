@@ -42,10 +42,12 @@
   const scaffoldName = (id) => (scaffolds[id] ? scaffolds[id].name : id);
   const benchName = (id) => (benchmarks[id] ? benchmarks[id].name : id);
   const WHO = { self: "self-reported", maintainer: "benchmark maintainer", independent: "independent group" };
-  // A link into the live page, for a model and optionally the "Who reported what" view.
+  // A link into the live page: every score for a model on a benchmark ("Why do the numbers
+  // disagree?", P7b.6), or the model in Explore.
   const liveLink = (modelId, benchId, text) => {
-    const q = [`all=1`, `m=${encodeURIComponent(modelId)}`];
-    if (benchId) q.push(`db=${encodeURIComponent(benchId)}`, `dm=${encodeURIComponent(modelId)}`);
+    const q = benchId
+      ? [`v=1`, `view=disagree`, `db=${encodeURIComponent(benchId)}`, `dm=${encodeURIComponent(modelId)}`]
+      : [`v=1`, `view=explore`, `all=1`, `m=${encodeURIComponent(modelId)}`];
     return el("a", { href: `index.html#${q.join("&")}` }, text || "open in the landscape");
   };
 
