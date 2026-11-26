@@ -2467,5 +2467,10 @@
     $(id).addEventListener(event, (e) => update((s) => (s.req[key] = read(e))));
   } // a pasted link, or back/forward
 
+  // Explore: each section card gets a way back to the index (P7b.7 follow-up)
+  for (const sec of document.querySelectorAll("#view-explore section[id]")) {
+    sec.append(el("a", { class: "to-index", href: "#explore-index", "data-section": "explore-index" }, "↑ Index"));
+  }
+
   applyHash();
 })();

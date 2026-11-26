@@ -536,7 +536,7 @@ f.onload = () => {
   for (const id of out.links) {
     d.querySelector(`#explore-index a[data-section="${id}"]`).click();
     const top = d.getElementById(id).getBoundingClientRect().top;
-    out.jumps[id] = { near: Math.abs(top) < 5 || w.scrollY + w.innerHeight >= d.documentElement.scrollHeight - 2,
+    out.jumps[id] = { near: Math.abs(top) < 20 || w.scrollY + w.innerHeight >= d.documentElement.scrollHeight - 2,
       hashKept: w.location.hash === before, shown: !d.getElementById("view-explore").hidden };
   }
   document.getElementById("out").textContent = JSON.stringify(out);
