@@ -34,7 +34,17 @@
     rank: DEFAULT_RANK, // "family:<id>", "benchmark:<id>" or "mean"
     scaffold: "",
   });
+  // D22: question-first. "start" is the question list; "explore" is the full page.
+  const VIEWS = ["start", "smallest", "fit", "compare", "cost", "disagree", "explore"];
+  const QUESTIONS = [
+    ["smallest", "Find", "What is the smallest model that is good enough for coding?", "Pick the kind of work and how good it must be; get the smallest model that clears the bar."],
+    ["fit", "Find", "Which models fit my setup and budget?", "Your own machine or a service, memory, monthly budget, licence and data region."],
+    ["compare", "Compare", "How do models compare on a kind of work?", "Bug fixing, feature work, building from a spec, terminal tasks, data and ML."],
+    ["cost", "Compare", "What does it cost?", "Free to run yourself, a subscription you already have, or pay per use."],
+    ["disagree", "Understand", "Why do the numbers disagree?", "The same model can score very differently. See who reported what, and why."],
+  ];
   const defaultState = () => ({
+    view: "start",
     preset: watch.default_preset,
     models: new Set(watch.presets[watch.default_preset].models),
     showAll: false,
@@ -122,6 +132,8 @@
     if (r.have.size) put("have", list(r.have));
     if (r.rank !== dr.rank) put("rank", r.rank);
     if (r.scaffold) put("scaf", r.scaffold);
+    // a link with settings but no view opens Explore, so name the view whenever anything is set
+    if (s.view !== "start" || out.length) out.unshift(`view=${s.view}`);
     return out.length ? [`v=${HASH_VERSION}`, ...out].join("&") : "";
   }
 
@@ -131,6 +143,11 @@
     const f = s.filters;
     const q = new URLSearchParams(hash.replace(/^#/, ""));
     const dropped = { model: [], family: [], value: [] };
+    // P7b.1: links made before the question views (no "view") open the full page
+    if (q.has("view")) {
+      if (VIEWS.includes(q.get("view"))) s.view = q.get("view");
+      else dropped.value.push(`view "${q.get("view")}"`);
+    } else if ([...q.keys()].length) s.view = "explore";
     const known = (key) => new Set(data.benchmarks.map((b) => b[key]).filter(Boolean));
     const langs = new Set(data.benchmarks.flatMap((b) => (b.languages && b.languages.length ? b.languages : ["not stated"])));
     if (q.has("p")) {
@@ -1762,7 +1779,34 @@
     $("canonical-only").checked = state.canonicalOnly;
   }
 
+  // ---- views (P7b.1, D22) ------------------------------------------------
+  function renderViews() {
+    for (const v of VIEWS) $(`view-${v}`).hidden = state.view !== v;
+    if (!$("questions").children.length) {
+      $("questions").replaceChildren(...QUESTIONS.map(([id, tag, q, d]) =>
+        el("button", { type: "button", class: "q", "data-view": id },
+          el("span", { class: "tag" }, tag), el("b", {}, q), el("span", { class: "d" }, d))));
+    }
+  }
+  // A change of view is a new browser history entry, so Back returns to the question list.
+  function go(view) {
+    if (!VIEWS.includes(view) || view === state.view) return;
+    state.view = view;
+    render();
+    const h = toHash(state);
+    history.pushState(null, "", h ? `#${h}` : location.pathname + location.search);
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-view]");
+    if (!t) return;
+    e.preventDefault();
+    go(t.dataset.view);
+  });
+  window.addEventListener("popstate", applyHash);
+
   function render() {
+    renderViews();
     renderControls();
     renderSummary();
     renderSystems();

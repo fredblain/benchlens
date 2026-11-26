@@ -30,6 +30,40 @@
   </nav>
 </header>
 
+<!-- D22: question-first. One view at a time; the hash key "view" picks it (P7b.1). -->
+<div class="view" id="view-start">
+  <p class="purpose">Public benchmark results for coding agents, to help you pick a model and understand the numbers.</p>
+  <div class="questions" id="questions"></div>
+  <p class="explore-link">Looking for something else? <a href="#view=explore" data-view="explore">Explore everything</a>: every table, chart and filter on one page.</p>
+</div>
+<div class="view" id="view-smallest" hidden>
+  <button type="button" class="back" data-view="start">← All questions</button>
+  <h2 class="view-h">What is the smallest model that is good enough for coding?</h2>
+  <div id="smallest-body"><p class="empty">Coming in the next step of the rebuild.</p></div>
+</div>
+<div class="view" id="view-fit" hidden>
+  <button type="button" class="back" data-view="start">← All questions</button>
+  <h2 class="view-h">Which models fit my setup and budget?</h2>
+  <div id="fit-body"><p class="empty">Coming in the next step of the rebuild.</p></div>
+</div>
+<div class="view" id="view-compare" hidden>
+  <button type="button" class="back" data-view="start">← All questions</button>
+  <h2 class="view-h">How do models compare on a kind of work?</h2>
+  <div id="compare-body"><p class="empty">Coming in the next step of the rebuild.</p></div>
+</div>
+<div class="view" id="view-cost" hidden>
+  <button type="button" class="back" data-view="start">← All questions</button>
+  <h2 class="view-h">What does it cost?</h2>
+  <div id="cost-body"><p class="empty">Coming in the next step of the rebuild.</p></div>
+</div>
+<div class="view" id="view-disagree" hidden>
+  <button type="button" class="back" data-view="start">← All questions</button>
+  <h2 class="view-h">Why do the numbers disagree?</h2>
+  <div id="disagree-body"><p class="empty">Coming in the next step of the rebuild.</p></div>
+</div>
+<div class="view" id="view-explore" hidden>
+  <button type="button" class="back" data-view="start">← All questions</button>
+
 <div class="panel">
   <section id="systems" aria-labelledby="systems-h">
     <h2 id="systems-h">Systems</h2>
@@ -205,6 +239,7 @@
   <div id="changes"></div>
   <div id="lectures"></div>
 </section>
+</div><!-- /view-explore -->
 </div>
 <script src="assets/vendor/chart.umd.min.js"></script>
 <script src="data.js"></script>

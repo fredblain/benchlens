@@ -8,3 +8,4 @@
 2026-11-26 12:06 update (no fetch) · proposed 127 (122 new result, 4 new access, 1 metadata change) · held 206 names · conflicts 0 · failures: parse hf-deepseek-r1 (0 rows, had 2: layout may have changed; previous candidates kept)
 2026-11-26 12:10 accept · accepted 99, rejected 0 · data: changelog.yaml, results.jsonl
 2026-11-26 12:15 update (no fetch) · proposed 59 (23 new result, 3 changed score, 4 new access, 29 metadata change) · held 206 names · conflicts 0 · failures: none
+2026-11-26 12:29 accept · accepted 0, rejected 0 · data: none changed
