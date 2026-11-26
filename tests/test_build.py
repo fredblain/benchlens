@@ -10,17 +10,10 @@ DATA = load_and_validate(Path("data"), Path("sources.yaml"))[0]
 
 def test_build_writes_site_with_identical_json_and_js(tmp_path):
     files = build(DATA, tmp_path / "site")
-    assert set(files) == {
-        "index.html",
-        "assets/app.js",
-        "assets/style.css",
-        "assets/fonts/PublicSans-Variable.ttf",
-        "assets/fonts/OFL.txt",
-        "assets/vendor/chart.umd.min.js",
-        "assets/vendor/CHART-LICENSE.txt",
-        "data.json",
-        "data.js",
-    }
+    web = Path("landscape/web")
+    copied = {str(p.relative_to(web)) for p in web.rglob("*") if p.is_file()}
+    assert set(files) == copied | {"data.json", "data.js"}  # every page and asset
+    assert {"index.html", "assets/app.js", "assets/vendor/chart.umd.min.js"} <= copied
     js = (tmp_path / "site" / "data.js").read_text()
     assert js.startswith("window.LANDSCAPE = ") and js.endswith(";\n")
     from_js = json.loads(js.removeprefix("window.LANDSCAPE = ").removesuffix(";\n"))

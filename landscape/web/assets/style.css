@@ -263,3 +263,25 @@ html[data-charts="off"] .cq-box { display: none; }
 ul.caveats { margin: 0; padding-left: 1.1rem; }
 ul.caveats li { margin: 0.1rem 0; }
 .spec dd.small { font-size: 0.8rem; }
+
+/* Phase 7 guide pages and site nav */
+nav.site { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.875rem; padding-top: 0.25rem; border-top: 1px solid var(--grid); }
+nav.site a { color: var(--muted); text-decoration: none; padding: 0.2rem 0; }
+nav.site a:hover, nav.site a:focus-visible { color: var(--ink); text-decoration: underline; }
+nav.site a[aria-current="page"] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--bar); }
+.guide main { max-width: 52rem; }
+.guide main > section { margin-top: 2rem; }
+.guide main > section > p { line-height: 1.55; }
+table.example caption { caption-side: top; text-align: left; font-size: 0.8rem; color: var(--muted); padding-bottom: 0.35rem; }
+table.example td { white-space: nowrap; }
+table.example td.num { font-variant-numeric: tabular-nums; }
+p.gap { font-size: 0.8rem; color: var(--muted); margin: 0.35rem 0 0; }
+@media (max-width: 700px) {
+  /* P7.2: example tables stay real tables and scroll sideways, like table.profile */
+  table.example { display: table; }
+  table.example thead { display: table-header-group; }
+  table.example tbody { display: table-row-group; }
+  table.example tr { display: table-row; border: 0; padding: 0; }
+  table.example th, table.example td { display: table-cell; }
+  table.example caption { display: table-caption; position: sticky; left: 0; max-width: calc(100vw - 2.5rem); white-space: normal; }
+}
