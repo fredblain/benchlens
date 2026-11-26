@@ -11,6 +11,23 @@
   contamination_resistant: false
   horizon: multi-step
   interaction: autonomous
+  explainer:
+    summary: The agent gets a real GitHub issue and the code of the Python project it was filed against, and must edit the
+      code so the issue is fixed. Hidden unit tests then check that the issue is solved and that nothing else broke.
+    example: The authors give as a typical good task a SymPy (maths library) bug report in which one function crashes with
+      an UnboundLocalError (a variable used before it is set); the agent must find the cause and fix it.
+    score_means: A score of 60% means the agent's change passed all the hidden tests on about 300 of the 500 tasks.
+    caveats:
+    - 'Contamination: the tasks come from public repositories and pull requests, so models may have seen the fixes during
+      training.'
+    - It is a 500-task subset of SWE-bench that professional developers checked for clear issues and fair tests, after many
+      original tasks were found to reject valid fixes.
+    - Scores depend strongly on the harness (scaffold) and its version, so results run with different harnesses are not directly
+      comparable.
+    sources:
+    - https://www.swebench.com/verified.html
+    - https://openai.com/index/introducing-swe-bench-verified/
+    checked: '2026-11-26'
 - id: swe-bench-pro
   name: SWE-Bench Pro
   family: issue-resolution
@@ -24,6 +41,24 @@
   contamination_resistant: true
   horizon: multi-step
   interaction: autonomous
+  explainer:
+    summary: The agent gets a code repository and a written problem statement and must change the code; tasks are larger than
+      SWE-bench's, often need edits across several files, and range from bug fixes and new features to optimisations, security
+      updates and interface changes. A task counts as resolved only if the new tests pass and the existing tests still pass.
+    example: A typical task is a feature described in a requirements brief written by professional engineers, to be implemented
+      in a Go, Python, JavaScript or TypeScript project.
+    score_means: A score of 25% on the public set means the agent resolved about 183 of its 731 tasks.
+    caveats:
+    - 'Contamination resistance: the public tasks come from repositories under strong copyleft licences (such as GPL), and
+      two further sets (858 and 276 tasks) are kept private; this makes training on them less likely, but it has not been
+      measured.'
+    - Only the 731-task public set has public results; the full benchmark has 1,865 tasks.
+    - Leaderboard rows were run with different harnesses and budgets (for example 50 turns with a cost cap, or 250 turns uncapped),
+      which affects scores.
+    sources:
+    - https://labs.scale.com/leaderboard/swe_bench_pro_public
+    - https://arxiv.org/abs/2509.16941
+    checked: '2026-11-26'
 - id: terminal-bench-4-1
   name: Terminal-Bench 4.1
   family: terminal-environment
@@ -36,6 +71,24 @@
   contamination_resistant: false
   horizon: multi-step
   interaction: autonomous
+  explainer:
+    summary: The agent works in a terminal inside a container and must complete a practical task, such as building software,
+      configuring a system or producing a file; a separate checker then verifies the result. Some tasks need a GPU, and each
+      has a time limit of 8 hours.
+    example: One task asks the agent to compose music in the style of Bach that follows a set of harmony rules; another asks
+      for a 3D model in FreeCAD that matches a given drawing.
+    score_means: A score of 50% means the agent's work passed the checks on half of the tasks (the resolution rate, published
+      with a 95% confidence interval).
+    caveats:
+    - 'Version changes: Terminal-Bench is updated continuously (1.0, 2.0, 2.1, 3.0, 4.0, 4.1); version 4.1 regraded 4.0 runs
+      with stricter checkers, so scores from different versions are not comparable.'
+    - 'Saturation: tasks that the latest models always solve, and tasks with public solutions, are removed between versions.'
+    - The leaderboard mixes different agent tools (harnesses), which changes scores for the same model.
+    sources:
+    - https://www.tbench.ai/
+    - https://www.tbench.ai/news/terminal-bench-4-1
+    - https://www.tbench.ai/news/terminal-bench-4-0
+    checked: '2026-11-26'
 - id: commit0
   name: Commit0
   family: build-from-spec
@@ -50,6 +103,25 @@
   contamination_resistant: false
   horizon: long-horizon
   interaction: autonomous
+  explainer:
+    summary: The agent gets a Python library's repository with the function bodies removed, the library's documentation as
+      a specification, and its unit tests, and must write the library back from scratch. It is graded by the share of the
+      library's unit tests that pass.
+    example: 'One library is TinyDB, a small document database: the agent must re-implement its functions so that its 201
+      unit tests pass.'
+    score_means: A score of 20% means the agent's code passed about a fifth of the libraries' unit tests; it does not mean
+      a fifth of the libraries were fully rebuilt.
+    caveats:
+    - 'Contamination: the libraries are public, so models may have seen their code; the authors found memorisation was not
+      a major factor at the low scores they measured.'
+    - 'Size: the paper lists 54 libraries (16 in the "lite" split), while the project''s current README lists 57, so check
+      which split a score uses.'
+    - Only libraries with high test coverage were chosen, but unit tests cannot check every behaviour.
+    sources:
+    - https://commit-0.github.io/
+    - https://arxiv.org/abs/2412.01769
+    - https://github.com/commit-0/commit0
+    checked: '2026-11-26'
 - id: fea-bench
   name: FEA-Bench
   family: feature-evolution
@@ -65,6 +137,21 @@
   contamination_resistant: false
   horizon: multi-step
   interaction: autonomous
+  explainer:
+    summary: The agent gets a Python repository, a feature request taken from a real pull request, and the names and documentation
+      of the new functions and classes to add, and must implement the feature. A task counts as resolved only if all of the
+      pull request's unit tests pass.
+    example: 'A typical task is a pull request that added new functions to a popular Python package: the agent sees the request
+      and the new functions'' signatures and must write them and any other changes the feature needs.'
+    score_means: A score of 10% means the agent resolved about 140 of the 1,401 tasks, which come from 83 repositories.
+    caveats:
+    - 'Contamination: the tasks come from public pull requests; the benchmark''s pages do not report a contamination check.'
+    - There is also a 200-task "lite" subset, so check which set a score uses.
+    - 'The full dataset is not released as is: parts must be rebuilt from GitHub, which can make runs differ.'
+    sources:
+    - https://github.com/microsoft/FEA-Bench
+    - https://arxiv.org/abs/2503.06680
+    checked: '2026-11-26'
 - id: mle-bench
   name: MLE-bench
   family: data-ml-science
@@ -78,3 +165,22 @@
   contamination_resistant: false
   horizon: long-horizon
   interaction: autonomous
+  explainer:
+    summary: The agent gets a Kaggle machine-learning competition, with its description and data, and must prepare the data,
+      train models and submit a file of predictions. The submission is scored with the competition's own metric and compared
+      with the human results on Kaggle's leaderboard.
+    example: 'One competition, aerial cactus identification, is an image-classification task: the agent must train a model
+      on labelled photos and submit its predictions as a CSV file.'
+    score_means: A medal rate of 15% means the agent's submission was good enough for at least a Kaggle bronze medal in about
+      11 of the 75 competitions.
+    caveats:
+    - 'Contamination: the competitions are public, so models may have seen them during training; the authors studied this
+      effect, and runs are checked for plagiarism and rule violations.'
+    - Kaggle's hidden test sets are not available, so each competition's public data is split again into new training and
+      test sets.
+    - 'Version changes: a v2 is announced to fix known problems in some competitions, and the leaderboard is not taking new
+      submissions for now.'
+    sources:
+    - https://github.com/openai/mle-bench
+    - https://arxiv.org/abs/2410.07095
+    checked: '2026-11-26'

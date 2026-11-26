@@ -50,6 +50,17 @@ class Family(Entity):
     on_radar: bool = True
 
 
+class Explainer(Strict):
+    """Plain-words explainer for one benchmark (P7.1), checked against its sources."""
+
+    summary: str = Field(min_length=1)  # what the agent must do, how it's graded
+    example: str = Field(min_length=1)  # one task, in plain words
+    score_means: str = Field(min_length=1)  # what a score of X% means
+    caveats: list[str] = Field(min_length=1, max_length=3)
+    sources: list[HttpUrl] = Field(min_length=1)  # every statement is on one of these
+    checked: date
+
+
 class Benchmark(Entity):
     name: str
     family: Id
@@ -60,7 +71,7 @@ class Benchmark(Entity):
     status: Literal["active", "saturating", "archived"]
     successor_of: Id | None = None
     homepage: HttpUrl
-    explainer: str = ""
+    explainer: Explainer | None = None  # P7.1; required for active benchmarks
     suite: str | None = None
     tags: list[str] = []
     lineage: str
@@ -301,6 +312,9 @@ def _check_refs(data: dict[str, list], errors: list[str]) -> None:
         ids("models"),
         ids("scaffolds"),
     )
+    for b in data["benchmarks"]:  # P7.1: every active benchmark is explained
+        if b.status == "active" and b.explainer is None:
+            errors.append(f"benchmarks.yaml: entry {b.id}: explainer: missing (P7.1)")
     orders = [f.axis_order for f in data["families"]]
     for f in data["families"]:
         if orders.count(f.axis_order) > 1:

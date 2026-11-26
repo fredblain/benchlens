@@ -180,7 +180,8 @@ def test_conflict_note_and_reliability_column(tmp_path):
 
 
 LABELS = [
-    "Family", "A task", "Size", "Graded by", "Built as", "Primary metric",
+    "Family", "What it asks", "Example", "A score means", "Caveats", "Checked against",
+    "Size", "Graded by", "Built as", "Primary metric",
     "Status", "Lineage", "Top systems", "Results", "Homepage",
 ]  # fmt: skip
 
@@ -1112,3 +1113,28 @@ def test_changelog_groups_dates_and_folds_older(tmp_path):
     assert "Show older (2 dates)" in older
     assert f'href="#all=1&amp;m={model.id}"' in changes
     assert f'aria-label="Show {model.name} in all views"' in changes
+
+
+def test_cards_show_explainers_and_fallback(tmp_path):
+    """P7.1: explained benchmarks show the five parts; others keep the family fallback."""
+    bench = DATA["benchmarks"][0]
+    bare = type(bench).model_validate(
+        {
+            **bench.model_dump(mode="json", exclude_none=True, exclude={"explainer"}),
+            "id": "bare-bench",
+            "name": "Bare Bench",
+            "lineage": "bare-bench",
+            "status": "archived",
+            "aliases": [],
+        }
+    )
+    build(DATA | {"benchmarks": [*DATA["benchmarks"], bare]}, tmp_path / "site")
+    dom = chromium("--dump-dom", (tmp_path / "site" / "index.html").as_uri())
+    card = dom.split(f'id="bench-{bench.id}"')[1].split("</article>")[0]
+    x = bench.explainer
+    for text in (x.summary, x.example, x.score_means, *x.caveats):
+        assert text in card
+    assert card.count("<li>") >= len(x.caveats)
+    assert str(x.checked) in card
+    other = dom.split('id="bench-bare-bench"')[1].split("</article>")[0]
+    assert "benchmark explainer to come" in other

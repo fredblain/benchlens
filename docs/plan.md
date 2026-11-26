@@ -244,7 +244,7 @@ Phase 6 wraps Phases 2–4 into one command you run by hand every week or two. A
 
 Phase 7 makes the page a documentation resource: what each benchmark measures, why scores disagree, and how to read the requirements and cost views. No exercises (D12).
 
-- [ ] **P7.1 Benchmark explainers.** Confirm the format per benchmark: 3–5 sentences, one example task described in plain words, what a score of X% means, known caveats (contamination, saturation, version changes). Written and checked in Claude chat, stored in `data/benchmarks.yaml`. Done when: every active benchmark has one.
+- [x] **P7.1 Benchmark explainers.** Confirm the format per benchmark: 3–5 sentences, one example task described in plain words, what a score of X% means, known caveats (contamination, saturation, version changes). Written and checked in Claude chat, stored in `data/benchmarks.yaml`. Done when: every active benchmark has one.
 - [ ] **P7.2 "Why rankings disagree" page.** Confirm the structure: one section per cause (scaffold, version or split, budget, who reported it, date and contamination), each illustrated with a live example drawn from the data. Done when: each section shows a real case from the data.
 - [ ] **P7.3 Glossary.** Confirm the terms: scaffold, harness, pass@k, resolve rate, contamination, saturation, effort setting. Done when: terms on the page link to the glossary.
 - [ ] **P7.4 Lecture snapshots.** Confirm: a frozen, dated snapshot of the page for a given course week, so lecture slides refer to fixed numbers. Done when: `landscape snapshot 2027-W06` produces a static copy.

@@ -1606,8 +1606,7 @@
       el("h3", {}, swatch(b.family), b.name, version, " ", here(b.id)),
       el("dl", { class: "spec" },
         el("dt", {}, "Family"), el("dd", {}, fam.name),
-        el("dt", {}, "A task"), el("dd", {}, b.explainer ||
-          [fam.description, el("span", { class: "muted" }, " (family description; benchmark explainer to come)")]),
+        ...explainerRows(b, fam),
         el("dt", {}, "Size"), el("dd", {}, size),
         el("dt", {}, "Graded by"), el("dd", {}, GRADING[b.grading] || b.grading),
         el("dt", {}, "Built as"), el("dd", {}, built),
@@ -1620,6 +1619,24 @@
         el("dt", {}, "Results"), el("dd", {}, `${rows.length} result${rows.length === 1 ? "" : "s"} from ${sources} source${sources === 1 ? "" : "s"} `,
           rows.length ? show : null),
         el("dt", {}, "Homepage"), el("dd", {}, el("a", { href: b.homepage }, host(b.homepage)))));
+  }
+
+  // P7.1: summary and one example task, what a score means, caveats, sources
+  function explainerRows(b, fam) {
+    const x = b.explainer;
+    if (!x) {
+      return [el("dt", {}, "A task"), el("dd", {},
+        fam.description, el("span", { class: "muted" }, " (family description; benchmark explainer to come)"))];
+    }
+    return [
+      el("dt", {}, "What it asks"), el("dd", {}, x.summary),
+      el("dt", {}, "Example"), el("dd", {}, x.example),
+      el("dt", {}, "A score means"), el("dd", {}, x.score_means),
+      el("dt", {}, "Caveats"), el("dd", {}, el("ul", { class: "caveats" }, ...x.caveats.map((c) => el("li", {}, c)))),
+      el("dt", {}, "Checked against"), el("dd", { class: "small" },
+        ...x.sources.flatMap((u, i) => [i ? " · " : null, el("a", { href: u }, host(u))].filter(Boolean)),
+        el("span", { class: "muted" }, ` (${x.checked})`)),
+    ];
   }
 
   function renderDirectory() {

@@ -27,6 +27,14 @@ SAMPLE = {
             "grading": "tests",
             "status": "active",
             "homepage": "https://example.org/bench",
+            "explainer": {
+                "summary": "The agent fixes an issue; tests check it.",
+                "example": "One task fixes a crash.",
+                "score_means": "50% means half the tasks were fixed.",
+                "caveats": ["Tasks are public."],
+                "sources": ["https://example.org/bench"],
+                "checked": "2026-11-26",
+            },
             "lineage": "example-bench",
             "primary_metric": "resolve_rate",
             "contamination_resistant": False,
@@ -153,3 +161,25 @@ def test_duplicate_result_fails(tmp_path):
 def test_same_source_new_date_is_a_new_row(tmp_path):
     later = {**RESULT, "date_reported": "2026-11-20", "score": 52.0}
     assert errors_for(tmp_path, {**SAMPLE, "results": [RESULT, later]}) == []
+
+
+def test_active_benchmark_needs_an_explainer(tmp_path):
+    """P7.1: validate fails an active benchmark without an explainer."""
+    import copy
+
+    sample = copy.deepcopy(SAMPLE)
+    del sample["benchmarks"][0]["explainer"]
+    errors = errors_for(tmp_path, sample)
+    assert any("explainer: missing" in e for e in errors)
+    sample["benchmarks"][0]["status"] = "archived"
+    assert not any("explainer" in e for e in errors_for(tmp_path, sample))
+
+
+def test_explainer_needs_a_source_and_a_caveat(tmp_path):
+    import copy
+
+    sample = copy.deepcopy(SAMPLE)
+    sample["benchmarks"][0]["explainer"]["sources"] = []
+    sample["benchmarks"][0]["explainer"]["caveats"] = []
+    errors = " ".join(errors_for(tmp_path, sample))
+    assert "explainer.sources" in errors and "explainer.caveats" in errors
