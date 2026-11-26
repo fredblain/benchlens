@@ -39,7 +39,31 @@
 <div class="view" id="view-smallest" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>
   <h2 class="view-h">What is the smallest model that is good enough for coding?</h2>
-  <div id="smallest-body"><p class="empty">Coming in the next step of the rebuild.</p></div>
+  <p class="lead">Pick the kind of work and how good it has to be. You get the smallest model that clears the bar, with the evidence behind it.</p>
+  <div class="step">
+    <span class="step-label" id="sm-fam-label">1. What kind of coding work?</span>
+    <p class="hint">Each kind of work has its own benchmarks. Pick the one closest to what you will use the assistant for.</p>
+    <div class="chips" id="sm-fam" role="group" aria-labelledby="sm-fam-label"></div>
+  </div>
+  <div class="step">
+    <label class="step-label" for="sm-bar">2. How good is good enough? <span id="sm-bar-val"></span></label>
+    <p class="hint">As a share of the best score any tracked model reached on those benchmarks: 100% means as good as the best.</p>
+    <input type="range" id="sm-bar" min="30" max="100" step="5" value="80">
+  </div>
+  <div class="step">
+    <span class="step-label">3. What else matters?</span>
+    <div class="row">
+      <label><input type="checkbox" id="sm-open" checked> I want to run it myself (open weights)</label>
+      <label>Size means <select id="sm-size"><option value="total">all parameters (the memory it needs)</option><option value="active">active parameters (its speed)</option></select></label>
+    </div>
+  </div>
+  <div id="sm-answer" aria-live="polite"></div>
+  <div class="profiles sm-out">
+    <div class="radar-box cq-box" id="sm-chart"></div>
+    <div class="table-x" id="sm-table"></div>
+  </div>
+  <p class="note" id="sm-left"></p>
+  <p class="note">Each model's score uses its best reported setup on each benchmark, so the harness can differ from model to model (<a href="why.html#scaffold">why that matters</a>). Self-reported scores are marked.</p>
 </div>
 <div class="view" id="view-fit" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>

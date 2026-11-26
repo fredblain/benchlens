@@ -65,3 +65,90 @@ def test_old_links_open_explore_with_their_state(tmp_path):
     assert "view=explore" in out["hash"]  # the cleaned link names the view
     out = drive(tmp_path / "site", tmp_path, OLD, "#v=1&view=nope")
     assert out["shown"] == ["view-start"]  # an unknown view is dropped
+
+
+def reference_smallest(fam_id, bar, open_only=True, by="params_total"):
+    """Python reference for P7b.2: model-level D5 shares, smallest clearing the bar."""
+    from landscape.build import site_data
+
+    site = site_data(DATA)
+    benches = {
+        b["id"]: b
+        for b in site["benchmarks"]
+        if b["family"] == fam_id and b["status"] == "active" and not b["succeeded_by"]
+    }
+    rows = [
+        r
+        for r in site["results"]
+        if r["latest"]
+        and r["canonical"]
+        and r["benchmark_id"] in benches
+        and r["metric"] == benches[r["benchmark_id"]]["primary_metric"]
+    ]
+    best = {
+        b: max(r["score"] for r in rows if r["benchmark_id"] == b)
+        for b in {r["benchmark_id"] for r in rows}
+    }
+    out = []
+    for m in DATA["models"]:
+        mine = {}
+        for r in rows:
+            if r["model_id"] == m.id:
+                mine[r["benchmark_id"]] = max(
+                    mine.get(r["benchmark_id"], 0), r["score"]
+                )
+        if not mine or (open_only and not m.open_weights) or not getattr(m, by):
+            continue
+        share = sum(v / best[b] for b, v in mine.items()) / len(mine)
+        if share * 100 >= bar - 1e-9:
+            out.append((getattr(m, by), m.name, m.id))
+    return min(out)[2] if out else ""
+
+
+GRID = """
+const f = document.getElementById("f");
+f.onload = () => {
+  const d = f.contentDocument, out = {};
+  const fams = [...d.querySelectorAll("#sm-fam button.chip")].map((b) => b.dataset.fam);
+  for (const fam of fams) {
+    d.querySelector(`#sm-fam [data-fam="${fam}"]`).click();
+    for (const bar of [50, 70, 80, 90]) {
+      const s = d.getElementById("sm-bar");
+      s.value = String(bar);
+      s.dispatchEvent(new Event("input"));
+      const a = d.getElementById("sm-sentence");
+      out[`${fam}|${bar}`] = { model: a.dataset.model, text: a.textContent,
+        summary: (d.getElementById("sm-summary") || {}).textContent || "" };
+    }
+  }
+  document.getElementById("out").textContent = JSON.stringify(out);
+};
+"""
+
+
+@needs_browser
+def test_smallest_matches_the_python_reference(tmp_path):
+    """P7b.2: for every kind of work and bar, the page names the same model."""
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, GRID, "#v=1&view=smallest")
+    assert len(out) >= 4 * 4
+    for k, v in out.items():
+        fam, bar = k.split("|")
+        assert v["model"] == reference_smallest(fam, int(bar)), (k, v["text"])
+        if v["model"]:
+            assert v["text"].startswith("The smallest open-weights model")
+            assert "Filled points clear your bar" in v["summary"]
+        else:
+            assert v["text"].startswith("No open-weights model")
+
+
+@needs_browser
+def test_smallest_starts_empty_until_a_kind_of_work_is_picked(tmp_path):
+    from test_page import chromium
+
+    build(DATA, tmp_path / "site")
+    dom = chromium(
+        "--dump-dom", (tmp_path / "site" / "index.html").as_uri() + "#v=1&view=smallest"
+    )
+    assert "Pick a kind of coding work above" in dom
+    assert 'aria-pressed="true"' not in dom.split('id="sm-fam"')[1].split("</div>")[0]

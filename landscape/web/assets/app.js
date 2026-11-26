@@ -45,6 +45,10 @@
   ];
   const defaultState = () => ({
     view: "start",
+    sm: "", // P7b.2: kind of work (family id); chosen by the user, never defaulted (D22)
+    bar: 80, // share of the best tracked score that counts as good enough (%)
+    smOpen: true, // only models with open weights
+    smSize: "total", // "total" or "active" parameters
     preset: watch.default_preset,
     models: new Set(watch.presets[watch.default_preset].models),
     showAll: false,
@@ -133,6 +137,10 @@
     if (r.rank !== dr.rank) put("rank", r.rank);
     if (r.scaffold) put("scaf", r.scaffold);
     // a link with settings but no view opens Explore, so name the view whenever anything is set
+    if (s.sm) put("sm", s.sm);
+    if (s.bar !== d.bar) put("bar", s.bar);
+    if (!s.smOpen) put("smo", "0");
+    if (s.smSize !== d.smSize) put("sms", s.smSize);
     if (s.view !== "start" || out.length) out.unshift(`view=${s.view}`);
     return out.length ? [`v=${HASH_VERSION}`, ...out].join("&") : "";
   }
@@ -148,6 +156,13 @@
       if (VIEWS.includes(q.get("view"))) s.view = q.get("view");
       else dropped.value.push(`view "${q.get("view")}"`);
     } else if ([...q.keys()].length) s.view = "explore";
+    if (q.has("sm")) (families[q.get("sm")] ? (s.sm = q.get("sm")) : dropped.family.push(q.get("sm")));
+    if (q.has("bar")) {
+      const b = Number(q.get("bar"));
+      if (b >= 30 && b <= 100) s.bar = Math.round(b / 5) * 5; else dropped.value.push(`bar "${q.get("bar")}"`);
+    }
+    if (q.get("smo") === "0") s.smOpen = false;
+    if (q.get("sms") === "active") s.smSize = "active";
     const known = (key) => new Set(data.benchmarks.map((b) => b[key]).filter(Boolean));
     const langs = new Set(data.benchmarks.flatMap((b) => (b.languages && b.languages.length ? b.languages : ["not stated"])));
     if (q.has("p")) {
@@ -1805,8 +1820,126 @@
   });
   window.addEventListener("popstate", applyHash);
 
+  // ---- P7b.2: the smallest model that is good enough ---------------------
+  // Model level (best system per benchmark, D5 shares); shared with the cost view (P7b.5).
+  function goodEnough(famId) {
+    const fam = [...familyBenchmarks().axes, ...familyBenchmarks().off].find((x) => x.f.id === famId);
+    if (!fam || !fam.list.length) return [];
+    return data.models.map((m) => ({ m, p: profile(`model:${m.id}`, [fam])[0] })).filter((x) => x.p.value !== null);
+  }
+  const sizeOfModel = (m, by) => (by === "active" ? m.params_active || null : m.params_total || null);
+  function smallestFor(famId, bar, openOnly, by) {
+    const rows = goodEnough(famId);
+    const pool = rows.filter((x) => !openOnly || x.m.open_weights);
+    const sized = pool.filter((x) => sizeOfModel(x.m, by)).sort((a, b) => sizeOfModel(a.m, by) - sizeOfModel(b.m, by) || a.m.name.localeCompare(b.m.name));
+    const pass = sized.filter((x) => x.p.value * 100 >= bar - 1e-9);
+    return { rows, pool, sized, pass, unsized: pool.filter((x) => !sizeOfModel(x.m, by)), closed: rows.length - pool.length };
+  }
+
+  function renderSmallest() {
+    const withResults = familyBenchmarks();
+    const fams = [...withResults.axes, ...withResults.off].filter((x) => x.list.length).sort((a, b) => a.f.axis_order - b.f.axis_order);
+    $("sm-fam").replaceChildren(...fams.map(({ f }) => {
+      const n = goodEnough(f.id).length;
+      const b = el("button", { type: "button", class: "chip", "aria-pressed": String(state.sm === f.id), "data-fam": f.id },
+        f.name, el("small", {}, ` ${n} model${n === 1 ? "" : "s"}`));
+      b.addEventListener("click", () => update((s) => (s.sm = f.id)));
+      return b;
+    }));
+    if ($("sm-bar").value !== String(state.bar)) $("sm-bar").value = state.bar;
+    $("sm-bar-val").textContent = `(at least ${state.bar}% of the best)`;
+    $("sm-open").checked = state.smOpen;
+    $("sm-size").value = state.smSize;
+    const by = state.smSize;
+    if (!state.sm) {
+      $("sm-answer").replaceChildren(el("p", { class: "empty" }, "Pick a kind of coding work above to see the answer."));
+      if (charts.sm) { charts.sm.destroy(); delete charts.sm; }
+      $("sm-chart").replaceChildren(); $("sm-table").replaceChildren(); $("sm-left").replaceChildren();
+      return;
+    }
+    const fam = families[state.sm];
+    const r = smallestFor(state.sm, state.bar, state.smOpen, by);
+    const open = state.smOpen ? "open-weights " : "";
+    const params = by === "active" ? "active parameters" : "parameters";
+    const top = r.pass[0];
+    const scoresOf = (x) => x.p.parts.map((p) => `${p.b.name} ${p.score}${p.r.reported_by === "self" ? " (self-reported)" : ""}`).join(", ");
+    $("sm-answer").replaceChildren(el("div", { class: "answer", id: "sm-sentence", "data-model": top ? top.m.id : "" }, ...(top
+      ? [el("p", {}, `The smallest ${open}model at or above ${state.bar}% of the best on `, el("b", {}, fam.name.toLowerCase()), " is ",
+          el("b", {}, top.m.name), `, with ${fmtB(sizeOfModel(top.m, by))}B ${params}.`),
+        el("p", { class: "sub" }, `It reaches ${Math.round(top.p.value * 100)}% of the best tracked score on ${top.p.n} of ${top.p.m} benchmark${top.p.m === 1 ? "" : "s"}: ${scoresOf(top)}. `,
+          r.pass.length > 1 ? `${r.pass.length - 1} larger model${r.pass.length === 2 ? "" : "s"} also clear${r.pass.length === 2 ? "s" : ""} the bar.` : "No other model with a known size clears the bar.")]
+      : [el("p", {}, `No ${open}model with a known size reaches ${state.bar}% of the best on `, el("b", {}, fam.name.toLowerCase()), "."),
+        el("p", { class: "sub" }, (() => {
+          const near = r.sized.slice().sort((a, b) => b.p.value - a.p.value)[0];
+          return near ? `The closest is ${near.m.name} at ${Math.round(near.p.value * 100)}%. Lower the bar${state.smOpen ? " or include closed models" : ""}.`
+            : `None of these models has a published ${by === "active" ? "active-parameter count" : "size"} yet.`;
+        })())])));
+
+    // chart + table: models with a known size
+    if (charts.sm) { charts.sm.destroy(); delete charts.sm; }
+    const pts = r.sized.map((x) => ({ m: x.m, x: sizeOfModel(x.m, by), y: Math.min(100, x.p.value * 100), pass: x.p.value * 100 >= state.bar - 1e-9 }));
+    const summaryId = "sm-summary";
+    const canvas = el("canvas", { role: "img", "aria-label": `Size against quality on ${fam.name.toLowerCase()}`, "aria-describedby": summaryId });
+    canvas.dataset.points = JSON.stringify(pts.map((p) => ({ model: p.m.id, x: p.x, y: Math.round(p.y * 10) / 10, pass: p.pass })));
+    $("sm-chart").replaceChildren(...(pts.length ? [canvas] : []));
+    if (pts.length && window.Chart) {
+      const css = getComputedStyle(document.documentElement);
+      const color = (v) => css.getPropertyValue(v).trim();
+      const xs = pts.map((p) => p.x);
+      const lo = Math.min(...xs) / 1.6, hi = Math.max(...xs) * 1.6;
+      charts.sm = new window.Chart(canvas, {
+        type: "scatter",
+        data: { datasets: [
+          { data: [{ x: lo, y: state.bar }, { x: hi, y: state.bar }], showLine: true, borderColor: color("--bar"), borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, pointHitRadius: 0 },
+          { data: pts.map((p) => ({ x: p.x, y: p.y, p })), clip: false, pointRadius: 6, pointHoverRadius: 8, pointBorderWidth: 2,
+            pointBorderColor: pts.map((p) => (p.pass ? color("--bar") : color("--muted"))),
+            pointBackgroundColor: pts.map((p) => (p.pass ? color("--bar") : color("--bg"))) },
+        ] },
+        options: {
+          animation: false, maintainAspectRatio: false, layout: { padding: { top: 10, right: 12 } },
+          scales: {
+            x: { type: "logarithmic", min: lo, max: hi, grid: { color: color("--grid") },
+              title: { display: true, text: `${by === "active" ? "Active parameters" : "Parameters"}, billions (log scale)`, color: color("--muted") },
+              ticks: { color: color("--muted"), autoSkip: false, maxRotation: 0,
+                callback: (v) => ([1, 3, 10, 30, 100, 300, 1000].includes(Math.round(v * 1000) / 1000) ? `${v}B` : "") } },
+            y: { min: 0, max: 100, ticks: { color: color("--muted"), stepSize: 25, callback: (v) => `${v}%` }, grid: { color: color("--grid") },
+              title: { display: true, text: "Quality (% of best)", color: color("--muted") } },
+          },
+          plugins: { legend: { display: false }, tooltip: { filter: (c) => c.datasetIndex === 1, callbacks: {
+            label: (c) => `${c.raw.p.m.name}: ${fmtB(c.raw.p.x)}B, ${Math.round(c.raw.p.y)}% of best`,
+          } } },
+        },
+      });
+    }
+    $("sm-table").replaceChildren(...(r.sized.length ? [
+      el("p", { class: "summary", id: summaryId }, `Filled points clear your bar of ${state.bar}%. Smallest first: ${r.sized.map((x) => `${x.m.name} ${fmtB(sizeOfModel(x.m, by))}B, ${Math.round(x.p.value * 100)}%`).join("; ")}.`),
+      el("table", { class: "profile", id: "sm-rows" },
+        el("caption", {}, `Models with a known size on ${fam.name.toLowerCase()}, smallest first.`),
+        el("thead", {}, el("tr", {}, ...["Model", "Size", "Quality", "Benchmarks", ""].map((h) => el("th", { scope: "col" }, h)))),
+        el("tbody", {}, ...r.sized.map((x) => {
+          const ok = x.p.value * 100 >= state.bar - 1e-9;
+          return el("tr", { class: ok ? "pass" : "below" },
+            el("th", { scope: "row" }, x.m.name),
+            el("td", { class: "nowrap" }, `${fmtB(sizeOfModel(x.m, by))}B`, by === "total" && x.m.params_active ? el("span", { class: "muted" }, ` (${fmtB(x.m.params_active)}B active)`) : null),
+            el("td", { class: "nowrap" }, `${Math.round(x.p.value * 100)}%`),
+            el("td", { class: "nowrap" }, `${x.p.n} of ${x.p.m}`, x.p.parts.some((p) => p.r.reported_by === "self") ? el("span", { class: "tag" }, " self-reported") : null),
+            el("td", {}, ok ? el("span", { class: "ok" }, "clears the bar") : ""));
+        })))] : []));
+    const left = [];
+    const openNoSize = r.unsized.filter((x) => x.m.open_weights);
+    const closedNoSize = r.unsized.filter((x) => !x.m.open_weights);
+    if (openNoSize.length) left.push(`${openNoSize.length} open-weights model${openNoSize.length === 1 ? " has" : "s have"} results but no ${by === "active" ? "active-parameter count" : "size"} on record (${openNoSize.map((x) => x.m.name).join(", ")})`);
+    if (closedNoSize.length) left.push(`${closedNoSize.length} closed model${closedNoSize.length === 1 ? "" : "s"} with results, whose makers do not publish sizes`);
+    if (r.closed) left.push(`${r.closed} closed model${r.closed === 1 ? "" : "s"} left out because you want to run it yourself; their makers do not publish sizes`);
+    $("sm-left").textContent = left.length ? `Not shown: ${left.join("; ")}.` : "";
+  }
+  $("sm-bar").addEventListener("input", (e) => update((s) => (s.bar = Number(e.target.value))));
+  $("sm-open").addEventListener("change", (e) => update((s) => (s.smOpen = e.target.checked)));
+  $("sm-size").addEventListener("change", (e) => update((s) => (s.smSize = e.target.value)));
+
   function render() {
     renderViews();
+    renderSmallest();
     renderControls();
     renderSummary();
     renderSystems();
