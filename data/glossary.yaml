@@ -1,0 +1,81 @@
+- id: canonical-result
+  term: canonical result
+  aliases: [canonical, canonical score]
+  definition: >-
+    When several sources report the same system on the same benchmark setting, the one result the landscape uses for
+    scores. It prefers the benchmark's maintainer, then an independent group, then the vendor; then a leaderboard over
+    a paper, aggregator, model card or blog; then the newest report. The other results stay visible.
+  see_also: [self-reported]
+- id: contamination
+  term: contamination
+  aliases: [contaminated, contamination-resistant]
+  definition: >-
+    When a benchmark's tasks or their solutions were part of a model's training data, so a good score may reflect
+    memory rather than skill. Contamination-resistant benchmarks use new, private or restrictively licensed tasks to
+    make this less likely.
+  see_also: [saturation]
+- id: coverage
+  term: coverage
+  aliases: []
+  definition: >-
+    How many of a family's eligible benchmarks a system has a score on, shown as n/m. With under half covered the
+    radar point is hollow; with none it is a gap, never a zero.
+  see_also: []
+- id: effort-setting
+  term: effort setting
+  aliases: [effort, reasoning effort, thinking budget]
+  definition: >-
+    A model option that sets how much it reasons before answering, such as low, medium or high, or a budget of
+    thinking tokens. It is part of a system in the landscape, because it can change both the score and the cost.
+  see_also: [scaffold]
+- id: frontier
+  term: frontier
+  aliases: [Pareto frontier]
+  definition: >-
+    In the cost and quality charts, the models that no other model beats on both counts: nothing else is both
+    cheaper (or equally cheap) and better (or equally good), with at least one of the two strictly.
+  see_also: []
+- id: harness
+  term: harness
+  aliases: [harnesses, evaluation harness]
+  definition: >-
+    The setup that runs an agent on a benchmark: it prepares each task's environment, runs the agent and grades the
+    result. The word is also used for the scaffold itself, as in "agent harness".
+  see_also: [scaffold]
+- id: pass-at-k
+  term: pass@k
+  aliases: [pass@1]
+  definition: >-
+    The share of tasks solved at least once in k attempts. pass@1 counts a single attempt per task; a larger k counts
+    a task as solved if any of its k attempts succeeds, so pass@k grows with k.
+  see_also: [resolve-rate]
+  sources: [https://arxiv.org/abs/2107.03374]
+- id: resolve-rate
+  term: resolve rate
+  aliases: [resolution rate]
+  definition: >-
+    The percentage of tasks whose result passes the benchmark's checks, usually hidden tests. For issue-resolution
+    benchmarks, a task counts only if the tests for the issue pass and the existing tests still pass.
+  see_also: [pass-at-k]
+- id: saturation
+  term: saturation
+  aliases: [saturated, saturating]
+  definition: >-
+    A benchmark is saturated when the best systems solve nearly all of its tasks, so scores no longer tell them apart.
+    The landscape marks saturating benchmarks and leaves them out of radar scores.
+  see_also: [contamination]
+- id: scaffold
+  term: scaffold
+  aliases: [scaffolds, agent scaffold]
+  definition: >-
+    The program around a model that makes it an agent: it gives the model tools (running commands, editing files,
+    searching), feeds back the results and decides when to stop. The same model can score differently in different
+    scaffolds, so the landscape counts model, effort and scaffold together as one system.
+  see_also: [harness, effort-setting]
+- id: self-reported
+  term: self-reported
+  aliases: [self reported]
+  definition: >-
+    A result published by the model's own vendor, rather than by the benchmark's maintainers or an independent group.
+    Self-reported results are drawn hatched and can be hidden with a filter.
+  see_also: [canonical-result]

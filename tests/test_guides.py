@@ -80,3 +80,56 @@ def test_why_page_never_invents_an_example(tmp_path):
     dom = dom_of(tmp_path / "site", "why.html")
     for sid in ("ex-scaffold", "ex-split", "ex-budget", "ex-who", "ex-contamination"):
         assert "No example in the current data." in section(dom, sid), sid
+
+
+TERM_SCRIPT = """
+const f = document.getElementById("f");
+f.onload = () => {
+  const d = f.contentDocument, w = f.contentWindow;
+  const terms = () => [...d.querySelectorAll("a.term")];
+  const before = terms().map((a) => a.dataset.term).sort();
+  const nested = terms().filter((a) => a.parentElement.closest("a, button, label, option, h1, h2, h3, th, nav")).length;
+  // running the linker again adds nothing
+  w.linkTerms(d.querySelector(".wrap"));
+  const again = terms().map((a) => a.dataset.term).sort();
+  // a re-render keeps one link per term and section, and every term still linked
+  d.getElementById("canonical-only").click();
+  const rerendered = [...new Set(terms().map((a) => a.dataset.term))].sort();
+  const perSection = [...d.querySelectorAll("section")].map((s) => {
+    const ids = [...s.querySelectorAll("a.term")].map((a) => a.dataset.term);
+    return ids.length === new Set(ids).size;
+  });
+  document.getElementById("out").textContent = JSON.stringify({ before, again, rerendered, nested, perSection });
+};
+"""
+
+
+@needs_browser
+def test_every_glossary_term_is_linked_from_the_landscape(tmp_path):
+    """P7.3: each term links at least once; once per section; stable on re-render."""
+    from test_page import drive
+
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, TERM_SCRIPT)
+    ids = {g.id for g in DATA["glossary"]}
+    assert set(out["before"]) == ids
+    assert out["again"] == out["before"]  # idempotent
+    assert set(out["rerendered"]) == ids
+    assert out["nested"] == 0
+    assert all(out["perSection"])
+
+
+@needs_browser
+def test_glossary_page_lists_every_term_with_an_anchor(tmp_path):
+    build(DATA, tmp_path / "site")
+    dom = dom_of(tmp_path / "site", "glossary.html")
+    names = [
+        re.sub("<[^>]+>", "", t)
+        for t in re.findall(r"<dt id=\"[^\"]+\">(.*?)</dt>", dom)
+    ]
+    assert names == sorted((g.term for g in DATA["glossary"]), key=str.lower)
+    for g in DATA["glossary"]:
+        assert f'<dt id="{g.id}">' in dom
+        for ref in g.see_also:
+            assert f'href="#{ref}"' in dom
+    assert "arxiv.org/abs/2107.03374" in dom

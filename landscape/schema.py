@@ -419,6 +419,39 @@ class Watchlist(Strict):
     default_preset: str
 
 
+class GlossaryEntry(Entity):
+    """A term the pages link to (P7.3)."""
+
+    term: str
+    aliases: list[str] = []
+    definition: str = Field(min_length=1)
+    see_also: list[Id] = []
+    sources: list[HttpUrl] = []
+
+
+def _load_glossary(path: Path, errors: list[str]) -> list:
+    """data/glossary.yaml; a missing file is an empty glossary."""
+    if not path.exists():
+        return []
+    entries = _load(path, GlossaryEntry, errors)
+    ids = {e.id for e in entries}
+    spellings: dict[str, str] = {}
+    for e in entries:
+        for ref in e.see_also:
+            if ref not in ids:
+                errors.append(
+                    f"{path.name}: entry {e.id}: see_also: unknown term '{ref}'"
+                )
+        for spelling in [e.term, *e.aliases]:
+            key = spelling.lower()
+            if key in spellings and spellings[key] != e.id:
+                errors.append(
+                    f"{path.name}: entry {e.id}: '{spelling}' is also used by {spellings[key]}"
+                )
+            spellings[key] = e.id
+    return entries
+
+
 class ChangelogEntry(Strict):
     """One dated line of the public changelog (P6.4). Neutral facts only (D12)."""
 
@@ -536,6 +569,7 @@ def load_and_validate(
     _check_results(rows, data, errors)
     data["watchlist"] = _load_watchlist(data_dir / "watchlist.yaml", errors)
     data["changelog"] = _load_changelog(data_dir / "changelog.yaml", data, errors)
+    data["glossary"] = _load_glossary(data_dir / "glossary.yaml", errors)
     if data["watchlist"]:
         _check_watchlist(data["watchlist"], data, errors)
     if sources_path is not None:

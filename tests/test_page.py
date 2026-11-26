@@ -126,7 +126,7 @@ def test_every_section_renders_from_data(tmp_path):
     assert sources.count("<li>") == len(DATA["sources"])
     changes = dom.split('id="changes"')[1].split("</section>")[0]
     latest = DATA["changelog"][0]
-    assert latest.text in changes  # P6.4: the last run is shown
+    assert latest.text in re.sub("<[^>]+>", "", changes)  # P6.4: the last run is shown
     assert changes.index(str(latest.date)) < changes.index(
         str(DATA["changelog"][-1].date)
     )
@@ -1132,8 +1132,9 @@ def test_cards_show_explainers_and_fallback(tmp_path):
     dom = chromium("--dump-dom", (tmp_path / "site" / "index.html").as_uri())
     card = dom.split(f'id="bench-{bench.id}"')[1].split("</article>")[0]
     x = bench.explainer
+    plain = re.sub("<[^>]+>", "", card)  # term links (P7.3) split the text
     for text in (x.summary, x.example, x.score_means, *x.caveats):
-        assert text in card
+        assert text in plain
     assert card.count("<li>") >= len(x.caveats)
     assert str(x.checked) in card
     other = dom.split('id="bench-bare-bench"')[1].split("</article>")[0]

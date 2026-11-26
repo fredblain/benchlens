@@ -183,3 +183,19 @@ def test_explainer_needs_a_source_and_a_caveat(tmp_path):
     sample["benchmarks"][0]["explainer"]["caveats"] = []
     errors = " ".join(errors_for(tmp_path, sample))
     assert "explainer.sources" in errors and "explainer.caveats" in errors
+
+
+def test_glossary_checks_references_and_spellings(tmp_path):
+    import shutil
+
+    import yaml
+
+    data_dir = tmp_path / "data"
+    shutil.copytree("data", data_dir)
+    entries = yaml.safe_load((data_dir / "glossary.yaml").read_text())
+    entries[0]["see_also"] = ["nope"]
+    entries[1]["aliases"] = [entries[2]["term"]]
+    (data_dir / "glossary.yaml").write_text(yaml.safe_dump(entries))
+    errors = load_and_validate(data_dir)[1]
+    assert any("see_also: unknown term 'nope'" in e for e in errors)
+    assert any("is also used by" in e for e in errors)

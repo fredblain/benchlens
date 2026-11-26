@@ -1720,6 +1720,7 @@
     renderDirectory();
     renderSources();
     renderChangelog();
+    window.linkTerms(document.querySelector(".wrap")); // P7.3: first use per section links to the glossary
   }
 
   // ---- controls that live outside the re-rendered parts ------------------

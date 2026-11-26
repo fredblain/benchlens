@@ -285,3 +285,13 @@ p.gap { font-size: 0.8rem; color: var(--muted); margin: 0.35rem 0 0; }
   table.example th, table.example td { display: table-cell; }
   table.example caption { display: table-caption; position: sticky; left: 0; max-width: calc(100vw - 2.5rem); white-space: normal; }
 }
+
+/* P7.3 glossary and term links */
+a.term { color: inherit; text-decoration: underline dotted; text-decoration-color: var(--muted); text-underline-offset: 0.18em; }
+a.term:hover, a.term:focus-visible { text-decoration-style: solid; text-decoration-color: var(--bar); }
+dl.glossary { margin: 1rem 0 0; }
+dl.glossary dt { font-weight: 650; font-size: 1.05rem; margin-top: 1.25rem; scroll-margin-top: 1rem; }
+dl.glossary dt a.anchor { color: var(--ink); text-decoration: none; }
+dl.glossary dt:target { box-shadow: inset 3px 0 0 var(--bar); padding-left: 0.5rem; }
+dl.glossary dd { margin: 0.25rem 0 0; line-height: 1.55; }
+dl.glossary dd p { margin: 0.2rem 0; }

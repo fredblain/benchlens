@@ -105,6 +105,10 @@ def site_data(data: dict) -> dict:
             for s in sorted(data.get("sources", []), key=lambda s: s.id)
         ],
         "results": _results(data["results"]),
+        "glossary": [  # P7.3: alphabetical
+            _dump(g)
+            for g in sorted(data.get("glossary", []), key=lambda g: g.term.lower())
+        ],
         "changelog": [  # P6.4: newest first; file order within a day
             _dump(e)
             for e in sorted(
