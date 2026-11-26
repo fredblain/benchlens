@@ -523,3 +523,34 @@ def test_each_cause_is_named_when_only_that_differs(tmp_path):
     got = {r["score"]: r["causes"] for r in out["nums-x|swe-bench-verified"]}
     for i, name in enumerate(variants):
         assert got[f"{90.0 - 5 * i:g}"] == ("" if name == "top" else name), name
+
+
+TOC = """
+const f = document.getElementById("f");
+f.onload = () => {
+  const d = f.contentDocument, w = f.contentWindow, out = {};
+  out.sections = [...d.querySelectorAll("#view-explore section[id]")].map((s) => s.id);
+  out.links = [...d.querySelectorAll("#explore-index a[data-section]")].map((a) => a.dataset.section);
+  const before = w.location.hash;
+  out.jumps = {};
+  for (const id of out.links) {
+    d.querySelector(`#explore-index a[data-section="${id}"]`).click();
+    const top = d.getElementById(id).getBoundingClientRect().top;
+    out.jumps[id] = { near: Math.abs(top) < 5 || w.scrollY + w.innerHeight >= d.documentElement.scrollHeight - 2,
+      hashKept: w.location.hash === before, shown: !d.getElementById("view-explore").hidden };
+  }
+  document.getElementById("out").textContent = JSON.stringify(out);
+};
+"""
+
+
+@needs_browser
+def test_explore_index_reaches_every_section(tmp_path):
+    """P7b.7: every section of Explore is in the index, and its link scrolls there
+    without touching the state in the hash."""
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, TOC, "#v=1&view=explore&all=1")
+    assert len(out["sections"]) >= 12
+    assert out["links"] == out["sections"]  # same order as the page
+    for id, j in out["jumps"].items():
+        assert j["near"] and j["hashKept"] and j["shown"], id

@@ -1879,6 +1879,17 @@
     go(t.dataset.view);
   });
   window.addEventListener("popstate", applyHash);
+  // P7b.7: the Explore index scrolls to a section; a plain #anchor would replace the state in the hash
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-section]");
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const target = $(a.dataset.section);
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ block: "start" });
+    const h = target.querySelector("h2");
+    if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  });
 
   // ---- P7b.2: the smallest model that is good enough ---------------------
   // Model level (best system per benchmark, D5 shares); shared with the cost view (P7b.5).
@@ -2426,7 +2437,8 @@
   $("cq").addEventListener("change", (e) => update((s) => (s.cq = e.target.value)));
   $("drill-family").addEventListener("change", (e) => update((s) => (s.fd = e.target.value)));
   $("hm").addEventListener("change", (e) => update((s) => { s.hm = e.target.value; s.hs = []; }));
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderProfiles(); renderTrends(); });
+  // charts are redrawn once the fonts load; P7b.7: the redrawn sections get their glossary links again
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderProfiles(); renderTrends(); window.linkTerms(document.querySelector(".wrap")); });
   const reqInputs = [
     ["r-lic", "licence"], ["r-use", "use"], ["r-region", "region"], ["r-quant", "quant"], ["r-ctx", "context"],
     ["r-rank", "rank"], ["r-scaf", "scaffold"], ["r-after", "after"],

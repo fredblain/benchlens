@@ -160,6 +160,24 @@
 </div>
 <div class="view" id="view-explore" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>
+  <h2 class="view-h">Explore everything</h2>
+  <nav class="toc" id="explore-index" aria-label="On this page">
+    <p class="lead">Every view of the data on one page. Jump to a section:</p>
+    <ul>
+      <li><a href="#systems" data-section="systems">Systems</a>: which models the sections below show</li>
+      <li><a href="#filters" data-section="filters">Filters</a>: which benchmarks and results count</li>
+      <li><a href="#profiles" data-section="profiles">Profiles</a>: how each model does on each kind of work, how it behaves, and the same model with different harnesses</li>
+      <li><a href="#requirements" data-section="requirements">Find models that fit</a>: your setup, memory, budget, licence and data region</li>
+      <li><a href="#results" data-section="results">Results</a>: every score, sortable and searchable</li>
+      <li><a href="#who" data-section="who">Who reported what</a>: the same model and benchmark from different sources</li>
+      <li><a href="#trends-s" data-section="trends-s">Trends</a>: the best score so far on each benchmark, over time</li>
+      <li><a href="#cost" data-section="cost">Cost and quality</a>: what you get for what you pay</li>
+      <li><a href="#next-steps" data-section="next-steps">Next steps</a>: how to get each selected model</li>
+      <li><a href="#benchmarks" data-section="benchmarks">Benchmarks</a>: what each benchmark measures, and its top systems</li>
+      <li><a href="#sources" data-section="sources">Sources</a>: where the numbers come from</li>
+      <li><a href="#changelog" data-section="changelog">Changelog</a>: what changed in the data, and when</li>
+    </ul>
+  </nav>
 
 <div class="panel">
   <section id="systems" aria-labelledby="systems-h">
@@ -168,7 +186,7 @@
       <label>Preset <select id="preset"></select></label>
       <label><input type="checkbox" id="show-all"> Show all systems</label>
     </div>
-    <p class="preset-note" id="preset-note"></p>
+    <p class="preset-note no-terms" id="preset-note"></p>
     <fieldset><legend class="muted">Models</legend><div class="choices" id="models"></div></fieldset>
   </section>
 
