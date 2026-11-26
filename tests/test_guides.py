@@ -133,3 +133,38 @@ def test_glossary_page_lists_every_term_with_an_anchor(tmp_path):
         for ref in g.see_also:
             assert f'href="#{ref}"' in dom
     assert "arxiv.org/abs/2107.03374" in dom
+
+
+@needs_browser
+def test_panel_links_to_both_guides(tmp_path):
+    """P7.5: both pages are linked from the requirements panel."""
+    build(DATA, tmp_path / "site")
+    dom = dom_of(tmp_path / "site", "index.html")
+    panel = dom.split('id="requirements"')[1].split("</section>")[0]
+    assert 'href="choose.html"' in panel and 'href="run-locally.html"' in panel
+    nxt = dom.split('id="next-steps"')[1].split("</section>")[0]
+    assert 'href="run-locally.html"' in nxt
+
+
+@needs_browser
+def test_memory_example_uses_a_real_model_and_the_panel_formula(tmp_path):
+    from landscape.memory import BITS
+
+    build(DATA, tmp_path / "site")
+    dom = dom_of(tmp_path / "site", "choose.html")
+    part = re.sub("<[^>]+>", "", section(dom, "memory"))
+    models = [m for m in DATA["models"] if m.open_weights and m.params_total]
+    m = min(models, key=lambda m: (m.params_total, m.name))
+    assert f"{m.name} has {m.params_total:g} billion parameters" in part
+    weights = round(m.params_total * BITS["4-bit"] / 8, 1)
+    assert f"= {weights:g} GB" in part
+
+
+def test_guide_links_are_checked():
+    from landscape.links import guide_links, panel_links
+
+    found = {url: page for page, url in guide_links()}
+    assert "https://ollama.com/download" in found
+    assert "https://github.com/ggml-org/llama.cpp" in found
+    where = panel_links(DATA)
+    assert all(url in where for url in found)

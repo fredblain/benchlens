@@ -299,3 +299,9 @@ dl.glossary dd p { margin: 0.2rem 0; }
 /* P7.4 frozen copies */
 p.frozen { margin: 0 0 1rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; border: 1px solid var(--bar); border-left-width: 4px; background: var(--surface); color: var(--ink); }
 ul.lectures { columns: 1; max-width: 48rem; }
+
+/* P7.5 guides */
+.guide main ul { line-height: 1.55; }
+.guide code { font-size: 0.85em; background: var(--surface); padding: 0.05rem 0.3rem; border-radius: 3px; }
+.worked { border-left: 3px solid var(--grid); padding: 0.25rem 0 0.25rem 0.9rem; margin-top: 0.5rem; }
+.worked ol { margin: 0.25rem 0 0; padding-left: 1.2rem; line-height: 1.55; }

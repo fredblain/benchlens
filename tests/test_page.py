@@ -499,7 +499,10 @@ def test_next_steps_show_access_and_links_for_every_model(tmp_path):
             assert "No access option recorded yet." in block["text"]
         for row in block["rows"]:
             assert row["sentence"], m.id
-            assert row["hrefs"] and set(row["hrefs"]) <= known, (m.id, row["hrefs"])
+            external = {h for h in row["hrefs"] if h.startswith("http")}
+            assert external and external <= known, (m.id, row["hrefs"])
+            guide = [h for h in row["hrefs"] if h.endswith("/run-locally.html")]
+            assert len(guide) == (row["type"] == "local"), (m.id, row["hrefs"])  # P7.5
         assert set(block["harnesses"]) <= known
     local = next(r for r in blocks["deepseek-r1"]["rows"] if r["type"] == "local")
     assert "Ollama: deepseek-r1:671b" in local["sentence"]

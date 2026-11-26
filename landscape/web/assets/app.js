@@ -1290,7 +1290,7 @@
     if (a.type === "local") {
       const ids = (m.runtime_links || []).map((l) => `${l.label}: ${l.id}`);
       parts.push(`Runs on your own machine${ids.length ? `. ${ids.join(" · ")}` : ""}.`);
-      parts.push("A step-by-step guide to running models locally comes later.");
+      parts.push("The run-locally guide describes the general steps.");
     } else if (a.type === "subscription") {
       const plan = a.id.replace(new RegExp(`-${a.scaffold_id}$`), "").replace(/-/g, " ");
       const price = a.price && a.price.per_month !== undefined ? ` (${usd(a.price.per_month)} per month)` : "";
@@ -1310,7 +1310,10 @@
   }
   function accessLinks(a, m) {
     const links = [["Model docs", a.docs_url], ["Pricing", a.source_url], ["Data policy", a.data_policy_url], ["Setup", a.setup_url]];
-    if (a.type === "local") for (const l of m.runtime_links || []) links.push([l.label, l.url]);
+    if (a.type === "local") {
+      for (const l of m.runtime_links || []) links.push([l.label, l.url]);
+      links.push(["Run-locally guide", "run-locally.html"]); // P7.5, D15
+    }
     return el("span", { class: "links" }, ...links.filter(([, u]) => u).flatMap(([label, url], i) => [i ? " · " : "", el("a", { href: url }, label)]));
   }
   const ACCESS_LABEL = { local: "Local", subscription: "Subscription", api: "API" };
