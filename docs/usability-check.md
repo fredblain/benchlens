@@ -19,6 +19,19 @@ Five tasks, run on the built page by someone who has not seen it being built (Fr
 | 4 | "You already pay for Claude Pro. What is the cheapest good-enough option for terminal work?" | open "cost", tick *Claude Pro (Claude Code)*, pick *Terminal and environment*, read the answer | the model named in the answer box, marked "already have" |
 | 5 | "Claude Opus 4.5 has several scores on SWE-bench Verified. Why are they different?" | open "why the numbers disagree", pick the model and benchmark, and name at least one cause from the labels | the labels on each row (harness, effort, reporter …) |
 
+## Dry run (Claude, 2026-11-26, not the check itself)
+Each task done on the built page the way a user would, to catch problems before a person tries it. Answers on today's data:
+
+| # | Answer the page gives | Problem found | Fixed |
+|---|-----------------------|---------------|-------|
+| 1 | MiniMax M2.5 (229B), 94% of best on issue resolution | the task says "bug fixing", the chip said only "Issue resolution" | every kind-of-work chip now carries its one-line description ("Fix a reported bug in an existing repo.") |
+| 2 | 0 of 37 confirmed; 3 probably fit (DeepSWE-Preview, Qwen2.5-Coder-32B-Instruct, Qwen3-Coder-30B-A3B-Instruct) | the answer read "0 of 37 models fit … could not be checked: context memory unknown (weights alone 18.4 GB)": jargon, and it hid that these models very likely fit | the fit view names them as "probably fit" (weights fit; context memory not published) in plain words, and links the run-locally guide; the strict check itself is unchanged (D20) |
+| 3 | they share issue resolution only: Claude Opus 4.6 97% (2/2), GPT-5.2 90% (1/2); Opus 4.6 also 96% on data/ML | none | |
+| 4 | Claude Opus 5.5 through Claude Pro (Claude Code), already have, no extra cost | none | |
+| 5 | 4 scores, 74.4 to 80.9; effort differs in 3, harness in 2, reporter in 2 | none | |
+
+Watch for in the real check: whether people find "Explore everything" when a question card does not fit; whether "share of the best tracked score" is understood without the glossary.
+
 ## Record
 
 Date: ____  Who: ____  Device / browser: ____

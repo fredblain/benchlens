@@ -401,3 +401,8 @@ a.to-index:hover, a.to-index:focus-visible { color: var(--bar); text-decoration:
   #view-explore section[id] > h2 { font-size: 1.15rem; padding-right: 3.5rem; }
   a.to-index { right: 1rem; top: 1.1rem; }
 }
+/* P7b.8: kind-of-work chips say what the work is */
+button.chip.chip-d { display: inline-flex; flex-direction: column; align-items: flex-start; text-align: left; max-width: 17rem;
+  border-radius: 8px; padding: 0.4rem 0.7rem; gap: 0.1rem; }
+button.chip .chip-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.3; }
+button.chip[aria-pressed="true"] .chip-desc { color: var(--bg); opacity: 0.9; }

@@ -492,7 +492,7 @@
       }
       else if (!e) out.push({ unknown: "model size not stated" });
       else if (e.gb > limit) out.push({ fail: `needs ${e.kind === "lower-bound" ? "at least " : "about "}${e.gb} GB at ${r.quant} (${e.kind === "stated" ? "as stated" : e.kind === "lower-bound" ? "weights alone" : "estimate"})` });
-      else if (e.kind === "lower-bound") out.push({ unknown: `context memory unknown (weights alone ${e.gb} GB)` });
+      else if (e.kind === "lower-bound") out.push({ unknown: `the weights alone need ${e.gb} GB at ${r.quant}; the extra memory for the context is not published` });
     }
     const options = accessOf[m.id] || [];
     if (r.run === "service" && !options.some((a) => a.type !== "local")) {
@@ -1919,8 +1919,9 @@
     const fams = [...withResults.axes, ...withResults.off].filter((x) => x.list.length).sort((a, b) => a.f.axis_order - b.f.axis_order);
     $(id).replaceChildren(...fams.map(({ f }) => {
       const n = goodEnough(f.id).length;
-      const b = el("button", { type: "button", class: "chip", "aria-pressed": String(state.sm === f.id), "data-fam": f.id },
-        f.name, el("small", {}, ` ${n} model${n === 1 ? "" : "s"}`));
+      const b = el("button", { type: "button", class: "chip chip-d", "aria-pressed": String(state.sm === f.id), "data-fam": f.id },
+        el("span", { class: "chip-name" }, f.name, el("small", {}, ` ${n} model${n === 1 ? "" : "s"}`)),
+        el("span", { class: "chip-desc" }, f.description)); // P7b.8: what the kind of work means, before picking it
       b.addEventListener("click", () => update((s) => (s.sm = f.id)));
       return b;
     }));
@@ -2041,16 +2042,24 @@
     $("fit-more-count").textContent = more ? ` (${more} set)` : "";
 
     const { groups, res, label } = fitGroups(r);
+    // P7b.8: a model whose weights fit and whose only open question is context memory probably fits
+    const onlyContext = (x) => x.why.length && x.why.every((w) => / the extra memory for the context is not published$/.test(w));
+    const likely = groups.unknown.filter(onlyContext);
+    const unknown = groups.unknown.filter((x) => !onlyContext(x));
     const reasons = {};
-    for (const x of groups.unknown) for (const w of x.why) reasons[w] = (reasons[w] || 0) + 1;
+    for (const x of unknown) for (const w of x.why) reasons[w] = (reasons[w] || 0) + 1;
     const why = Object.entries(reasons).sort((a, b) => b[1] - a[1]).map(([w, n]) => `${w} (${n})`).join("; ");
     const fits = groups.ok.length;
     const answer = el("div", { class: "answer", id: "fit-sentence" },
-      el("p", {}, el("b", {}, `${fits} of ${data.models.length} models fit`), fits ? "." : ": none meets every condition you set.",
-        groups.unknown.length ? ` ${groups.unknown.length} more could not be checked: ${why}.` : ""),
+      el("p", {}, el("b", {}, `${fits} of ${data.models.length} models fit`), fits ? "." : likely.length ? ": none is confirmed to fit." : ": none meets every condition you set.",
+        likely.length ? [" ", el("b", {}, `${likely.length} more probably fit${likely.length === 1 ? "s" : ""}`),
+          `: ${likely.map((x) => x.m.name).join(", ")}. Their weights fit in your ${r.memory} GB, but the extra memory they need for the context is not published.`] : "",
+        unknown.length ? ` ${unknown.length} ${likely.length ? "others" : "more"} could not be checked: ${why}.` : ""),
       el("p", { class: "sub" }, res.ranked.length
         ? `Ranked by ${label.toLowerCase()}, on the ${res.shared.length} benchmark${res.shared.length === 1 ? "" : "s"} they all have results on. ${res.none.length + res.thin.length ? `${res.none.length + res.thin.length} that fit have no comparable results and are listed below.` : ""}`
-        : fits ? "None of the models that fit has results to rank them by; they are listed below." : "Loosen a condition, or open “More conditions” to see what is set."));
+        : fits ? "None of the models that fit has results to rank them by; they are listed below."
+          : likely.length ? ["Check how much memory a long context adds in the ", el("a", { href: "run-locally.html" }, "run-locally guide"), "; the models that do not fit are listed below."]
+          : "Loosen a condition, or open “More conditions” to see what is set."));
     const table = res.ranked.length ? el("div", { class: "table-x" }, el("table", { class: "req", id: "fit-ranked" },
       el("thead", {}, el("tr", {}, ...["#", "Model", "Size", "Quality", "Results on", ...(r.memory !== "" && r.openWeights ? ["Memory"] : []), ...(r.budget !== "" ? ["Cost"] : [])].map((h) => el("th", { scope: "col" }, h)))),
       el("tbody", {}, ...res.ranked.map((x, i) => {
@@ -2069,7 +2078,8 @@
       el("ul", { class: "plain" }, ...items.map((x) => el("li", {}, el("b", {}, x.m.name), x.why ? `: ${x.why.join("; ")}` : "")))) : null;
     $("fit-out").replaceChildren(...[answer, table,
       list("Fit, but no comparable results", "fit-none", [...res.none, ...res.thin].map((m) => ({ m, why: null }))),
-      list("Could not be checked", "fit-unknown", groups.unknown),
+      list("Probably fit (weights fit, context memory not published)", "fit-likely", likely),
+      list("Could not be checked", "fit-unknown", unknown),
       list("Do not fit", "fit-excluded", groups.excluded)].filter(Boolean));
   }
 

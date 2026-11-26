@@ -162,7 +162,8 @@ f.onload = () => {
   const items = (id) => [...d.querySelectorAll(`#${id} li b`)].map((b) => b.textContent).sort();
   document.getElementById("out").textContent = JSON.stringify({
     fit: names("fit-ranked"), panel: names("r-ranked"),
-    fitUnknown: items("fit-unknown"), panelUnknown: items("r-unknown"),
+    fitUnknown: [...items("fit-unknown"), ...items("fit-likely")].sort(), panelUnknown: items("r-unknown"),
+    fitLikely: items("fit-likely"),
     fitOut: items("fit-excluded"), panelOut: items("r-excluded"),
     sentence: d.getElementById("fit-sentence").textContent,
     run: d.getElementById("fit-run").value, ow: d.getElementById("r-ow").checked,
@@ -580,3 +581,15 @@ def test_no_view_scrolls_sideways_on_a_phone(tmp_path):
     assert len(out) == 7
     for view, (client, scroll) in out.items():
         assert client <= 390 and scroll <= client, (view, client, scroll)
+
+
+@needs_browser
+def test_fit_says_which_models_probably_fit(tmp_path):
+    """P7b.8 dry run, task 2: models whose weights fit but whose context memory is not
+    published are named as probably fitting, not lumped with what cannot be checked."""
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, FIT, "#v=1&view=fit&run=own&mem=32")
+    assert out["fitLikely"]
+    assert "probably fit" in out["sentence"]
+    assert "Their weights fit in your 32 GB" in out["sentence"]
+    assert out["fitUnknown"] == out["panelUnknown"]  # the panel's logic is unchanged
