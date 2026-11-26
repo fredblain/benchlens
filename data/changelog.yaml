@@ -1,6 +1,184 @@
 - date: '2026-11-26'
   kind: results
   models:
+  - claude-3-opus-20240229
+  benchmarks:
+  - swe-bench-verified
+  text: 'Claude 3 Opus: 2 new results on SWE-bench Verified (self-reported)'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - claude-3-5-sonnet-20240620
+  benchmarks:
+  - mle-bench
+  text: 'Claude 3.5 Sonnet (2024-06-20): 4 new results on MLE-bench (self-reported)'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - claude-3-5-sonnet-20241022
+  benchmarks:
+  - swe-bench-verified
+  text: 'Claude 3.5 Sonnet (2024-10-22): 6 new results on SWE-bench Verified (self-reported)'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - claude-3-7-sonnet-20250219
+  benchmarks:
+  - swe-bench-verified
+  text: 'Claude 3.7 Sonnet: 2 new results on SWE-bench Verified (self-reported)'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - claude-opus-4
+  benchmarks:
+  - swe-bench-verified
+  text: 'Claude Opus 4: 2 new results on SWE-bench Verified'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - claude-sonnet-4
+  benchmarks:
+  - swe-bench-verified
+  text: 'Claude Sonnet 4: 6 new results on SWE-bench Verified'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - claude-sonnet-4-5
+  benchmarks:
+  - swe-bench-verified
+  text: 'Claude Sonnet 4.5: 1 new result on SWE-bench Verified (self-reported)'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - deepseek-v3-2-speciale
+  benchmarks:
+  - mle-bench
+  text: 'DeepSeek-V3.2-Speciale: 4 new results on MLE-bench (self-reported)'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - glm-4-5
+  benchmarks:
+  - swe-bench-verified
+  text: 'GLM-4.5: 1 new result on SWE-bench Verified'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - glm-4-6
+  benchmarks:
+  - swe-bench-verified
+  text: 'GLM-4.6: 1 new result on SWE-bench Verified'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - gpt-4o-2024-05-13
+  benchmarks:
+  - swe-bench-verified
+  text: 'GPT-4o (2024-05-13): 2 new results on SWE-bench Verified (self-reported)'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - gpt-4o-2024-08-06
+  benchmarks:
+  - mle-bench
+  - swe-bench-verified
+  text: 'GPT-4o (2024-08-06): 14 new results on MLE-bench and SWE-bench Verified (self-reported)'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - gpt-5
+  benchmarks:
+  - mle-bench
+  - swe-bench-verified
+  text: 'GPT-5: 5 new results on MLE-bench and SWE-bench Verified'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - gpt-5-mini
+  benchmarks:
+  - swe-bench-verified
+  text: 'GPT-5 mini: 2 new results on SWE-bench Verified'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - gpt-5-codex
+  benchmarks:
+  - mle-bench
+  text: 'GPT-5-Codex: 4 new results on MLE-bench (self-reported)'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - gpt-5-2
+  benchmarks:
+  - swe-bench-verified
+  text: 'GPT-5.2: 3 new results on SWE-bench Verified'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - gemini-2-5-pro
+  benchmarks:
+  - mle-bench
+  - swe-bench-verified
+  text: 'Gemini 2.5 Pro: 17 new results on MLE-bench and SWE-bench Verified'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - kimi-k2-instruct
+  benchmarks:
+  - swe-bench-verified
+  text: 'Kimi-K2-Instruct: 1 new result on SWE-bench Verified'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - llama-3-1-405b-instruct
+  benchmarks:
+  - mle-bench
+  text: 'Llama 3.1 405B Instruct: 4 new results on MLE-bench (self-reported)'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - qwen2-5-coder-32b-instruct
+  benchmarks:
+  - swe-bench-verified
+  text: 'Qwen2.5-Coder-32B-Instruct: 1 new result on SWE-bench Verified'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - qwen3-coder-30b-a3b-instruct
+  benchmarks:
+  - swe-bench-verified
+  text: 'Qwen3-Coder-30B-A3B-Instruct: 1 new result on SWE-bench Verified (self-reported)'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - qwen3-coder-480b-a35b-instruct
+  benchmarks:
+  - swe-bench-verified
+  text: 'Qwen3-Coder-480B-A35B-Instruct: 2 new results on SWE-bench Verified'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - gpt-4-1106-preview
+  benchmarks:
+  - swe-bench-verified
+  text: 'gpt-4-1106-preview: 2 new results on SWE-bench Verified (self-reported)'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - o1-preview
+  benchmarks:
+  - mle-bench
+  text: 'o1-preview: 8 new results on MLE-bench (self-reported)'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - o3
+  benchmarks:
+  - mle-bench
+  text: 'o3: 4 new results on MLE-bench (self-reported)'
+- date: '2026-11-26'
+  kind: results
+  models:
   - claude-opus-4-5
   benchmarks:
   - swe-bench-verified

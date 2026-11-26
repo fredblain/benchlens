@@ -312,3 +312,4 @@ a.about-fam { font-size: 0.8rem; font-weight: 400; }
 #family-list > section { scroll-margin-top: 1rem; }
 #family-list > section:target h2 { box-shadow: inset 0 -2px 0 var(--bar); }
 label.level select { max-width: 18rem; }
+.choices .size { font-size: 0.75rem; }

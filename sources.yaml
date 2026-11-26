@@ -139,6 +139,69 @@
   method: json-api
   benchmarks: []
   trust: primary
+- id: hf-deepseek-v3-2-speciale
+  name: Hugging Face model API, DeepSeek-V3.2-Speciale
+  url: https://huggingface.co/api/models/deepseek-ai/DeepSeek-V3.2-Speciale
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-llama-3-1-405b-instruct
+  name: Hugging Face model API, Llama 3.1 405B Instruct
+  url: https://huggingface.co/api/models/meta-llama/Llama-3.1-405B-Instruct
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-qwen2-5-coder-32b-instruct
+  name: Hugging Face model API, Qwen2.5-Coder-32B-Instruct
+  url: https://huggingface.co/api/models/Qwen/Qwen2.5-Coder-32B-Instruct
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-qwen3-coder-30b-a3b-instruct
+  name: Hugging Face model API, Qwen3-Coder-30B-A3B-Instruct
+  url: https://huggingface.co/api/models/Qwen/Qwen3-Coder-30B-A3B-Instruct
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-qwen3-coder-480b-a35b-instruct
+  name: Hugging Face model API, Qwen3-Coder-480B-A35B-Instruct
+  url: https://huggingface.co/api/models/Qwen/Qwen3-Coder-480B-A35B-Instruct
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-deepswe-preview
+  name: Hugging Face model API, DeepSWE-Preview
+  url: https://huggingface.co/api/models/agentica-org/DeepSWE-Preview
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-glm-4-5
+  name: Hugging Face model API, GLM-4.5
+  url: https://huggingface.co/api/models/zai-org/GLM-4.5
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-glm-4-6
+  name: Hugging Face model API, GLM-4.6
+  url: https://huggingface.co/api/models/zai-org/GLM-4.6
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-kimi-k2-instruct
+  name: Hugging Face model API, Kimi-K2-Instruct
+  url: https://huggingface.co/api/models/moonshotai/Kimi-K2-Instruct
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
 - id: ollama-deepseek-r1
   name: Ollama library, deepseek-r1
   url: https://ollama.com/library/deepseek-r1

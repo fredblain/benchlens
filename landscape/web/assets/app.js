@@ -367,6 +367,20 @@
   }
 
   // Same formula and constants as landscape/memory.py.
+  // Model size (D13): total and active parameters in billions, as sources state them.
+  const fmtB = (x) => (x >= 100 ? String(Math.round(x)) : String(Math.round(x * 10) / 10));
+  function sizeShort(m) {
+    if (!m.params_total) return m.open_weights ? "size not stated" : "size not published";
+    return `${fmtB(m.params_total)}B${m.params_active ? ` (${fmtB(m.params_active)}B active)` : ""}`;
+  }
+  function sizeLine(m) {
+    const parts = [m.open_weights ? "Open weights" : "Closed weights", sizeShort(m)];
+    if (m.params_total && m.params_active) parts[1] = `${fmtB(m.params_total)}B parameters, ${fmtB(m.params_active)}B active`;
+    else if (m.params_total) parts[1] = `${fmtB(m.params_total)}B parameters`;
+    if (m.context_length) parts.push(`${Math.round(m.context_length / 1000)}k-token context`);
+    return parts.join(" · ");
+  }
+
   function memoryEstimate(m, quant, context) {
     if (m.memory_gb && m.memory_gb[quant] !== undefined) return { gb: m.memory_gb[quant], kind: "stated" };
     if (!m.params_total) return null;
@@ -539,13 +553,14 @@
       res.ranked.length ? use : null));
     if (res.ranked.length) {
       out.push(el("table", { class: "req", id: "r-ranked" },
-        el("thead", {}, el("tr", {}, ...["#", "Model", "Best reported system", "Score", "Coverage", ...(r.memory !== "" ? ["Memory"] : []), ...(r.budget !== "" ? ["Cost"] : [])].map((h) => el("th", { scope: "col" }, h)))),
+        el("thead", {}, el("tr", {}, ...["#", "Model", "Size", "Best reported system", "Score", "Coverage", ...(r.memory !== "" ? ["Memory"] : []), ...(r.budget !== "" ? ["Cost"] : [])].map((h) => el("th", { scope: "col" }, h)))),
         el("tbody", {}, ...res.ranked.map((x, i) => {
           const e = r.memory !== "" ? memoryEstimate(x.m, r.quant, Number(r.context)) : null;
           const raw = x.fracs.map((z) => `${z.b.name}: ${z.x.score} (best tracked ${best(z.b)})`).join("; ");
           return el("tr", {},
             el("td", {}, String(i + 1)),
             el("td", { class: "m" }, x.m.name),
+            el("td", { class: "nowrap muted" }, sizeShort(x.m)),
             el("td", { class: "sys" }, x.systems.length === 1 ? x.systems[0] : `mixed: ${x.systems.join("; ")}`),
             el("td", { class: "nowrap", title: raw }, `${Math.round(x.score * 100)}% of best`, el("span", { class: "sr-only" }, ` (${raw})`)),
             el("td", { class: "nowrap" }, `${x.covered}/${res.scope.length} benchmarks`),
@@ -1356,6 +1371,7 @@
     const used = [...new Set(data.results.filter((r) => r.latest && r.model_id === m.id && r.scaffold_id !== "unspecified").map((r) => r.scaffold_id))].sort();
     return el("article", { class: "next-block", id: `next-${m.id}` },
       el("h3", {}, m.name),
+      el("p", { class: "muted small size-line" }, sizeLine(m)),
       el("p", { class: "muted small" }, licence),
       options.length
         ? el("ul", { class: "access" }, ...options.map((a) =>
@@ -1409,7 +1425,8 @@
         box.addEventListener("change", () =>
           update((s) => (box.checked ? s.models.add(id) : s.models.delete(id)))
         );
-        return el("label", {}, box, models[id].name);
+        return el("label", {}, box, models[id].name,
+          models[id].params_total ? el("span", { class: "muted size" }, ` ${sizeShort(models[id])}`) : null);
       })
     );
   }

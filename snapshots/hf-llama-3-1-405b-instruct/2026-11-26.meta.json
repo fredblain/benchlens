@@ -1,0 +1,9 @@
+{
+  "url": "https://huggingface.co/api/models/meta-llama/Llama-3.1-405B-Instruct",
+  "fetched_at": "2026-11-26T11:14:13+00:00",
+  "status": 200,
+  "content_hash": "91fcdaa6f2e3c7b6055dab0aa16292e520393ddbf28677f0a7d81d0916538f70",
+  "size": 62185,
+  "etag": "W/\"f2e9-dhEIYYcULsQKipV+xC65GH3mw/s\"",
+  "last_modified": null
+}

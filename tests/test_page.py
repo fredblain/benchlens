@@ -29,6 +29,14 @@ needs_browser = pytest.mark.skipif(
 )
 DATA = load_and_validate(Path("data"), Path("sources.yaml"))[0]
 
+
+def latest_rows(data=None):
+    """Rows the results table shows: each source's latest row (older ones are history, D4)."""
+    from landscape.build import site_data
+
+    return [r for r in site_data(data or DATA)["results"] if r["latest"]]
+
+
 # Runs in a harness page next to an iframe of the site; the results are written
 # into <pre id="out"> as JSON, which --dump-dom then prints.
 SCRIPT = """
@@ -136,7 +144,7 @@ def test_every_section_renders_from_data(tmp_path):
 def test_sorting_self_reported_filter_and_text_filter(tmp_path):
     build(DATA, tmp_path / "site")
     out = drive(tmp_path / "site", tmp_path)
-    assert len(out["all"]) == len(DATA["results"])
+    assert len(out["all"]) == len(latest_rows())
     down = [r["score"] for r in out["scoreDown"]]
     assert down == sorted(down, reverse=True)
     up = [r["score"] for r in out["scoreUp"]]
@@ -145,8 +153,9 @@ def test_sorting_self_reported_filter_and_text_filter(tmp_path):
         m for i, m in enumerate(out["bySystem"]) if out["bySystem"][i - 1 : i] != [m]
     ]
     assert len(blocks) == len(set(blocks))  # each model's variants sit together
-    n_self = sum(1 for r in DATA["results"] if r.reported_by == "self")
-    assert len(out["noSelf"]) == len(DATA["results"]) - n_self
+    shown = latest_rows()
+    n_self = sum(1 for r in shown if r["reported_by"] == "self")
+    assert len(out["noSelf"]) == len(shown) - n_self
     assert all(r["by"] != "self-reported" for r in out["noSelf"])
     assert "self-reported hidden" in out["noSelfCount"]
     assert out["opus"]
@@ -176,7 +185,7 @@ def test_conflict_note_and_reliability_column(tmp_path):
     assert "pass^5 41" in out["text"]
     assert "differs from the canonical score" in out["text"]
     assert "other sources differ by up to 3" in out["text"]
-    assert len(out["all"]) == len(DATA["results"]) + 1  # pass^k is a column, not a row
+    assert len(out["all"]) == len(latest_rows()) + 1  # pass^k is a column, not a row
 
 
 LABELS = [
@@ -413,11 +422,12 @@ def test_requirements_rank_open_permissive_models_that_fit(tmp_path):
     start = drive(tmp_path / "site", tmp_path, VIEW, hash)["start"]
     [row] = start["ranked"]  # only the 14B model fits
     assert row[1] == "Tiny 14B"
+    assert row[2] == f"{tiny.params_total:g}B"  # size column
     scaffold = next(s.name for s in DATA["scaffolds"] if s.id == board.scaffold_id)
-    assert scaffold in row[2]  # the best system names its scaffold
-    assert row[4] == "1/2 benchmarks"  # coverage of the issue-resolution family
+    assert scaffold in row[3]  # the best system names its scaffold
+    assert row[5] == "1/2 benchmarks"  # coverage of the issue-resolution family
     assert (
-        row[5] == f"{estimate(tiny, '4-bit', 32_000).gb} GB (estimate)"
+        row[6] == f"{estimate(tiny, '4-bit', 32_000).gb} GB (estimate)"
     )  # page = Python
     assert (
         "Big 70B: needs at least 39.4 GB at 4-bit (weights alone)" in start["excluded"]
@@ -1184,3 +1194,23 @@ def test_model_level_takes_the_best_system_per_benchmark(tmp_path):
         if any(r.model_id == "claude-opus-4-6" and r.benchmark_id == b.id for r in DATA["results"])
     }  # fmt: skip
     assert set(covered) == families & set(axes) and len(covered) >= 2
+
+
+@needs_browser
+def test_model_sizes_are_shown(tmp_path):
+    """Sizes appear in the model list and in Next steps; closed models say so."""
+    big = next(m for m in DATA["models"] if m.id == "deepseek-r1")
+    build(DATA, tmp_path / "site")
+    dom = chromium(
+        "--dump-dom", (tmp_path / "site" / "index.html").as_uri() + "#v=1&all=1"
+    )
+    models = dom.split('id="models"')[1].split("</fieldset>")[0]
+    assert f"{big.name}<span" in models and f"{round(big.params_total)}B" in models
+    nxt = dom.split(f'id="next-{big.id}"')[1].split("</article>")[0]
+    assert (
+        f"Open weights · {round(big.params_total)}B parameters, {round(big.params_active)}B active"
+        in nxt
+    )
+    closed = next(m for m in DATA["models"] if not m.open_weights)
+    nxt = dom.split(f'id="next-{closed.id}"')[1].split("</article>")[0]
+    assert "Closed weights · size not published" in nxt

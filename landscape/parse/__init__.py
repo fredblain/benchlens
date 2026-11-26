@@ -109,8 +109,13 @@ def parse_source(
     if found is None:
         return None
     content_path, meta = found
-    from landscape.parse import pricing
+    from landscape.parse import hf_api, pricing
 
+    if hf_api.is_hf_api(source):  # deterministic: no LLM for plain JSON fields
+        facts, skipped, invalid = hf_api.parse(
+            content_path.read_bytes(), source, meta["fetched_at"][:10], data
+        )
+        return Parsed(invalid=invalid, facts=facts, skipped=skipped)
     if pricing.is_metadata_source(source):
         facts, skipped, invalid = pricing.parse(
             content_path.read_bytes(),

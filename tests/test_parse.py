@@ -161,3 +161,47 @@ def test_unknown_fixed_scaffold_id_is_held_not_passed_through():
     )
     assert [c.scaffold_id for c in parsed.candidates] == ["mini-swe-agent-v1"]
     assert parsed.held == {("scaffold", "mini-swe-agent-v0"): 1}
+
+
+def test_hf_api_facts_are_read_from_the_json_without_an_llm():
+    import json as _json
+    from pathlib import Path
+
+    from landscape.parse import hf_api
+    from landscape.schema import Source, load_and_validate
+
+    data = load_and_validate(Path("data"))[0]
+    source = Source.model_validate(
+        {
+            "id": "hf-x",
+            "name": "x",
+            "url": "https://huggingface.co/api/models/Qwen/Qwen3-Coder-30B-A3B-Instruct",
+            "kind": "model-card",
+            "method": "json-api",
+            "benchmarks": [],
+            "trust": "primary",
+        }
+    )
+    assert hf_api.is_hf_api(source)
+    doc = {
+        "id": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+        "downloads": 12345,
+        "safetensors": {"total": 30532122624},
+        "cardData": {"license": "apache-2.0"},
+    }
+    content = _json.dumps(doc, separators=(",", ":")).encode()
+    facts, skipped, invalid = hf_api.parse(content, source, "2026-11-26", data)
+    got = {f["field"]: (f["value"], f["source_quote"]) for f in facts}
+    assert got["params_total"] == (30.53, '"total":30532122624')
+    assert got["params_active"][0] == 3.0
+    assert got["licence"] == ("apache-2.0", '"license":"apache-2.0"')
+    assert got["licence_type"][0] == "permissive"
+    assert (skipped, invalid) == (0, [])
+    doc["downloads"] = 99999  # the counter changes every fetch: same facts
+    again = hf_api.parse(_json.dumps(doc).encode(), source, "2026-11-26", data)[0]
+    assert [f["value"] for f in again] == [f["value"] for f in facts]
+    doc["id"] = "Someone/Unknown-Model"
+    assert hf_api.parse(_json.dumps(doc).encode(), source, "2026-11-26", data)[:2] == (
+        [],
+        1,
+    )
