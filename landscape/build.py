@@ -105,7 +105,12 @@ def site_data(data: dict) -> dict:
             for s in sorted(data.get("sources", []), key=lambda s: s.id)
         ],
         "results": _results(data["results"]),
-        "changelog": [],  # public changelog entries arrive with P6.4
+        "changelog": [  # P6.4: newest first; file order within a day
+            _dump(e)
+            for e in sorted(
+                data.get("changelog", []), key=lambda e: e.date, reverse=True
+            )
+        ],
     }
 
 

@@ -1,0 +1,39 @@
+- date: '2026-11-26'
+  kind: results
+  models:
+  - claude-opus-4-5
+  benchmarks:
+  - swe-bench-verified
+  text: 'Claude Opus 4.5: 2 new results on SWE-bench Verified (self-reported)'
+- date: '2026-11-26'
+  kind: results
+  models:
+  - claude-sonnet-4-5
+  benchmarks:
+  - swe-bench-verified
+  text: 'Claude Sonnet 4.5: 1 new result on SWE-bench Verified (self-reported)'
+- date: '2026-11-25'
+  kind: results
+  models:
+  - claude-opus-4-6
+  benchmarks:
+  - mle-bench
+  text: 'Claude Opus 4.6: 3 new results on MLE-bench (self-reported)'
+- date: '2026-11-25'
+  kind: results
+  models:
+  - deepseek-r1
+  benchmarks:
+  - mle-bench
+  text: 'DeepSeek-R1: 3 new results on MLE-bench (self-reported)'
+- date: '2026-11-25'
+  kind: results
+  models:
+  - gemini-3-pro-preview
+  benchmarks:
+  - mle-bench
+  - swe-bench-verified
+  text: 'Gemini 3 Pro Preview: 10 new results on MLE-bench and SWE-bench Verified'
+- date: '2026-11-25'
+  kind: start
+  text: 'Tracker started: 6 benchmarks, 12 models and 28 results'

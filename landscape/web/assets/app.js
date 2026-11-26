@@ -1636,12 +1636,47 @@
     );
   }
 
+  // P6.4: accepted changes, grouped by date, newest first; the last 5 dates open
+  const CHANGELOG_DATES = 5;
   function renderChangelog() {
     const items = data.changelog || [];
+    if (!items.length) {
+      $("changes").replaceChildren(el("p", { class: "empty" }, "No published changes yet."));
+      return;
+    }
+    const byDate = new Map();
+    for (const c of items) {
+      if (!byDate.has(c.date)) byDate.set(c.date, []);
+      byDate.get(c.date).push(c);
+    }
+    const day = ([d, list]) =>
+      el(
+        "div",
+        { class: "change-day" },
+        el("h3", { class: "sub" }, el("time", { datetime: d }, d)),
+        el(
+          "ul",
+          { class: "plain" },
+          ...list.map((c) =>
+            el(
+              "li",
+              {},
+              c.text,
+              ...(c.models || [])
+                .filter((m) => models[m])
+                .map((m) => el("a", { class: "change-link", href: `#all=1&m=${encodeURIComponent(m)}`, "aria-label": `Show ${models[m].name} in all views` }, "show"))
+            )
+          )
+        )
+      );
+    const days = [...byDate];
+    const recent = days.slice(0, CHANGELOG_DATES).map(day);
+    const older = days.slice(CHANGELOG_DATES);
     $("changes").replaceChildren(
-      items.length
-        ? el("ul", { class: "plain" }, ...items.map((c) => el("li", {}, `${c.date}: ${c.text}`)))
-        : el("p", { class: "empty" }, "No published changes yet.")
+      ...recent,
+      ...(older.length
+        ? [el("details", { class: "change-older" }, el("summary", {}, `Show older (${older.length} dates)`), ...older.map(day))]
+        : [])
     );
   }
 

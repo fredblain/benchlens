@@ -14,7 +14,7 @@ from landscape.build import build
 from landscape.conflicts import canonical, group
 from landscape.links import panel_links
 from landscape.memory import estimate
-from landscape.schema import Model, Result, load_and_validate
+from landscape.schema import ChangelogEntry, Model, Result, load_and_validate
 
 CANDIDATES = [
     os.environ.get("CHROMIUM", ""),
@@ -124,7 +124,12 @@ def test_every_section_renders_from_data(tmp_path):
     assert dom.count('class="entry"') == len(DATA["benchmarks"])
     sources = dom.split('id="source-list"')[1].split("</ul>")[0]
     assert sources.count("<li>") == len(DATA["sources"])
-    assert "No published changes yet." in dom
+    changes = dom.split('id="changes"')[1].split("</section>")[0]
+    latest = DATA["changelog"][0]
+    assert latest.text in changes  # P6.4: the last run is shown
+    assert changes.index(str(latest.date)) < changes.index(
+        str(DATA["changelog"][-1].date)
+    )
 
 
 @needs_browser
@@ -1086,3 +1091,24 @@ def test_qualities_radar_says_why_on_real_data(tmp_path):
     out = drive(tmp_path / "site", tmp_path, QUAL)
     assert out["radar"] is None
     assert "No quality data yet" in out["side"]
+
+
+def test_changelog_groups_dates_and_folds_older(tmp_path):
+    """P6.4: newest date first, the last 5 dates open, the rest under "Show older"."""
+    model = DATA["models"][0]
+    entries = [
+        ChangelogEntry(
+            date=f"2026-12-0{d}", kind="results", text=f"entry {d}", models=[model.id]
+        )
+        for d in range(1, 8)
+    ]
+    build(DATA | {"changelog": entries}, tmp_path / "site")
+    dom = chromium("--dump-dom", (tmp_path / "site" / "index.html").as_uri())
+    changes = dom.split('id="changes"')[1].split("</section>")[0]
+    assert changes.count('class="change-day"') == 7
+    head, older = changes.split('class="change-older"')
+    assert head.index("2026-12-07") < head.index("2026-12-03")
+    assert "2026-12-02" not in head and "2026-12-01" in older
+    assert "Show older (2 dates)" in older
+    assert f'href="#all=1&amp;m={model.id}"' in changes
+    assert f'aria-label="Show {model.name} in all views"' in changes

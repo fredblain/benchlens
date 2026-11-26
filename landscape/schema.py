@@ -405,6 +405,46 @@ class Watchlist(Strict):
     default_preset: str
 
 
+class ChangelogEntry(Strict):
+    """One dated line of the public changelog (P6.4). Neutral facts only (D12)."""
+
+    date: date
+    kind: Literal["results", "scores", "prices", "metadata", "added", "start"]
+    text: str
+    models: list[Id] = []
+    benchmarks: list[Id] = []
+
+
+def _load_changelog(path: Path, data: dict, errors: list[str]) -> list:
+    """data/changelog.yaml, newest first; a missing file is an empty changelog."""
+    if not path.exists():
+        return []
+    try:
+        raw = yaml.safe_load(path.read_text(encoding="utf-8")) or []
+    except yaml.YAMLError as e:
+        errors.append(f"{path.name}: not valid YAML: {e}")
+        return []
+    models = {m.id for m in data["models"]}
+    benchmarks = {b.id for b in data["benchmarks"]}
+    entries = []
+    for i, item in enumerate(raw if isinstance(raw, list) else []):
+        try:
+            entry = ChangelogEntry.model_validate(item)
+        except ValidationError as e:
+            for err in e.errors():
+                field = ".".join(str(p) for p in err["loc"]) or "-"
+                errors.append(f"{path.name}: entry {i + 1}: {field}: {err['msg']}")
+            continue
+        for m in entry.models:
+            if m not in models:
+                errors.append(f"{path.name}: entry {i + 1}: unknown model '{m}'")
+        for b in entry.benchmarks:
+            if b not in benchmarks:
+                errors.append(f"{path.name}: entry {i + 1}: unknown benchmark '{b}'")
+        entries.append(entry)
+    return entries
+
+
 def _load_watchlist(path: Path, errors: list[str]) -> Watchlist | None:
     if not path.exists():
         errors.append(f"{path.name}: missing")
@@ -481,6 +521,7 @@ def load_and_validate(
     _check_refs(data, errors)
     _check_results(rows, data, errors)
     data["watchlist"] = _load_watchlist(data_dir / "watchlist.yaml", errors)
+    data["changelog"] = _load_changelog(data_dir / "changelog.yaml", data, errors)
     if data["watchlist"]:
         _check_watchlist(data["watchlist"], data, errors)
     if sources_path is not None:

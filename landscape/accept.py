@@ -12,10 +12,12 @@ import re
 import shutil
 import tempfile
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 import yaml
 
+from landscape import changelog
 from landscape.diff import Line, collect, split_watched
 from landscape.schema import Result, load_and_validate
 
@@ -122,9 +124,33 @@ def apply_lines(data_dir: Path, lines: list[Line]) -> dict[str, str]:
     return out
 
 
-def accept(data_dir: Path, lines: list[Line], dry_run: bool = False) -> dict:
+def changelog_text(data_dir: Path, lines: list[Line], today: str) -> str | None:
+    """data/changelog.yaml with this accept's entries on top (P6.4)."""
+    if not lines:
+        return None
+    names = {
+        e["id"]: e["name"]
+        for f in ("models.yaml", "benchmarks.yaml")
+        for e in yaml.safe_load((data_dir / f).read_text()) or []
+    }
+    access = {
+        e["id"]: e["model_id"]
+        for e in yaml.safe_load((data_dir / "access.yaml").read_text()) or []
+    }
+    new = changelog.entries(lines, names, access, today)
+    path = data_dir / "changelog.yaml"
+    old = _yaml_entries(path) if path.exists() else []
+    return yaml.safe_dump(new + old, **YAML_STYLE)
+
+
+def accept(
+    data_dir: Path, lines: list[Line], dry_run: bool = False, today: str | None = None
+) -> dict:
     """Validate the new data in a temporary copy, then write it unless dry_run."""
     new = apply_lines(data_dir, lines)
+    log = changelog_text(data_dir, lines, today or date.today().isoformat())
+    if log is not None:
+        new["changelog.yaml"] = log
     with tempfile.TemporaryDirectory() as tmp:
         copy = Path(tmp) / "data"
         shutil.copytree(data_dir, copy)

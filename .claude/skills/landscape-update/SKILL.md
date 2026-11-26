@@ -37,5 +37,5 @@ Keep it short; link lines by their id (e.g. `5984420d`) so he can find them in `
 ## 3. After Fred ticks
 Only when he asks:
 1. Run `uv run landscape accept --dry-run` and show the lines.
-2. Then run `uv run landscape accept`; it prints the `git diff --stat` of `data/`. Show him the diff before any commit.
+2. Then run `uv run landscape accept`; it prints the `git diff --stat` of `data/`, which now includes the new `data/changelog.yaml` entries shown on the page (P6.4). Show him the diff before any commit.
 3. Run `uv run landscape build` to regenerate `site/`.

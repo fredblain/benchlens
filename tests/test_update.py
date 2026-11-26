@@ -162,7 +162,9 @@ def test_accept_logs_its_line(ticked, tmp_path):
     assert not log.exists()  # a dry run leaves no trace
     assert cli.main(base) == 0
     [line] = log_lines(tmp_path)
-    assert line.endswith(" accept · accepted 1, rejected 0 · data: results.jsonl")
+    assert line.endswith(
+        " accept · accepted 1, rejected 0 · data: changelog.yaml, results.jsonl"
+    )
 
 
 def test_problems_are_listed_in_changes(stages, tmp_path, monkeypatch):
