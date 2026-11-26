@@ -2,31 +2,20 @@
 
 Tick lines to accept (`[x]`), mark `[-]` to reject for good, leave or delete the rest; then run `landscape accept`. Lines without a checkbox are information only. Nothing in `data/` has changed yet.
 
-Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11-25), bedrock-pricing (2026-11-25), claude-plans (2026-11-25), google-gemini-3-launch (2026-11-25), hf-deepseek-r1 (2026-11-25), hf-minimax-m2-5 (2026-11-25), mle-bench (2026-11-25), ollama-deepseek-r1 (2026-11-25), openai-gpt-6-2-launch (2026-11-25), openai-pricing (2026-11-25), swe-bench-leaderboards (2026-11-25), terminal-bench (2026-11-25)
+Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11-25), bedrock-pricing (2026-11-25), claude-plans (2026-11-25), google-gemini-3-launch (2026-11-25), hf-deepseek-r1 (2026-11-25), hf-minimax-m2-5 (2026-11-25), mle-bench (2026-11-25), ollama-deepseek-r1 (2026-11-26), openai-gpt-6-2-launch (2026-11-25), openai-pricing (2026-11-25), swe-bench-leaderboards (2026-11-25), terminal-bench (2026-11-26)
 
-7 rejected ids hidden (`review/rejected.txt`).
+11 rejected ids hidden (`review/rejected.txt`).
 
 | | Watched | Others |
 | --- | --- | --- |
-| new result | 4 | 0 |
 | metadata change | 1 | 0 |
 | new access | 0 | 2 |
 
 ## Watched systems
 
-### claude-opus-4-5
-
-- [ ] `e0d36a5a` **swe-bench-verified** (unversioned, resolve_rate) · claude-opus-4-5 · no extended thinking · unspecified: 80.9 · new system · **self-reported** · 2026-11-25 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
-- [ ] `bac6b6d8` **swe-bench-pro** (unversioned, resolve_rate) · claude-opus-4-5 · 64k thinking · unspecified: 51.6 · **self-reported** · 2026-11-25 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
-- [ ] `56fda158` **swe-bench-pro** (unversioned, resolve_rate) · claude-opus-4-5 · no thinking · unspecified: 52 · **self-reported** · 2026-11-25 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
-
 ### deepseek-r1
 
-- [ ] `498676c7` deepseek-r1 context_length 128000 → 160000 · `deepseek-r1:671b 404GB · 160K context window · Text · 1 year ago` · [source](https://ollama.com/library/deepseek-r1)
-
-### gemini-3-pro-preview
-
-- [ ] `d1efad80` **swe-bench-verified** (unversioned, resolve_rate) · gemini-3-pro-preview · unspecified: 76.2 · **self-reported** · 2026-11-25 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
+- [ ] `498676c7` deepseek-r1 context_length 128000 → 160000 · `deepseek-r1:671b 404GB · 160K context window` · [source](https://ollama.com/library/deepseek-r1)
 
 ## Other systems: accept in bulk
 

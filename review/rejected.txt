@@ -6,3 +6,8 @@ b20a28fe
 acb29118
 c18c01e3
 ffd47ff5
+# 2026-11-26 (P6.2, D21): the same rejections under date-free ids
+75264bd0  # was 140f6be7: swe-bench-verified claude-opus-4-5 no extended thinking 80.9
+8541d2fb  # was c18c01e3: swe-bench-verified gemini-3-pro-preview 76.2
+f245eeba  # was ffd47ff5: swe-bench-pro claude-opus-4-5 64k thinking 51.6
+34ad4d91  # was acb29118: swe-bench-pro claude-opus-4-5 no thinking 52

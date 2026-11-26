@@ -89,6 +89,17 @@ def _who(r) -> str:
     return f"{who} · {r.date_reported}"
 
 
+CLAIM_IGNORES = {"date_reported", "date_fetched", "source_quote"}
+
+
+def claim_key(r: Result) -> str:
+    """What a result line claims, for its id: dates and quote left out, so a
+    re-dated or re-quoted row keeps its id and stays rejected (D21, Q3)."""
+    return json.dumps(
+        r.model_dump(mode="json", exclude_none=True, exclude=CLAIM_IGNORES)
+    )
+
+
 def result_lines(data: dict, candidates: dict[str, list[Result]], rejected=()):
     """New and changed results, plus counts of unchanged rows per source."""
     latest: dict[tuple, Result] = {}
@@ -104,7 +115,7 @@ def result_lines(data: dict, candidates: dict[str, list[Result]], rejected=()):
             if old is not None and old.score == r.score:
                 unchanged[source_id] += 1
                 continue
-            key = json.dumps(r.model_dump(mode="json", exclude_none=True))
+            key = claim_key(r)
             if Line(None, "", "", key).id in rejected:
                 continue
             proposed.append(r)

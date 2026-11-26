@@ -4,6 +4,32 @@ New items from the discovery feeds, newest run first. Delete a section once you 
 
 ## Run of 2026-11-26
 
+### arxiv-cs-se (21 new)
+
+- 2026-11-26 [Building a Unified Inline Code Editing Model for GitHub Copilot](https://arxiv.org/abs/2611.33314)
+- 2026-11-26 [GhostAPI-V: Evaluating Audited Diagnostics for Internal API Migration Repair](https://arxiv.org/abs/2611.33396)
+- 2026-11-26 [DevEx is for Humans, AX is for Agents: Measuring Context Health in Agentic Software Work](https://arxiv.org/abs/2611.33480)
+- 2026-11-26 [SmartLens: Turning AI Agent Changes into Learning, Review, and Risk Signals in the IDE](https://arxiv.org/abs/2611.34377)
+- 2026-11-26 [Evaluating More with Less: Black-Box Test Selection for AI Agents](https://arxiv.org/abs/2611.34617)
+- 2026-11-26 [Multi-Party Authorization of Maintenance Prescriptions on a Permissioned Blockchain](https://arxiv.org/abs/2611.34662)
+- 2026-11-26 [How Much Do Coding Agents Over-Edit, and Why? An Empirical Study of Unneeded Edits in Repository-Level Agent Patches](https://arxiv.org/abs/2611.34875)
+- 2026-11-26 [Cross-Layer Characterization and AI-Assisted Diagnosis of C-to-Rust Performance](https://arxiv.org/abs/2611.33490)
+- 2026-11-26 [How Much Effort Does an AI Code Reviewer Need? Evidence from Claude 5.5 Models on Plausible-but-Wrong Patches](https://arxiv.org/abs/2611.33639)
+- 2026-11-26 [REFORGE: LLM-Assisted RTL Bug Repair with Structured Context and Verification Feedback](https://arxiv.org/abs/2611.33748)
+- 2026-11-26 [What Does Skill Lift Actually Measure? A Source-Code-Level Audit and Noise-Aware Reanalysis of SkillsBench](https://arxiv.org/abs/2611.33943)
+- 2026-11-26 [Reproducer Synthesis for AI-Reported Bugs in the Linux Kernel](https://arxiv.org/abs/2611.34142)
+- 2026-11-26 [Shape-Aware Three-Way Merge for RDF Knowledge Graphs: The schema defines the conflict: an implementation and evaluation](https://arxiv.org/abs/2611.34870)
+- 2026-11-26 [A Threshold Model of Fault Propagation in AI-Native Software Ecosystems](https://arxiv.org/abs/2604.19827)
+- 2026-11-26 [Agentic Model Checking](https://arxiv.org/abs/2605.21434)
+- 2026-11-26 [The Illusion of Safety: Multi-Tier Verification of AI vs. Human C++ Code](https://arxiv.org/abs/2607.00107)
+- 2026-11-26 [How Powerful are LLMs in Generating Formal Program Specifications?](https://arxiv.org/abs/2608.13077)
+- 2026-11-26 [Fixed or Deleted? External Feedback Lets Cheaper AI Coding Agents Repair Rule Violations](https://arxiv.org/abs/2611.29162)
+- 2026-11-26 [Multi-Agent Coordinated Method-Level Refactoring of Rust Code](https://arxiv.org/abs/2611.29321)
+- 2026-11-26 [SpecRead: A Benchmark for Measuring Whether Language Models Understand Hardware Specifications](https://arxiv.org/abs/2609.33699)
+- 2026-11-26 [Agent Calibration under Deployment Change: Acceptance Contracts, Trajectory Repair, and Adaptation Costs](https://arxiv.org/abs/2609.35149)
+
+## Run of 2026-11-26
+
 ### hf-blog (1 new)
 
 - 2026-11-25 [Where scientists draw the line on AI agents](https://huggingface.co/blog/allenai/where-scientists-draw-the-line-on-ai-agents)

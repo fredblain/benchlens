@@ -28,7 +28,8 @@ def stages(monkeypatch):
 
 
 def args(tmp_path, *extra):
-    return ["update", "--changes", str(tmp_path / "CHANGES.md"), *extra]
+    changes, log = tmp_path / "CHANGES.md", tmp_path / "runs.log"
+    return ["update", "--changes", str(changes), "--log", str(log), *extra]
 
 
 def test_runs_every_stage_in_order(stages, tmp_path, capsys):
@@ -104,3 +105,61 @@ def test_ticks_already_applied_do_not_stop_the_run(stages, ticked, tmp_path):
     (tmp_path / "candidates" / "board.jsonl").write_text("")  # nothing left to apply
     assert cli.main(args(tmp_path, *extra)) == 0
     assert len(calls) == 4
+
+
+def log_lines(tmp_path):
+    return (tmp_path / "runs.log").read_text().splitlines()[1:]  # after the header
+
+
+def test_each_run_appends_one_log_line(stages, tmp_path, monkeypatch):
+    """P6.2: the stages' counts end up in one line per run."""
+
+    def fetch(args):
+        args.stats.update(fetched=10, unchanged=5, fetch_failed=1)
+        args.stats["failures"].append("fetch openai-pricing (HTTP 503)")
+        return 1
+
+    def parse(args):
+        args.stats.setdefault("held", set()).update({("model", "x"), ("model", "y")})
+        return 0
+
+    def diff(args):
+        args.stats["report"] = {"new_result": 4, "new_access": 2, "conflict": 1}
+        return 0
+
+    for name, run in (("fetch_source", fetch), ("parse", parse), ("diff", diff)):
+        monkeypatch.setattr(cli, name, run)
+    assert cli.main(args(tmp_path)) == 1
+    assert cli.main(args(tmp_path, "--skip-fetch")) == 0
+    first, second = log_lines(tmp_path)
+    assert first.endswith(
+        " update · fetched 10, unchanged 5, failed 1 · feeds 0 new · proposed 6 "
+        "(4 new result, 2 new access) · held 2 names · conflicts 1 · "
+        "failures: fetch openai-pricing (HTTP 503)"
+    )
+    assert " update (no fetch) · proposed 6 " in second
+    assert second.endswith("failures: none")
+
+
+def test_a_stage_failing_without_details_is_still_named(stages, tmp_path):
+    _, fake = stages
+    fake("diff", 1)
+    cli.main(args(tmp_path))
+    assert log_lines(tmp_path)[0].endswith("failures: diff failed")
+
+
+def test_a_stopped_run_is_logged(stages, ticked, tmp_path):
+    _, _, extra = ticked
+    cli.main(args(tmp_path, *extra))
+    assert log_lines(tmp_path)[0].endswith(" update · stopped: 1 ticks not applied")
+
+
+def test_accept_logs_its_line(ticked, tmp_path):
+    changes, _, extra = ticked
+    log = tmp_path / "runs.log"
+    base = ["accept", "--changes", str(changes), "--log", str(log), *extra]
+    assert cli.main([*base, "--dry-run"]) == 0
+    assert not log.exists()  # a dry run leaves no trace
+    assert cli.main(base) == 0
+    [line] = log_lines(tmp_path)
+    assert line.endswith(" accept · accepted 1, rejected 0 · data: results.jsonl")

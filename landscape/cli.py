@@ -4,6 +4,7 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
+from landscape import runlog
 from landscape.accept import (
     AcceptError,
     accept,
@@ -32,6 +33,19 @@ from landscape.parse import (
 )
 from landscape.parse.pricing import is_metadata_source
 from landscape.schema import load_and_validate, load_sources
+
+
+def _stats(args) -> dict:
+    """The run's stats (P6.2), filled when `landscape update` passes one."""
+    stats = getattr(args, "stats", None)
+    if stats is None:
+        return {"failures": []}
+    stats.setdefault("failures", [])
+    return stats
+
+
+def _why(e: Exception) -> str:
+    return str(e).rsplit(": ", 1)[-1]
 
 
 def validate(args) -> int:
@@ -97,12 +111,14 @@ def fetch_source(args) -> int:
             return 1
         targets = [source]
 
+    stats = _stats(args)
     fetched_n = unchanged_n = failed = 0
     for source in targets:
         try:
             fetched = fetch(source, latest_meta(args.snapshots, source.id))
         except FetchError as e:  # report and carry on with the other sources
             print(e, file=sys.stderr)
+            stats["failures"].append(f"fetch {source.id} ({_why(e)})")
             failed += 1
             continue
         path = save_snapshot(fetched, root=args.snapshots)
@@ -115,6 +131,7 @@ def fetch_source(args) -> int:
             f"{source.id}: fetched, {fetched.status}, {_size(fetched.content)}, "
             f"sha256 {fetched.content_hash[:8]}… -> {path}"
         )
+    stats |= {"fetched": fetched_n, "unchanged": unchanged_n, "fetch_failed": failed}
     if args.all:
         print(f"{fetched_n} fetched, {unchanged_n} unchanged, {failed} failed")
     return 1 if failed else 0
@@ -125,6 +142,7 @@ def discover(args) -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
+    stats = _stats(args)
     seen = load_seen(args.state)
     found, failed = {}, 0
     for source in [s for s in sources if s.enabled and s.kind == "feed"]:
@@ -132,6 +150,7 @@ def discover(args) -> int:
             items, all_ids = new_items(source, set(seen.get(source.id, [])))
         except FetchError as e:  # report and carry on with the other feeds
             print(e, file=sys.stderr)
+            stats["failures"].append(f"discover {source.id} ({_why(e)})")
             failed += 1
             continue
         if source.id not in seen:  # first run for this feed: only recent items
@@ -143,6 +162,7 @@ def discover(args) -> int:
             print(f"{source.id}: {item.date} {item.title}\n    {item.link}")
     save_seen(args.state, seen)
     total = sum(len(v) for v in found.values())
+    stats["feeds_new"] = total
     if total:  # a run with nothing new leaves the inbox untouched
         add_to_inbox(args.out, date.today().isoformat(), found)
     print(f"{total} new, {failed} feeds failed -> {args.out}")
@@ -173,6 +193,8 @@ def parse(args) -> int:
             file=sys.stderr,
         )
         return 1
+    stats = _stats(args)
+    held_names = stats.setdefault("held", set())
     today = date.today().isoformat()
     bad = 0
     for source in targets:
@@ -196,6 +218,7 @@ def parse(args) -> int:
         write_candidates(args.candidates / f"{source.id}.jsonl", parsed.candidates)
         update_unresolved(args.unresolved, source.id, parsed.held, today)
         held = sum(parsed.held.values())
+        held_names.update(parsed.held)
         print(
             f"{source.id}: {len(parsed.candidates)} candidates, {held} held "
             f"({len(parsed.held)} unknown names), {len(parsed.invalid)} invalid"
@@ -208,7 +231,10 @@ def parse(args) -> int:
                     f"  {row.score:g} | {row.model_id} | {row.benchmark_id}"
                     f' | "{row.source_quote}"'
                 )
-        bad += sum(not p.startswith("unverified") for p in parsed.invalid)
+        n_bad = sum(not p.startswith("unverified") for p in parsed.invalid)
+        if n_bad:
+            stats["failures"].append(f"parse {source.id} ({n_bad} invalid rows)")
+        bad += n_bad
     return 1 if bad else 0
 
 
@@ -228,6 +254,7 @@ def diff(args) -> int:
         load_rejected(args.rejected),
     )
     args.out.write_text(report)
+    _stats(args)["report"] = counts
     summary = ", ".join(f"{n} {k.replace('_', ' ')}" for k, n in counts.items())
     print(f"{summary or 'no changes'} -> {args.out}")
     return 0
@@ -246,6 +273,15 @@ def accept_changes(args) -> int:
     except AcceptError as e:
         print(f"nothing written: {e}", file=sys.stderr)
         return 1
+    if not args.dry_run:
+        line = runlog.accept_line(
+            {
+                "accepted": len(lines),
+                "rejected": len(ticks.rejected),
+                "files": sorted(new),
+            }
+        )
+        runlog.append(args.log, line)
     verb = "would accept" if args.dry_run else "accepted"
     for line in lines:
         print(f"{verb}: {line.text}")
@@ -315,7 +351,10 @@ def update(args) -> int:
     """P6.1: discover -> fetch -> parse (incl. LLM extraction) -> diff; stop at
     CHANGES.md. Never accepts or builds: merging stays Fred's call."""
     pending = [] if args.force else pending_ticks(args)
+    fetching = not args.skip_fetch
     if pending:
+        stopped = {"stopped": f"{len(pending)} ticks not applied"}
+        runlog.append(args.log, runlog.update_line(stopped, fetching))
         print(
             f"{args.changes} has {len(pending)} ticked lines not yet applied "
             f"({', '.join(pending)}). Run `landscape accept` or clear the ticks "
@@ -364,11 +403,17 @@ def update(args) -> int:
     ]
     if args.skip_fetch:
         stages = [s for s in stages if s[0] not in ("discover", "fetch")]
-    failed = []
+    failed, stats = [], {"failures": []}
     for name, run, values in stages:
         print(f"== {name}")
-        if run(argparse.Namespace(**values)) != 0:  # report it and carry on
+        before = len(stats["failures"])
+        if run(argparse.Namespace(**values, stats=stats)) != 0:  # report, carry on
             failed.append(name)
+            if len(stats["failures"]) == before:
+                stats["failures"].append(f"{name} failed")
+    stats["held_names"] = len(stats.pop("held", ()))
+    logged = runlog.append(args.log, runlog.update_line(stats, fetching))
+    print(f"logged to {args.log}: {logged.strip()}")
     print(
         f"== update done{': problems in ' + ', '.join(failed) if failed else ''}\n"
         f"Review {args.changes}, then run `landscape accept --dry-run`, "
@@ -447,6 +492,7 @@ def main(argv: list[str] | None = None) -> int:
     ac.add_argument("--sources", type=Path, default=Path("sources.yaml"))
     ac.add_argument("--candidates", type=Path, default=Path("candidates"))
     ac.add_argument("--rejected", type=Path, default=Path("review/rejected.txt"))
+    ac.add_argument("--log", type=Path, default=Path("runs.log"))
     ac.set_defaults(run=accept_changes)
 
     pa = commands.add_parser(
@@ -490,6 +536,7 @@ def main(argv: list[str] | None = None) -> int:
     up.add_argument("--rejected", type=Path, default=Path("review/rejected.txt"))
     up.add_argument("--state", type=Path, default=Path("discovery/seen.json"))
     up.add_argument("--inbox", type=Path, default=Path("discovery/to-look-at.md"))
+    up.add_argument("--log", type=Path, default=Path("runs.log"))
     up.set_defaults(run=update)
 
     args = parser.parse_args(argv)

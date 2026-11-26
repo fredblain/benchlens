@@ -121,17 +121,8 @@ def test_cache_means_one_call_per_page(tmp_path, monkeypatch):
     assert len(calls) == 2
 
 
-def test_llm_extract_parse_checks_resolves_and_holds(tmp_path, monkeypatch):
-    answer = {
-        "published": "2026-11-17",
-        "published_quote": "Launch",
-        "rows": [
-            row(),
-            row(score=99.0, source_quote="Astra is best at everything."),  # invented
-            row(benchmark="Mystery-Bench", source_quote="Astra scores 62.1%"),
-        ],
-    }
-    monkeypatch.setattr(llm_extract, "cached_extract", lambda *a: answer)
+def launch_world():
+    """One tracked benchmark, model and scaffold, and a vendor launch page."""
     bench = SAMPLE["benchmarks"][0]
     data = {
         "benchmarks": [
@@ -166,6 +157,21 @@ def test_llm_extract_parse_checks_resolves_and_holds(tmp_path, monkeypatch):
             "trust": "self-reported",
         }
     )
+    return data, source
+
+
+def test_llm_extract_parse_checks_resolves_and_holds(tmp_path, monkeypatch):
+    answer = {
+        "published": "2026-11-17",
+        "published_quote": "Launch",
+        "rows": [
+            row(),
+            row(score=99.0, source_quote="Astra is best at everything."),  # invented
+            row(benchmark="Mystery-Bench", source_quote="Astra scores 62.1%"),
+        ],
+    }
+    monkeypatch.setattr(llm_extract, "cached_extract", lambda *a: answer)
+    data, source = launch_world()
     raws, held, invalid = llm_extract.parse(
         PAGE.encode(), source, "2026-11-25", data, "claude", tmp_path
     )
@@ -183,3 +189,35 @@ def test_llm_extract_parse_checks_resolves_and_holds(tmp_path, monkeypatch):
     assert candidate.source_quote.startswith("Astra scores 62.1%")
     assert len(invalid) == 1 and invalid[0].startswith("unverified")
     assert held == {("benchmark", "Mystery-Bench"): 1}
+
+
+def test_unconfirmed_date_takes_the_date_data_holds_for_the_page(tmp_path, monkeypatch):
+    """D21 (Q3): a page date the model can't quote falls back to data/'s date."""
+    answer = {"published": "2026-11-17", "published_quote": "not on the page"}
+    answer["rows"] = [row()]
+    monkeypatch.setattr(llm_extract, "cached_extract", lambda *a: answer)
+    data, source = launch_world()
+
+    def date_of(data):
+        raws, _, _ = llm_extract.parse(
+            PAGE.encode(), source, "2026-11-25", data, "claude", tmp_path
+        )
+        return str(resolve(raws, data).candidates[0].date_reported)
+
+    assert date_of(data) == "2026-11-25"  # nothing known: the fetch date
+    [known] = resolve(
+        llm_extract.parse(
+            PAGE.encode(), source, "2026-11-25", data, "claude", tmp_path
+        )[0],
+        data,
+    ).candidates
+    old = known.model_copy(
+        update={"date_reported": known.date_reported.replace(year=2025)}
+    )
+    other = old.model_copy(
+        update={
+            "source_url": "https://example.org/other",
+            "date_reported": known.date_reported,
+        }
+    )
+    assert date_of(data | {"results": [old, other]}) == "2025-11-25"

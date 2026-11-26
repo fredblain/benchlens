@@ -18,6 +18,8 @@ uv run landscape update --engine ollama # only if Fred asks (D9 fallback)
 - **Pending ticks:** if the run stops with "ticked lines not yet applied", Fred has reviewed the last report but not applied it. Tell him which ids are pending and ask whether to accept them first. Never pass `--force` without his say-so, because it throws his review away.
 
 ## 2. Summarise in plain words
+Each run appends one line to `runs.log` (P6.2); `landscape accept` adds its own. Compare with the previous lines when something looks unusual, e.g. a source that failed last time too.
+
 Read the command output and `CHANGES.md`, then tell Fred, in this order:
 1. **Run health:** sources fetched, unchanged and failed, with the error for each failure. A failed stage doesn't stop the later ones. Failures in one source never block the rest.
 2. **Watched systems:** one line per system, saying what is new or changed:

@@ -20,10 +20,16 @@ def parse(content: bytes, source, fetched: str, data: dict, engine: str, cache: 
 
     page = visible_text(content).decode("utf-8", "replace")
     answer = cached_extract(page, cache, engine)
-    published = fetched
     quote = answer.get("published_quote") or ""
     if answer.get("published") and quote and _norm(quote) in _norm(page):
         published = answer["published"][:10]
+    else:  # unconfirmed: the date data/ already holds for this page (D21)
+        known = [
+            r.date_reported.isoformat()
+            for r in data.get("results", [])
+            if str(r.source_url) == str(source.url)
+        ]
+        published = max(known, default=fetched)
 
     benchmarks = Resolver("benchmark", data["benchmarks"])
     by_id = {b.id: b for b in data["benchmarks"]}

@@ -47,4 +47,4 @@ Options:
 
 Recommendation: (c). Needed by P6.2/P6.3 at the latest, since every prompt change will otherwise resurface old rejections.
 
-Status: open.
+Status: answered 2026-11-26. Option (c), recorded as D21, built in P6.2.

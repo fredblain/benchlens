@@ -175,3 +175,18 @@ def test_regional_option_warns():
     )
     line = next(x for x in text.splitlines() if "minimax-m2-5-bedrock-eu" in x)
     assert "0.36 → 0.3" in line and "check the region" in line
+
+
+def test_rejection_survives_a_new_date_but_not_a_new_score():
+    """D21 (Q3): a line's id ignores dates and quote; a changed score is new."""
+    from datetime import timedelta
+
+    from landscape.diff import collect
+
+    new = changed(WATCHED, effort="max")
+    [line] = [x for x in collect(DATA, {"b": [new]}, [])[0] if x.key]
+    later = new.date_reported + timedelta(days=365)
+    redated = changed(new, date_reported=later, date_fetched=later, source_quote="x")
+    rescored = changed(new, score=new.score - 1)
+    lines, _, _ = collect(DATA, {"b": [redated, rescored]}, [], {line.id})
+    assert [x.payload["result"].score for x in lines if x.key] == [new.score - 1]
