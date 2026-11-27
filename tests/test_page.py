@@ -330,7 +330,7 @@ function ACT(d) {
   };
   change("#preset", "teaching");
   change('#models input[value="minimax-m2-5"]', false);
-  change('#families input[value="issue-resolution"]', true);
+  for (const x of d.querySelectorAll("#families input")) if (x.value !== "issue-resolution") change(`#families input[value="${x.value}"]`, false);
   change("#hide-self", true);
   change("#text", "opus");
   const score = () => [...d.querySelectorAll("button.sort")].find((b) => b.textContent.startsWith("Score"));

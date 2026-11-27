@@ -884,11 +884,22 @@
       : []));
 
     const offList = off.filter((x) => x.list.length).map((x) => el("li", {}, `${x.f.name} (${x.list.length} active benchmark${x.list.length === 1 ? "" : "s"})`));
-    const none = off.filter((x) => !x.list.length).map((x) => x.f.name);
+    // why a ticked family has no axis: say exactly which reason applies (an unticked family is simply left out)
+    const ticked = (f) => !state.filters.families.size || state.filters.families.has(f.id);
+    const tracked = (f) => directoryOrder.filter((b) => b.family === f.id && eligible(b)).length;
+    const why = { none: [], tags: [], design: [] };
+    for (const x of off.filter((y) => !y.list.length && ticked(y.f))) (tracked(x.f) ? why.tags : why.none).push(x.f.name);
+    for (const f of data.families) if (f.on_radar === false && ticked(f)) why.design.push(f.name);
+    const shownFams = axes.length + offList.length;
     $("radar-off").replaceChildren(...[
-      axes.length < 3 ? el("p", { id: "radar-needs" }, `The radar needs at least 3 families with ${RADAR_MIN} or more active benchmark${RADAR_MIN === 1 ? "" : "s"}; today ${axes.length} qualif${axes.length === 1 ? "ies" : "y"}. The tables show every family with results.`) : null,
+      axes.length < 3 ? el("p", { id: "radar-needs" }, axes.length
+        ? `The radar needs at least 3 families with a benchmark; your filters leave ${axes.length}, so only the table is shown.`
+        : "No ticked family has a benchmark that passes your filters.") : null,
       offList.length ? el("div", { id: "radar-not-yet" }, "Not yet on the radar:", el("ul", {}, ...offList)) : null,
-      none.length ? el("p", {}, `No benchmarks yet: ${none.join(", ")}.`) : null].filter(Boolean));
+      why.none.length ? el("p", { id: "radar-no-bench" }, `Ticked but no benchmark tracked yet, so no axis: ${why.none.join(", ")}.`) : null,
+      why.tags.length ? el("p", { id: "radar-tags" }, `Ticked, but none of their benchmarks passes your other filters: ${why.tags.join(", ")}.`) : null,
+      why.design.length ? el("p", {}, `Never drawn on the radar: ${why.design.join(", ")} (a baseline with no work inside a repository).`) : null,
+      shownFams && axes.length >= 3 ? el("p", { class: "muted" }, `The radar's axes are the ${axes.length} ticked famil${axes.length === 1 ? "y" : "ies"} with at least one benchmark (D3a).`) : null].filter(Boolean));
     renderQualities();
     renderModelView();
     renderDrill();
@@ -1562,13 +1573,21 @@
   function renderFilters() {
     const f = state.filters;
     $("families").replaceChildren(
+      // Every family is ticked by default (state: an empty set = all, so links stay short);
+      // the last ticked family cannot be unticked.
       ...data.families.map((fam) => {
         const box = el("input", { type: "checkbox", value: fam.id });
-        box.checked = f.families.has(fam.id);
-        box.addEventListener("change", () =>
-          update((s) => (box.checked ? s.filters.families.add(fam.id) : s.filters.families.delete(fam.id)))
-        );
-        return el("label", {}, box, swatch(fam.id), fam.name);
+        const on = (id) => !f.families.size || f.families.has(id);
+        box.checked = on(fam.id);
+        box.disabled = box.checked && data.families.filter((x) => on(x.id)).length === 1;
+        box.addEventListener("change", () => update((s) => {
+          const inc = s.filters.families.size ? new Set(s.filters.families) : new Set(data.families.map((x) => x.id));
+          if (box.checked) inc.add(fam.id); else inc.delete(fam.id);
+          s.filters.families = inc.size === data.families.length ? new Set() : inc;
+        }));
+        const benches = directoryOrder.filter((b) => b.family === fam.id && eligible(b)).length;
+        return el("label", { title: benches ? `${benches} active benchmark${benches === 1 ? "" : "s"}` : "No benchmark tracked yet" },
+          box, swatch(fam.id), fam.name, benches ? null : el("span", { class: "muted size" }, " no benchmark yet"));
       })
     );
     $("hide-self").checked = f.hideSelf;
@@ -1811,10 +1830,20 @@
     ];
   }
 
+  // The benchmarks your selected systems have results on (after the filters) come first;
+  // the other tracked ones that pass the filters are folded below.
   function renderDirectory() {
     const shown = directoryOrder.filter(benchmarkPasses);
-    $("bench-count").textContent = `${shown.length} of ${data.benchmarks.length} benchmarks. Top systems are among all tracked systems, one score each (the canonical one).`;
-    $("directory").replaceChildren(...(shown.length ? shown.map(card) : [el("p", { class: "empty" }, "No benchmark matches these filters.")]));
+    const mine = (b) => data.results.some((r) => r.benchmark_id === b.id && r.latest && inPool(r.model_id)
+      && !(state.filters.hideSelf && r.reported_by === "self"));
+    const concerned = shown.filter(mine), others = shown.filter((b) => !mine(b));
+    $("bench-count").textContent = `${concerned.length} benchmark${concerned.length === 1 ? "" : "s"} with results from your selected systems`
+      + ` (${data.benchmarks.length} tracked). Top systems are among your selection, one score each (the canonical one).`;
+    $("directory").replaceChildren(...[
+      ...(concerned.length ? concerned.map(card) : [el("p", { class: "empty" }, shown.length ? "None of your selected systems has a result on these benchmarks." : "No benchmark matches these filters.")]),
+      others.length ? el("details", { class: "more-bench", id: "bench-others" },
+        el("summary", {}, `Other tracked benchmarks, with no result from your selection (${others.length})`),
+        el("div", { class: "dir-grid" }, ...others.map(card))) : null].filter(Boolean));
   }
 
   function renderSources() {

@@ -416,3 +416,8 @@ table.profile th .key.none { background: none; border: 1px solid var(--grid); }
 #profile-table { margin-top: 1rem; }
 #main-profile thead th { white-space: normal; min-width: 7rem; vertical-align: bottom; }
 #main-profile thead th:first-child { min-width: 0; }
+/* Benchmarks: the ones without results from the selection, folded (Fred, 2026-11-27) */
+.directory > details.more-bench, .directory > p.empty { grid-column: 1 / -1; }
+details.more-bench { margin-top: 1rem; border-top: 1px solid var(--grid); padding-top: 0.75rem; }
+details.more-bench > summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+details.more-bench .dir-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 0 2rem; }

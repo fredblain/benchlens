@@ -609,7 +609,7 @@ f.onload = async () => {
   const set = (id, v, ev = "change") => { const e = d.getElementById(id); if (e.type === "checkbox") e.checked = v; else e.value = v; e.dispatchEvent(new Event(ev)); };
   const actions = {
     preset: () => set("preset", "teaching"),
-    family: () => d.querySelector('#filters input[value="data-ml-science"]').click(),
+    family: () => { for (const x of [...d.querySelectorAll("#families input")]) if (x.value !== "data-ml-science") d.querySelector(`#families input[value="${x.value}"]`).click(); },
     hideSelf: () => set("hide-self", true),
     openWeights: () => set("open-weights", true),
     whoModel: () => { const s = d.getElementById("who-m"); set("who-m", [...s.options].find((o) => o.value !== s.value).value); },
@@ -714,3 +714,49 @@ def test_profiles_table_lists_every_selected_model_and_follows_filters(tmp_path)
     rows = {k[6:] for k in out["openWeights"]["rows"]}
     assert rows and rows <= open_ids
     assert set(out["openWeights"]["radar"]) == set(out["openWeights"]["rows"])
+
+
+FAMS = """
+const f = document.getElementById("f");
+f.onload = async () => {
+  const d = f.contentDocument, w = f.contentWindow, out = {};
+  const wait = () => new Promise((r) => setTimeout(r, 120));
+  const boxes = () => [...d.querySelectorAll("#families input")];
+  const axes = () => { const c = d.querySelector("#radar-box canvas"); return c ? JSON.parse(c.dataset.series).labels : null; };
+  out.checked = boxes().filter((b) => b.checked).length; out.total = boxes().length;
+  out.marked = [...d.querySelectorAll("#families label")].filter((l) => l.textContent.includes("no benchmark yet")).map((l) => l.querySelector("input").value);
+  out.hash0 = w.location.hash;
+  out.axes0 = axes(); out.note0 = d.getElementById("radar-off").textContent;
+  out.dir = [...d.querySelectorAll("#directory > article")].map((a) => a.id.replace("bench-", ""));
+  out.dirOthers = [...d.querySelectorAll("#bench-others article")].map((a) => a.id.replace("bench-", ""));
+  d.querySelector('#families input[value="feature-evolution"]').click(); await wait();
+  out.hash1 = w.location.hash; out.axes1 = axes();
+  for (const v of boxes().filter((b) => b.checked).map((b) => b.value).slice(1)) { d.querySelector(`#families input[value="${v}"]`).click(); await wait(); }
+  out.last = boxes().filter((b) => b.checked).map((b) => [b.value, b.disabled]);
+  document.getElementById("out").textContent = JSON.stringify(out);
+};
+"""
+
+
+@needs_browser
+def test_families_ticked_by_default_and_radar_axes_follow_them(tmp_path):
+    """Fred, 2026-11-27: every family ticked by default (the link stays empty);
+    families without a benchmark say so; the radar's axes are the ticked families
+    with a benchmark; the directory leads with the selection's benchmarks."""
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, FAMS, "#v=1&view=explore")
+    with_bench = {b.family for b in DATA["benchmarks"] if b.status == "active"}
+    fams = {f.id: f for f in DATA["families"]}
+    assert out["checked"] == out["total"] == len(fams)
+    assert "fam=" not in out["hash0"]
+    assert set(out["marked"]) == set(fams) - with_bench
+    radar = {fams[i].name for i in with_bench if fams[i].on_radar is not False}
+    assert set(out["axes0"]) == radar
+    assert "no benchmark tracked yet" in out["note0"]
+    assert "fam=" in out["hash1"] and "feature-evolution" not in out["hash1"]
+    assert fams["feature-evolution"].name not in out["axes1"]
+    assert len(out["last"]) == 1 and out["last"][0][1]  # the last ticked family stays
+    watch = set(DATA["watchlist"].presets[DATA["watchlist"].default_preset].models)
+    mine = {r.benchmark_id for r in DATA["results"] if r.model_id in watch}
+    assert set(out["dir"]) == mine
+    assert set(out["dirOthers"]) == {b.id for b in DATA["benchmarks"]} - mine
