@@ -2,7 +2,7 @@
   term: canonical result
   aliases: [canonical, canonical score]
   definition: >-
-    When several sources report the same system on the same benchmark setting, the one result the landscape uses for
+    When several sources report the same system on the same benchmark setting, the one result BenchLens uses for
     scores. It prefers the benchmark's maintainer, then an independent group, then the vendor; then a leaderboard over
     a paper, aggregator, model card or blog; then the newest report. The other results stay visible.
   see_also: [self-reported]
@@ -26,7 +26,7 @@
   aliases: [effort, reasoning effort, thinking budget]
   definition: >-
     A model option that sets how much it reasons before answering, such as low, medium or high, or a budget of
-    thinking tokens. It is part of a system in the landscape, because it can change both the score and the cost.
+    thinking tokens. It is part of a system in BenchLens, because it can change both the score and the cost.
   see_also: [scaffold]
 - id: frontier
   term: frontier
@@ -62,7 +62,7 @@
   aliases: [saturated, saturating]
   definition: >-
     A benchmark is saturated when the best systems solve nearly all of its tasks, so scores no longer tell them apart.
-    The landscape marks saturating benchmarks and leaves them out of radar scores.
+    BenchLens marks saturating benchmarks and leaves them out of radar scores.
   see_also: [contamination]
 - id: scaffold
   term: scaffold
@@ -70,7 +70,7 @@
   definition: >-
     The program around a model that makes it an agent: it gives the model tools (running commands, editing files,
     searching), feeds back the results and decides when to stop. The same model can score differently in different
-    scaffolds, so the landscape counts model, effort and scaffold together as one system.
+    scaffolds, so BenchLens counts model, effort and scaffold together as one system.
   see_also: [harness, effort-setting]
 - id: self-reported
   term: self-reported

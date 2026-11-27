@@ -284,3 +284,15 @@
   aliases:
   - SWE-Fixer
   docs_url: https://github.com/InternLM/SWE-Fixer
+- id: r2e-gym
+  name: R2E-Gym
+  vendor: Agentica
+  open_source: true
+  docs_url: https://github.com/R2E-Gym/R2E-Gym
+- id: github-copilot-cli
+  name: GitHub Copilot CLI
+  vendor: GitHub
+  open_source: false
+  docs_url: https://github.com/github/copilot-cli
+  aliases:
+  - GitHub Copilot
