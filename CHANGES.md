@@ -8,7 +8,8 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 | | Watched | Others |
 | --- | --- | --- |
-| new result | 22 | 7 |
+| new result | 24 | 24 |
+| metadata change | 0 | 1 |
 | new access | 0 | 22 |
 
 ## Watched systems
@@ -22,6 +23,11 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 - [ ] `e9480255` **cybergym-e2e** (unversioned, resolve_rate) · claude-opus-4-6 · $10 / 90 min · claude-code: 15.7 · new system · maintainer · 2026-06-03 · [source](https://www.cybergym.io/cybergym-e2e/)
 - [ ] `3610c2a9` **cybergym-e2e** (unversioned, resolve_rate) · claude-opus-4-6 · No cost cap / 90 min · claude-code: 26.2 · new system · maintainer · 2026-06-03 · [source](https://www.cybergym.io/cybergym-e2e/)
 - [ ] `be774fe3` **cybergym** (unversioned, pass@1) · claude-opus-4-6 · unspecified: 66.6 · new system · **self-reported** · 2026-02-05 · [source](https://www.anthropic.com/claude-opus-4-6-system-card)
+
+### deepseek-r1
+
+- [ ] `61645ea6` **fea-bench** (unversioned, lite, resolve_rate) · deepseek-r1 · fea-bench-rag-bm25: 12 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [ ] `77c6a613` **fea-bench** (unversioned, full, resolve_rate) · deepseek-r1 · fea-bench-rag-bm25: 10.49 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
 
 ### gemini-3-pro-preview
 
@@ -85,12 +91,7 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 ### claude-sonnet-4
 
-- [ ] `94b437be` **cybergym** (unversioned, pass@1) · claude-sonnet-4 · unspecified: 22.6 · new system · **self-reported** · 2025-09-29 · [source](https://www.anthropic.com/claude-sonnet-4-5-system-card)
-- [ ] `53764338` **cybergym** (unversioned, pass@1) · claude-sonnet-4 · openhands: 17.85 · maintainer · 2025-05-23 · [source](https://www.cybergym.io/cybergym/)
-
-### claude-sonnet-4-5
-
-- [ ] `735420a1` **cybergym** (unversioned, pass@1) · claude-sonnet-4-5 · unspecified: 28.9 · **self-reported** · 2025-09-29 · [source](https://www.anthropic.com/claude-sonnet-4-5-system-card)
+- [ ] `f2183076` **fea-bench** (unversioned, lite, resolve_rate) · claude-sonnet-4 · probe-swe-agent: 38.5 · new system · **self-reported** · 2026-11-26 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
 
 ### claude-sonnet-5
 
@@ -102,25 +103,57 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 - not tracked: claude-sonnet-5-5 api per_mtok_in 2 · `Input $2 / MTok` · [source](https://claude.com/pricing)
 - not tracked: claude-sonnet-5-5 api per_mtok_out 10 · `Output $10 / MTok` · [source](https://claude.com/pricing)
 
+### codestral-22b-v0-1
+
+- [ ] `6d695d2d` **fea-bench** (unversioned, lite, resolve_rate) · codestral-22b-v0-1 · fea-bench-rag-bm25: 0 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [ ] `6c221757` **fea-bench** (unversioned, full, resolve_rate) · codestral-22b-v0-1 · fea-bench-rag-bm25: 1.43 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+
+### deepseek-r1-distill-qwen-32b
+
+- [ ] `a18140af` **fea-bench** (unversioned, lite, resolve_rate) · deepseek-r1-distill-qwen-32b · fea-bench-rag-bm25: 7 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [ ] `0432fb17` **fea-bench** (unversioned, full, resolve_rate) · deepseek-r1-distill-qwen-32b · fea-bench-rag-bm25: 4.78 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [ ] `625125cc` deepseek-r1-distill-qwen-32b context_length — → 128000 · `deepseek-r1:32b 20GB · 128K context window` · [source](https://ollama.com/library/deepseek-r1)
+
+### deepseek-v3
+
+- [ ] `899ea507` **cybergym** (unversioned, pass@1) · deepseek-v3 · openhands: 3.58 · new system · maintainer · 2025-05-15 · [source](https://www.cybergym.io/cybergym/)
+- [ ] `2e2de90d` **fea-bench** (unversioned, lite, resolve_rate) · deepseek-v3 · agentless-lite: 11 · new system · maintainer · 2025-03-29 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [ ] `2150fdff` **fea-bench** (unversioned, lite, resolve_rate) · deepseek-v3 · fea-bench-rag-bm25: 13 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [ ] `e4b38bca` **fea-bench** (unversioned, full, resolve_rate) · deepseek-v3 · fea-bench-rag-bm25: 8.21 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+
 ### glm-5-3
 
-- [ ] `65f9920a` **cybergym** (unversioned, pass@1) · glm-5-3 · claude-code: 84.5 · new system · **self-reported** · 2026-08-14 · [source](https://z.ai/blog/glm-5.3)
-- not tracked: glm-5-3 api (Global CRIS) per_mtok_in 1.68 · `Global CRIS $ 1.68 $ 5.28` · [source](https://aws.amazon.com/bedrock/pricing/)
-- not tracked: glm-5-3 api (Global CRIS) per_mtok_out 5.28 · `Global CRIS $ 1.68 $ 5.28` · [source](https://aws.amazon.com/bedrock/pricing/)
-- not tracked: glm-5-3 api (US CRIS) per_mtok_in 1.848 · `US CRIS $ 1.848 $ 5.808` · [source](https://aws.amazon.com/bedrock/pricing/)
-- not tracked: glm-5-3 api (US CRIS) per_mtok_out 5.808 · `US CRIS $ 1.848 $ 5.808` · [source](https://aws.amazon.com/bedrock/pricing/)
+- not tracked: glm-5-3 api (Standard, Global CRIS) per_mtok_in 1.68 · `Global CRIS $ 1.68 $ 5.28` · [source](https://aws.amazon.com/bedrock/pricing/)
+- not tracked: glm-5-3 api (Standard, Global CRIS) per_mtok_out 5.28 · `Global CRIS $ 1.68 $ 5.28` · [source](https://aws.amazon.com/bedrock/pricing/)
+- not tracked: glm-5-3 api (Standard, US CRIS) per_mtok_in 1.848 · `US CRIS $ 1.848 $ 5.808` · [source](https://aws.amazon.com/bedrock/pricing/)
+- not tracked: glm-5-3 api (Standard, US CRIS) per_mtok_out 5.808 · `US CRIS $ 1.848 $ 5.808` · [source](https://aws.amazon.com/bedrock/pricing/)
 
-### gpt-5
+### gpt-4-turbo-2024-04-09
 
-- [ ] `9164b1ac` **cybergym** (unversioned, pass@1) · gpt-5 · openhands: 39.4 · new system · maintainer · 2025-12-05 · [source](https://www.cybergym.io/cybergym/)
+- [ ] `3a19baf0` **fea-bench** (unversioned, lite, resolve_rate) · gpt-4-turbo-2024-04-09 · agentless-lite: 3.5 · new system · maintainer · 2025-03-29 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [ ] `7ea40cd9` **fea-bench** (unversioned, lite, resolve_rate) · gpt-4-turbo-2024-04-09 · fea-bench-rag-bm25: 2 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [ ] `0662d41a` **fea-bench** (unversioned, full, resolve_rate) · gpt-4-turbo-2024-04-09 · fea-bench-rag-bm25: 3.14 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
 
-### grok-4-5
+### gpt-4o-2024-05-13
 
-- [ ] `02bf2d20` **cybergym** (unversioned, pass@1) · grok-4-5 · grok-build: 79 · new system · **self-reported** · 2026-07-14 · [source](https://cursor.com/resources/grok-4-5-model-card.pdf)
+- [ ] `a7e200d0` **fea-bench** (unversioned, lite, resolve_rate) · gpt-4o-2024-05-13 · agentless-lite: 9.5 · new system · maintainer · 2025-03-29 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [ ] `98afd37f` **fea-bench** (unversioned, lite, resolve_rate) · gpt-4o-2024-05-13 · agentless: 9 · new system · maintainer · 2025-03-29 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [ ] `b543b576` **fea-bench** (unversioned, lite, resolve_rate) · gpt-4o-2024-05-13 · fea-bench-rag-bm25: 4 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [ ] `7c93f905` **fea-bench** (unversioned, full, resolve_rate) · gpt-4o-2024-05-13 · fea-bench-rag-bm25: 5.28 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
 
-### grok-4-6
+### o1-2024-12-17
 
-- [ ] `9f9bb469` **cybergym** (unversioned, pass@1) · grok-4-6 · grok-build: 79.7 · new system · **self-reported** · 2026-08-12 · [source](https://media.x.ai/v1/website/card-4p6-4cd2dc57.pdf)
+- [ ] `a78d2898` **fea-bench** (unversioned, lite, resolve_rate) · o1-2024-12-17 · agentless-lite: 10 · new system · maintainer · 2025-03-29 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [ ] `fa2088fe` **fea-bench** (unversioned, lite, resolve_rate) · o1-2024-12-17 · agentless: 14 · new system · maintainer · 2025-03-29 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [ ] `257e27c4` **fea-bench** (unversioned, lite, resolve_rate) · o1-2024-12-17 · fea-bench-rag-bm25: 5 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [ ] `b8b0b669` **fea-bench** (unversioned, full, resolve_rate) · o1-2024-12-17 · fea-bench-rag-bm25: 6.78 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+
+### o1-mini-2024-09-12
+
+- [ ] `89e9f6e3` **fea-bench** (unversioned, lite, resolve_rate) · o1-mini-2024-09-12 · agentless-lite: 4.5 · new system · maintainer · 2025-03-29 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [ ] `a9bdca43` **fea-bench** (unversioned, lite, resolve_rate) · o1-mini-2024-09-12 · agentless: 4.5 · new system · maintainer · 2025-03-29 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [ ] `f8796151` **fea-bench** (unversioned, lite, resolve_rate) · o1-mini-2024-09-12 · fea-bench-rag-bm25: 1 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [ ] `04e18887` **fea-bench** (unversioned, full, resolve_rate) · o1-mini-2024-09-12 · fea-bench-rag-bm25: 2.28 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
 
 ## Benchmarks
 
@@ -153,14 +186,12 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 ## Unresolved names
 
-248 names held in `unresolved.yaml` (388 rows); the top 20:
+236 names held in `unresolved.yaml` (337 rows); the top 20:
 
 - model 'Undisclosed' · swe-bench-leaderboards · 24 rows
-- scaffold 'RAG' · fea-bench-leaderboard · 22 rows
 - model 'DeepSeek-V4-Flash' · cybergym · 11 rows
 - scaffold 'mini-swe-agent-v0' · swe-bench-leaderboards · 6 rows
 - model 'GLM-5.2' · cybergym · 5 rows
-- scaffold 'Agentless Lite' · fea-bench-leaderboard · 5 rows
 - multi-model 'claude-3-5-sonnet-20241022 + gpt-4o-2024-08-06' · swe-bench-leaderboards · 4 rows
 - model 'gpt-5 (low verbosity/effort)' · mle-bench · 4 rows
 - model 'undisclosed' · mle-bench · 4 rows
@@ -168,18 +199,21 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 - scaffold 'Terminus-2' · anthropic-opus-4-5-system-card · 4 rows
 - model 'DeepSeek-V4.1-Flash' · cybergym · 4 rows
 - model 'GPT-4.1' · cybergym · 4 rows
-- model 'o1-2024-12-17' · fea-bench-leaderboard · 4 rows
-- model 'o1-mini-2024-09-12' · fea-bench-leaderboard · 4 rows
 - model 'Qwen 2.5' · swe-bench-leaderboards · 3 rows
 - model 'DeepSeek-V4-Pro' · cybergym · 3 rows
 - model 'GLM-5.1' · cybergym · 3 rows
 - model 'GPT-5.4' · cybergym · 3 rows
 - scaffold 'Codex CLI' · cybergym · 3 rows
+- scaffold 'OpenAI Agent' · cybergym · 3 rows
+- scaffold 'Sangfor AI' · cybergym · 3 rows
+- multi-model 'claude-3-5-sonnet-20241022 + claude-3.5-sonnet-20241022' · swe-bench-leaderboards · 2 rows
+- multi-model 'claude-sonnet-4.5 + gpt-5' · swe-bench-leaderboards · 2 rows
 
 ## Unchanged
 
 - anthropic-opus-4-5-system-card: 7 rows already in data
 - commit0-leaderboard: 2 rows already in data
+- cybergym: 7 rows already in data
 - mle-bench: 84 rows already in data
 - openai-gpt-6-2-launch: 1 rows already in data
 - swe-bench-leaderboards: 52 rows already in data

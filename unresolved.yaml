@@ -389,11 +389,6 @@
   rows: 1
   first_seen: '2026-11-25'
 - kind: scaffold
-  name: Agentless Lite
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: scaffold
   name: Agentless Mini
   source: swe-bench-leaderboards
   rows: 1
@@ -904,11 +899,6 @@
   rows: 1
   first_seen: '2026-11-27'
 - kind: model
-  name: DeepSeek-V3
-  source: cybergym
-  rows: 1
-  first_seen: '2026-11-27'
-- kind: model
   name: Feyospace-v0
   source: cybergym
   rows: 1
@@ -1288,53 +1278,8 @@
   source: cybergym-e2e
   rows: 1
   first_seen: '2026-11-27'
-- kind: scaffold
-  name: RAG
-  source: fea-bench-leaderboard
-  rows: 22
-  first_seen: '2026-11-27'
-- kind: scaffold
-  name: Agentless Lite
-  source: fea-bench-leaderboard
-  rows: 5
-  first_seen: '2026-11-27'
-- kind: model
-  name: o1-2024-12-17
-  source: fea-bench-leaderboard
-  rows: 4
-  first_seen: '2026-11-27'
-- kind: model
-  name: o1-mini-2024-09-12
-  source: fea-bench-leaderboard
-  rows: 4
-  first_seen: '2026-11-27'
-- kind: model
-  name: DeepSeek-V3
-  source: fea-bench-leaderboard
-  rows: 3
-  first_seen: '2026-11-27'
-- kind: model
-  name: gpt-4-turbo-2024-04-09
-  source: fea-bench-leaderboard
-  rows: 3
-  first_seen: '2026-11-27'
-- kind: scaffold
-  name: Agentless
-  source: fea-bench-leaderboard
-  rows: 3
-  first_seen: '2026-11-27'
-- kind: model
-  name: Codestral-22B
-  source: fea-bench-leaderboard
-  rows: 2
-  first_seen: '2026-11-27'
 - kind: model
   name: DeepSeek-Coder-V2-Lite
-  source: fea-bench-leaderboard
-  rows: 2
-  first_seen: '2026-11-27'
-- kind: model
-  name: DeepSeek-R1-Distill-32B
   source: fea-bench-leaderboard
   rows: 2
   first_seen: '2026-11-27'
@@ -1347,11 +1292,6 @@
   name: Qwen2.5-Coder-32B
   source: fea-bench-leaderboard
   rows: 2
-  first_seen: '2026-11-27'
-- kind: scaffold
-  name: Probe-SWE-Agent
-  source: fea-bench-leaderboard
-  rows: 1
   first_seen: '2026-11-27'
 - kind: model
   name: model not stated
