@@ -593,3 +593,55 @@ def test_fit_says_which_models_probably_fit(tmp_path):
     assert "probably fit" in out["sentence"]
     assert "Their weights fit in your 32 GB" in out["sentence"]
     assert out["fitUnknown"] == out["panelUnknown"]  # the panel's logic is unchanged
+
+
+IMPACT = """
+const f = document.getElementById("f");
+f.onload = async () => {
+  const d = f.contentDocument, w = f.contentWindow, out = { errors: [], impact: {} };
+  w.addEventListener("error", (e) => out.errors.push(String(e.message)));
+  const wait = () => new Promise((r) => setTimeout(r, 120));
+  const ids = [...d.querySelectorAll("#view-explore section[id]")].map((s) => s.id);
+  const sig = () => Object.fromEntries(ids.map((id) => {
+    const s = d.getElementById(id);
+    return [id, s.textContent + [...s.querySelectorAll("canvas")].map((c) => (c.dataset.series || "") + (c.dataset.points || "")).join("|")];
+  }));
+  const set = (id, v, ev = "change") => { const e = d.getElementById(id); if (e.type === "checkbox") e.checked = v; else e.value = v; e.dispatchEvent(new Event(ev)); };
+  const actions = {
+    preset: () => set("preset", "teaching"),
+    family: () => d.querySelector('#filters input[value="data-ml-science"]').click(),
+    hideSelf: () => set("hide-self", true),
+    openWeights: () => set("open-weights", true),
+    whoModel: () => { const s = d.getElementById("who-m"); set("who-m", [...s.options].find((o) => o.value !== s.value).value); },
+  };
+  for (const [name, act] of Object.entries(actions)) {
+    w.location.hash = "#v=1&view=explore"; await wait();
+    const base = sig();
+    act(); await wait();
+    const now = sig();
+    out.impact[name] = ids.filter((id) => now[id] !== base[id]);
+  }
+  document.getElementById("out").textContent = JSON.stringify(out);
+};
+"""
+
+
+@needs_browser
+def test_explore_systems_and_filters_narrow_every_score_section(tmp_path):
+    """Fred, 2026-11-27: Systems and Filters narrow every Explore section that shows
+    scores; Who reported what, Sources and Changelog never change with them, and the
+    fit panel follows only the self-reported filter (D2)."""
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, IMPACT)
+    assert not out["errors"]
+    impact = {k: set(v) for k, v in out["impact"].items()}
+    scores = {"profiles", "results", "trends-s", "cost", "benchmarks"}
+    assert impact["preset"] >= scores | {"next-steps"}
+    assert impact["openWeights"] >= scores | {"next-steps"}
+    assert impact["family"] >= scores  # cost: its quality basis is filtered out
+    assert impact["hideSelf"] >= scores
+    for name in ("preset", "family", "openWeights", "hideSelf"):
+        assert not impact[name] & {"who", "sources", "changelog"}, name
+        if name != "hideSelf":
+            assert "requirements" not in impact[name], name
+    assert impact["whoModel"] == {"who"}  # its own picker changes only itself

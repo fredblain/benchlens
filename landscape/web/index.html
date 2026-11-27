@@ -182,6 +182,7 @@
 <div class="panel">
   <section id="systems" aria-labelledby="systems-h">
     <h2 id="systems-h">Systems</h2>
+    <p class="follows">Sets the models every score section below shows.</p>
     <div class="row">
       <label>Preset <select id="preset"></select></label>
       <label><input type="checkbox" id="show-all"> Show all systems</label>
@@ -192,6 +193,7 @@
 
   <section id="filters" aria-labelledby="filters-h">
     <h2 id="filters-h">Filters</h2>
+    <p class="follows">Narrow every section below that shows scores. Who reported what, Sources and Changelog are not affected; Find models that fit follows only “Hide self-reported”.</p>
     <fieldset><legend class="muted">Family</legend><div class="choices" id="families"></div></fieldset>
     <div class="row" style="margin-top: 0.75rem">
       <label><input type="checkbox" id="hide-self"> Hide self-reported</label>
@@ -208,6 +210,7 @@
 
 <section id="profiles" aria-labelledby="profiles-h">
   <h2 id="profiles-h">Profiles</h2>
+    <p class="follows">Follows your systems and filters.</p>
   <p class="lead">Each model's (or system's) score per task family, as a share of the best score any tracked system reached on that family's benchmarks. A family is drawn on the radar once it has at least one active benchmark.</p>
   <div class="row" id="radar-pick"></div>
   <div id="radar-level-note"></div>
@@ -246,6 +249,7 @@
 
 <section id="requirements" aria-labelledby="req-h">
   <h2 id="req-h">Find models that fit</h2>
+    <p class="follows">Searches every model, whatever is selected; of the filters, only “Hide self-reported” applies. “Use as selection” sends its result to Systems.</p>
   <p class="lead">Say what you need. The list shows which models qualify, how they rank on the benchmarks they share, and what could not be checked. Everything runs in your browser. <a href="choose.html">How to read this panel</a> · <a href="run-locally.html">How to run a model locally</a></p>
   <div class="req-grid">
     <fieldset>
@@ -289,6 +293,7 @@
 
 <section id="results" aria-labelledby="results-h">
   <h2 id="results-h">Results</h2>
+    <p class="follows">Follows your systems and filters.</p>
   <p class="lead">Every reported score, one row per source. Scores use each benchmark's own measure, such as a resolve rate or pass@k; the benchmark cards below say which.</p>
   <div class="row">
     <label>Find <input type="search" id="text" placeholder="model, harness, benchmark or source"></label>
@@ -305,6 +310,7 @@
 
 <section id="who" aria-labelledby="who-h">
   <h2 id="who-h">Who reported what</h2>
+    <p class="follows">Independent: every source for the model and benchmark you pick here.</p>
   <p class="lead">The same model on one benchmark, as reported by each source: who ran it, with which harness and effort, and when.</p>
   <div class="row">
     <label>Benchmark <select id="who-b"></select></label>
@@ -315,12 +321,14 @@
 
 <section id="trends-s" aria-labelledby="trends-h">
   <h2 id="trends-h">Trends</h2>
+    <p class="follows">Follows your systems and filters: the best score your selected systems reached so far.</p>
   <p class="lead">The best score reported so far on each benchmark, by the date it was published. Hollow points are self-reported.</p>
   <div class="trend-grid" id="trends"></div>
 </section>
 
 <section id="cost" aria-labelledby="cost-h">
   <h2 id="cost-h">Cost and quality</h2>
+    <p class="follows">Follows your systems and filters.</p>
   <p class="lead">Which models give the most for what they cost. Quality is each model's best system on the chosen family, as a share of the best tracked score; ringed points are on the frontier, where nothing is both cheaper and better.</p>
   <div class="row"><label>Quality on <select id="cq"></select></label></div>
   <h3 class="sub">By access</h3>
@@ -332,6 +340,7 @@
 
 <section id="next-steps" aria-labelledby="next-h">
   <h2 id="next-h">Next steps</h2>
+    <p class="follows">Follows your systems and the open-weights filter.</p>
   <p class="lead">How to get each selected model, with links to the providers' own pages. For open-weights models, see also <a href="run-locally.html">how to run a model locally</a>.</p>
   <div class="next-grid" id="next"></div>
   <p class="note" id="next-notice">Licence, data-region and price details are as stated by each provider and may change; this page is not legal advice.</p>
@@ -339,18 +348,21 @@
 
 <section id="benchmarks" aria-labelledby="benchmarks-h">
   <h2 id="benchmarks-h">Benchmarks</h2>
+    <p class="follows">Follows your filters; the top systems on each card are from your selection.</p>
   <p class="count" id="bench-count"></p>
   <div class="directory" id="directory"></div>
 </section>
 
 <section id="sources" aria-labelledby="sources-h">
   <h2 id="sources-h">Sources</h2>
+    <p class="follows">Independent: about the data as a whole.</p>
   <p class="lead">Where the numbers come from. Primary sources are the benchmarks' own boards; self-reported sources are vendors' own pages.</p>
   <ul class="plain" id="source-list"></ul>
 </section>
 
 <section id="changelog" aria-labelledby="changelog-h">
   <h2 id="changelog-h">Changelog</h2>
+    <p class="follows">Independent: about the data as a whole.</p>
   <div id="changes"></div>
   <div id="lectures"></div>
 </section>

@@ -366,14 +366,17 @@
     return r.scaffold_id === "unspecified" ? "harness not stated" : scaffolds[r.scaffold_id].name;
   }
 
+  // Explore's rule (Fred, 2026-11-27): Systems and Filters narrow every section that shows scores.
+  // A model is in the pool when it is selected and passes the open-weights filter.
+  const inPool = (id) => (state.showAll || state.models.has(id)) && (!state.filters.openWeights || models[id].open_weights);
+
   function visibleResults() {
     const f = state.filters;
     const needle = state.text.trim().toLowerCase();
     return data.results.filter((r) => {
       if (!r.latest || qualityOf(r)) return false; // older rows are history (D4); quality rows join their main row
-      if (!state.showAll && !state.models.has(r.model_id)) return false; // a model selects all its variants
+      if (!inPool(r.model_id)) return false; // a model selects all its variants
       if (f.hideSelf && r.reported_by === "self") return false;
-      if (f.openWeights && !models[r.model_id].open_weights) return false;
       if (state.canonicalOnly && !(f.hideSelf ? r.canonical_no_self : r.canonical)) return false;
       if (needle) {
         const hay = [systemText(r), benchmarks[r.benchmark_id].name, r.source_url].join(" ").toLowerCase();
@@ -677,9 +680,10 @@
 
   // Families with eligible benchmarks; an axis needs RADAR_MIN, counted once per lineage (D3a).
   const RADAR_MIN = data.meta.radar_min_benchmarks || 1; // landscape/radar.py
-  function familyBenchmarks() {
+  // explore = true: Explore's sections, where the family and benchmark-type filters also apply.
+  function familyBenchmarks(explore = false) {
     const out = data.families.filter((f) => f.on_radar !== false).map((f) => {
-      const list = directoryOrder.filter((b) => b.family === f.id && eligible(b));
+      const list = directoryOrder.filter((b) => b.family === f.id && eligible(b) && (!explore || benchmarkPasses(b)));
       return { f, list, lineages: new Set(list.map((b) => b.lineage)).size };
     });
     return { axes: out.filter((x) => x.lineages >= RADAR_MIN), off: out.filter((x) => x.lineages < RADAR_MIN) };
@@ -711,7 +715,7 @@
 
   function radarCandidates() {
     const flag = state.filters.hideSelf ? "canonical_no_self" : "canonical";
-    const allowed = (r) => (state.showAll || state.models.has(r.model_id)) && r.latest && r[flag];
+    const allowed = (r) => inPool(r.model_id) && r.latest && r[flag];
     const keyOf = state.level === "model" ? (r) => `model:${r.model_id}` : systemKey;
     return [...new Set(data.results.filter(allowed).map(keyOf))];
   }
@@ -806,7 +810,7 @@
   // Shared by the system radar (P5.1) and the same-model radar (P5.2).
   const charts = {};
   function drawProfiles({ name, box, table, keys, labelOf, empty }) {
-    const { axes, off } = familyBenchmarks();
+    const { axes, off } = familyBenchmarks(true);
     const withBench = [...axes, ...off.filter((x) => x.list.length)];
     const key = (i) => el("span", { class: "key", style: `--c: var(${SERIES[i]})`, "aria-hidden": "true" });
 
@@ -836,7 +840,7 @@
   }
 
   function renderProfiles() {
-    const { axes, off } = familyBenchmarks();
+    const { axes, off } = familyBenchmarks(true);
     const keys = radarSystems([...axes, ...off.filter((x) => x.list.length)]);
 
     // system menus
@@ -888,7 +892,7 @@
   }
   function qualityProfiles(keys) {
     const flag = state.filters.hideSelf ? "canonical_no_self" : "canonical";
-    const rows = data.results.filter((r) => r.latest && (r[flag] || qualityOf(r)) && eligible(benchmarks[r.benchmark_id]))
+    const rows = data.results.filter((r) => r.latest && (r[flag] || qualityOf(r)) && eligible(benchmarks[r.benchmark_id]) && benchmarkPasses(benchmarks[r.benchmark_id]))
       .filter((r) => !(state.filters.hideSelf && r.reported_by === "self"));
     const cells = {}; // quality -> setting -> { best, mine: {key: value} }
     const put = (q, setting, key, v, lowerIsBetter) => {
@@ -917,7 +921,7 @@
   }
 
   function renderQualities() {
-    const { axes, off } = familyBenchmarks();
+    const { axes, off } = familyBenchmarks(true);
     const keys = radarSystems([...axes, ...off.filter((x) => x.list.length)]);
     const profs = qualityProfiles(keys);
     const withData = QUALITIES.filter((_, j) => profs.some((p) => p[j].value !== null)).length;
@@ -973,16 +977,16 @@
       ...data.families.map((f) => ({ value: f.id, label: f.name }))], state.fd);
     if (!state.fd) { box.replaceChildren(); return; }
     const f = families[state.fd];
-    const { axes, off } = familyBenchmarks();
+    const { axes, off } = familyBenchmarks(true);
     const keys = radarSystems([...axes, ...off.filter((x) => x.list.length)]);
     const all = directoryOrder.filter((b) => b.family === f.id);
-    const counted = all.filter(eligible);
+    const counted = all.filter((b) => eligible(b) && benchmarkPasses(b));
     const cellRow = bestRow;
     const head = el("tr", {}, el("th", { scope: "col" }, "Benchmark"),
       ...keys.map((k, i) => el("th", { scope: "col" }, el("span", { class: "key", style: `--c: var(${SERIES[i]})`, "aria-hidden": "true" }), " ", keyText(k))),
       el("th", { scope: "col" }, "Best tracked"));
     const rows = all.map((b) => {
-      const why = whyNot(b);
+      const why = whyNot(b) || (benchmarkPasses(b) ? "" : "hidden by your filters");
       const top = eligible(b) ? best(b) : null;
       return el("tr", { class: why ? "greyed" : "" },
         el("th", { scope: "row" }, b.name, el("span", { class: "muted" }, ` ${b.version !== "unversioned" ? b.version + ", " : ""}${metricName(b.primary_metric)}`),
@@ -1040,7 +1044,7 @@
     const per = modelSystems();
     const ids = Object.keys(per);
     if (!ids.length) return { model: "", keys: [], per };
-    const selected = ids.filter((m) => state.showAll || state.models.has(m));
+    const selected = ids.filter(inPool);
     const pool = selected.length ? selected : ids;
     const model = per[state.hm] ? state.hm
       : pool.sort((a, b) => per[b].length - per[a].length || models[a].name.localeCompare(models[b].name))[0];
@@ -1192,7 +1196,7 @@
   // dated rows count, including older ones from a source (D4).
   function records(b) {
     const rows = data.results
-      .filter((r) => r.benchmark_id === b.id && r.metric === b.primary_metric && !qualityOf(r))
+      .filter((r) => r.benchmark_id === b.id && r.metric === b.primary_metric && !qualityOf(r) && inPool(r.model_id))
       .filter((r) => !(state.filters.hideSelf && r.reported_by === "self"))
       .sort((x, y) => x.date_reported.localeCompare(y.date_reported) || y.score - x.score);
     const out = [];
@@ -1278,7 +1282,7 @@
     const keys = [...new Set(data.results.filter((r) => r.latest && r.model_id === m.id).map(systemKey))];
     let bestKey = null, bestVal = null;
     for (const k of keys) {
-      const vals = fams.map((f) => profile(k, [{ f, list: directoryOrder.filter((b) => b.family === f.id && eligible(b)) }])[0].value)
+      const vals = fams.map((f) => profile(k, [{ f, list: directoryOrder.filter((b) => b.family === f.id && eligible(b) && benchmarkPasses(b)) }])[0].value)
         .filter((v) => v !== null);
       if (!vals.length) continue;
       const v = vals.reduce((a, b) => a + b, 0) / vals.length;
@@ -1369,7 +1373,7 @@
     const basis = cqBasis();
     fillOptions("cq", [...data.families.filter((f) => f.on_radar !== false).map((f) => ({ value: f.id, label: f.name })),
       { value: "mean", label: "Average over all kinds of work" }], basis);
-    const pool = data.models.filter((m) => state.showAll || state.models.has(m.id));
+    const pool = data.models.filter((m) => inPool(m.id));
     const { missing, noScore } = costCharts("cq", pool, (m) => modelQuality(m, basis), ["task", "tier"]);
     $("cq-notes").replaceChildren(...[
       missing.length ? el("p", {}, `No access option recorded: ${missing.join(", ")}.`) : null,
@@ -1486,7 +1490,7 @@
   }
 
   function renderNext() {
-    const ids = state.showAll ? data.models.map((m) => m.id) : [...state.models];
+    const ids = data.models.map((m) => m.id).filter(inPool);
     $("next").replaceChildren(...(ids.length
       ? ids.map((id) => nextBlock(models[id]))
       : [el("p", { class: "empty" }, "Select a model above to see how to get it.")]));
@@ -1678,13 +1682,14 @@
     const flag = state.filters.hideSelf ? "canonical_no_self" : "canonical";
     const best = new Map();
     for (const r of data.results) {
-      if (r.benchmark_id !== b.id || !r.latest || !r[flag] || r.metric !== b.primary_metric) continue;
+      if (r.benchmark_id !== b.id || !r.latest || !r[flag] || r.metric !== b.primary_metric || !inPool(r.model_id)) continue;
       const seen = best.get(r.system);
       if (!seen || r.score > seen.score) best.set(r.system, r);
     }
     return [...best.values()].sort((x, y) => y.score - x.score).slice(0, n);
   }
 
+  topSystems.any = (b) => data.results.some((r) => r.benchmark_id === b.id && r.latest);
   function jumpTo(id) {
     const card = $(`bench-${id}`);
     if (card) card.scrollIntoView({ block: "start" });
@@ -1720,7 +1725,7 @@
 
   function topList(b) {
     const top = topSystems(b, 3);
-    if (!top.length) return el("span", { class: "muted" }, "no results yet");
+    if (!top.length) return el("span", { class: "muted" }, topSystems.any(b) ? "no result from your selected systems" : "no results yet");
     return el("ol", { class: "top" },
       ...top.map((r) =>
         el("li", {},

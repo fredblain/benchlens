@@ -813,7 +813,9 @@ f.onload = () => {
 @needs_browser
 def test_trends_rise_over_report_dates(tmp_path):
     build(DATA, tmp_path / "site")
-    out = drive(tmp_path / "site", tmp_path, TRENDS)
+    out = drive(
+        tmp_path / "site", tmp_path, TRENDS, "#v=1&all=1"
+    )  # trends follow the selection
     swe = out["all"]["swe-bench-verified"]["records"]
     assert len(swe) >= 2
     assert [r["date"] for r in swe] == sorted(r["date"] for r in swe)
@@ -836,7 +838,9 @@ def test_an_update_adds_a_point_to_the_line(tmp_path):
          "date_fetched": "2026-12-01", "source_url": "https://example.org/next-board"}
     )  # fmt: skip
     build({**DATA, "results": [*DATA["results"], update]}, tmp_path / "site")
-    out = drive(tmp_path / "site", tmp_path, TRENDS)
+    out = drive(
+        tmp_path / "site", tmp_path, TRENDS, "#v=1&all=1"
+    )  # trends follow the selection
     line = out["all"]["swe-bench-pro"]
     assert [r["score"] for r in line["records"]] == [top.score, top.score + 2]
     assert not line["one"]
@@ -883,7 +887,9 @@ def test_page_is_usable_with_charts_hidden(tmp_path):
     assert all(
         t["described"] == t["id"].replace("trend-", "trend-sum-") for t in out["trends"]
     )
-    assert "80.9" in out["trendText"]  # a trend record as text
+    assert (
+        "System A" in out["trendText"]
+    )  # a trend record as text, from the selected systems
 
 
 # P5.6: family drill-down (D3d).
