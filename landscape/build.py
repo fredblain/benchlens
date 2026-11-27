@@ -102,8 +102,11 @@ def site_data(data: dict) -> dict:
         "access": [_dump(a) for a in sorted(data["access"], key=lambda a: a.id)],
         "watchlist": w.model_dump(mode="json"),
         "sources": [
-            {k: getattr(s, k) for k in ("id", "name", "kind", "trust")}
-            | {"url": str(s.url)}
+            {
+                k: getattr(s, k)
+                for k in ("id", "name", "kind", "trust", "numbers", "benchmarks")
+            }
+            | {"url": str(s.homepage or s.url), "notes": s.notes}
             for s in sorted(data.get("sources", []), key=lambda s: s.id)
         ],
         "results": _results(data["results"]),

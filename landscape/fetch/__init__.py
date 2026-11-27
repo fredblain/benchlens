@@ -23,6 +23,7 @@ FETCHERS = {
     "json-api": http.get,
     "rss": http.get,
     "llm-extract": http.get,
+    "download": http.get,  # a data file or archive (P7c.1: Epoch AI's zip)
 }
 METHOD_EXT = {
     "html": "html",
@@ -30,8 +31,9 @@ METHOD_EXT = {
     "github": "txt",
     "rss": "xml",
     "llm-extract": "html",
+    "download": "bin",
 }
-KNOWN_SUFFIXES = {"json", "jsonl", "md", "csv", "yaml", "html", "txt", "pdf"}
+KNOWN_SUFFIXES = {"json", "jsonl", "md", "csv", "yaml", "html", "txt", "pdf", "zip"}
 PDF_MAGIC = b"%PDF-"
 
 

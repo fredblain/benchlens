@@ -104,7 +104,7 @@ def fetch_source(args) -> int:
         print("\n".join(errors), file=sys.stderr)
         return 1
     if args.all:
-        targets = [s for s in sources if s.enabled and s.kind != "feed"]
+        targets = [s for s in sources if s.enabled and s.numbers and s.kind != "feed"]
     else:
         by_id = {s.id: s for s in sources}
         source = by_id.get(args.source)
@@ -117,6 +117,12 @@ def fetch_source(args) -> int:
             return 1
         if source.kind == "feed":
             print(f"{source.id} is a feed; use `landscape discover`", file=sys.stderr)
+            return 1
+        if not source.numbers:
+            print(
+                f"{source.id} is linked only (its terms do not allow reusing its numbers)",
+                file=sys.stderr,
+            )
             return 1
         targets = [source]
 
@@ -214,7 +220,9 @@ def parse(args) -> int:
         return 1
     by_id = {s.id: s for s in data["sources"]}
     if args.all:
-        targets = [s for s in data["sources"] if s.enabled and _parseable(s)]
+        targets = [
+            s for s in data["sources"] if s.enabled and s.numbers and _parseable(s)
+        ]
     elif args.source in by_id and _parseable(by_id[args.source]):
         targets = [by_id[args.source]]
     else:

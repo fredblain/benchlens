@@ -404,3 +404,34 @@
   benchmarks: [commit0]
   trust: primary
   notes: Two HTML tables, lite (16 libraries) and all; the measure is "Tests Passed". No new entry since 2024-11-26.
+- id: epoch-ai
+  name: Epoch AI Benchmarking Hub (data archive)
+  url: https://epoch.ai/data/benchmark_data.zip
+  homepage: https://epoch.ai/benchmarks
+  kind: leaderboard
+  method: download
+  benchmarks: [swe-bench-verified]
+  trust: primary
+  notes: Independent evaluator (D2). CC BY 4.0, credit "Epoch AI, Capabilities & benchmarking, epoch.ai/benchmarks".
+    Only Epoch's own runs are read (files without "_external"); SWE-bench Verified on 484 of the 500 tasks, with
+    Epoch's own harness; each row links to its public run log.
+- id: artificial-analysis
+  name: Artificial Analysis
+  url: https://artificialanalysis.ai/
+  kind: aggregator
+  method: html
+  benchmarks: [terminal-bench-4-1, terminal-bench-science-0-1]
+  trust: aggregator
+  numbers: false
+  notes: Linked only (Fred, 2026-11-27). Its terms of use (artificialanalysis.ai/terms-of-use) allow "personal,
+    noncommercial use" and forbid copying or republishing, so none of its numbers are reused here.
+- id: vals-ai
+  name: Vals AI
+  url: https://www.vals.ai/
+  kind: aggregator
+  method: html
+  benchmarks: [swe-bench-verified, terminal-bench-science-0-1]
+  trust: aggregator
+  numbers: false
+  notes: Linked only (Fred, 2026-11-27). The site states no terms of use beyond "All rights reserved", so none of
+    its numbers are reused here.

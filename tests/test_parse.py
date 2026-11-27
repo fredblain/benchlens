@@ -413,3 +413,64 @@ def test_commit0_reads_both_tables_and_holds_rows_without_a_model():
         ),  # held, never guessed
     ]  # the gold reference and "subset of all" rows are left out
     assert {r.fields["metric"] for r in raws} == {"test_pass_rate"}
+
+
+def test_epoch_reads_its_own_runs_with_effort_split_and_log_link():
+    import io
+    import zipfile
+
+    from landscape.parse import epoch
+
+    rows = (
+        "Model version,mean_score,stderr,Log viewer,Started at\n"
+        "gpt-5-2025-08-07_high,0.7355,0.02,https://logs.epoch.ai/a,2026-02-06T10:00:00Z\n"
+        "claude-opus-4-6,0.7872,,https://logs.epoch.ai/b,2026-02-18T10:00:00Z\n"
+        "qwen3.7-max,0.7727,0.019,,2026-06-18T10:00:00Z\n"
+    )
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("swe_bench_verified.csv", rows)
+        z.writestr(
+            "terminalbench_external.csv", "Model version,mean_score\nx,0.5\n"
+        )  # not Epoch's own run
+    src = _source(
+        "epoch-ai",
+        "https://epoch.ai/data/benchmark_data.zip",
+        "https://epoch.ai/benchmarks",
+        "download",
+    )
+    raws = epoch.parse(buf.getvalue(), src, "2026-11-27")
+    got = [
+        (
+            r.model,
+            r.fields["effort"],
+            r.fields["score"],
+            r.fields["source_url"],
+            r.fields["date_reported"],
+        )
+        for r in raws
+    ]
+    assert got == [
+        ("gpt-5-2025-08-07", "high", 73.55, "https://logs.epoch.ai/a", "2026-02-06"),
+        ("claude-opus-4-6", None, 78.72, "https://logs.epoch.ai/b", "2026-02-18"),
+        # "-max" is part of the model's name; only an "_<effort>" ending is an effort
+        ("qwen3.7-max", None, 77.27, "https://epoch.ai/benchmarks", "2026-06-18"),
+    ]  # the "_external" file is someone else's numbers: not read
+    assert {r.fields["reported_by"] for r in raws} == {"independent"}
+    assert {r.fields["split"] for r in raws} == {"484 of 500 tasks (Epoch)"}
+    assert {r.scaffold_id for r in raws} == {"epoch-swe-bench-scaffold"}
+    assert raws[0].fields["ci_low"] == round(
+        73.55 - 1.96 * 2, 2
+    )  # one standard error -> a 95% interval
+
+
+def test_link_only_sources_are_never_fetched_for_numbers(tmp_path):
+    import subprocess
+
+    out = subprocess.run(
+        ["uv", "run", "landscape", "fetch", "vals-ai"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert out.returncode == 1 and "linked only" in out.stderr

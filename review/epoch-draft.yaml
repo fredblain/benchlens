@@ -1,0 +1,19 @@
+# Proposed entries so Epoch AI's independent SWE-bench Verified runs can be reviewed (P7c.1, drafted 2026-11-27;
+# nothing here is in data/ yet). Facts from epoch.ai/benchmarks/swe-bench-verified (read 2026-11-27):
+#   "Unless otherwise specified, our scaffold is a simple loop where models can take an individual action (e.g.
+#   reasoning and tool call), then see any output." Tools: bash, a text editor, apply_patch; token budget 2M
+#   uncached + 20M cached; no network access; 484 of the 500 tasks. Its task definition is a public gist.
+# With these, 13 of Epoch's 35 runs resolve (11 model names already tracked + o3). The other 20 names (Claude Opus
+# 4.1/4.7, Sonnet 4.6, GPT-5.1/5.3-Codex/5.4/5.5, GPT-4.1, GPT-4o 2024-11-20, Gemini 3.5 Flash, Gemini 3.1 Pro
+# custom tools, GLM-5/5.1/5.2, Kimi K2.5/K2.6, Qwen 3.6 Max/Plus, Qwen 3.7 Max, DeepSeek-V4-Pro) are for P7c.7.
+
+harness:
+  id: epoch-swe-bench-scaffold
+  name: Epoch AI SWE-bench harness
+  vendor: Epoch AI
+  open_source: true          # its task definition is published: gist.github.com/tadamcz/fa7a6c7a70010a044e83eab80d95366d
+  docs_url: https://epoch.ai/benchmarks/swe-bench-verified
+
+model_alias:
+  model: o3
+  add: o3-2025-04-16         # o3's dated API name (its only snapshot); Epoch writes it this way

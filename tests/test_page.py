@@ -132,7 +132,7 @@ def test_every_section_renders_from_data(tmp_path):
         DATA["benchmarks"]
     )  # older versions are "entry retired"
     sources = dom.split('id="source-list"')[1].split("</ul>")[0]
-    assert sources.count("<li>") == len(DATA["sources"])
+    assert sources.count("<li") == len(DATA["sources"])  # link-only ones too (P7c.1)
     changes = dom.split('id="changes"')[1].split("</section>")[0]
     latest = DATA["changelog"][0]
     assert latest.text in re.sub("<[^>]+>", "", changes)  # P6.4: the last run is shown
@@ -218,7 +218,8 @@ def test_every_benchmark_has_a_card_with_top_systems(tmp_path):
         b.id for b in DATA["benchmarks"]
     )
     for c in out["cards"]:
-        assert c["labels"] == LABELS, c["id"]
+        # "Also evaluated by" closes a card when a link-only evaluator covers it (P7c.1)
+        assert [x for x in c["labels"] if x != "Also evaluated by"] == LABELS, c["id"]
     swe = next(b for b in DATA["benchmarks"] if b.id == "swe-bench-verified")
     card = next(c for c in out["cards"] if c["id"] == swe.id)
     no_self = next(c for c in out["cardsNoSelf"] if c["id"] == swe.id)

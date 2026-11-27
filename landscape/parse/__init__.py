@@ -16,6 +16,7 @@ from landscape.identity import Resolver, UnknownName
 from landscape.parse import (
     commit0,
     cybergym,
+    epoch,
     fea_bench,
     mle_bench,
     swe_bench,
@@ -31,6 +32,7 @@ PARSERS = {
     "cybergym-e2e": cybergym.parse,
     "fea-bench-leaderboard": fea_bench.parse,
     "commit0-leaderboard": commit0.parse,
+    "epoch-ai": epoch.parse,
 }
 
 

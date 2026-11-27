@@ -225,10 +225,15 @@ class Source(Entity):
     url: HttpUrl
     homepage: HttpUrl | None = None
     kind: Literal["leaderboard", "aggregator", "model-card", "paper", "feed", "pricing"]
-    method: Literal["hf-dataset", "json-api", "github", "html", "llm-extract", "rss"]
+    method: Literal[
+        "hf-dataset", "json-api", "github", "html", "llm-extract", "rss", "download"
+    ]
     benchmarks: list[Id]
     trust: Literal["primary", "aggregator", "self-reported"]  # D2
     enabled: bool = True
+    # P7c.1 (Fred): False for a source whose terms do not allow reusing its numbers; it is
+    # linked from the page (sources, benchmark cards) but never fetched or parsed for scores
+    numbers: bool = True
     notes: str = ""
     # Regexes blanked out before hashing only (e.g. render timestamps), so a page
     # that differs only in those parts counts as unchanged (P2.5). Snapshots keep

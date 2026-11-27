@@ -1955,7 +1955,16 @@
         el("dt", {}, "Top systems"), el("dd", {}, topList(b)),
         el("dt", {}, "Results"), el("dd", {}, `${rows.length} result${rows.length === 1 ? "" : "s"} from ${sources} source${sources === 1 ? "" : "s"} `,
           rows.length ? show : null),
-        el("dt", {}, "Homepage"), el("dd", {}, el("a", { href: b.homepage }, host(b.homepage)))));
+        el("dt", {}, "Homepage"), el("dd", {}, el("a", { href: b.homepage }, host(b.homepage))),
+        ...alsoEvaluated(b)));
+  }
+
+  // P7c.1 (Fred): evaluators whose terms do not allow reusing their numbers are linked, never quoted
+  function alsoEvaluated(b) {
+    const links = data.sources.filter((s) => s.numbers === false && (s.benchmarks || []).includes(b.id));
+    return links.length ? [el("dt", {}, "Also evaluated by"), el("dd", { class: "also-evaluated" },
+      ...links.flatMap((s, i) => [i ? " · " : null, el("a", { href: s.url }, s.name)].filter(Boolean)),
+      el("span", { class: "muted" }, " (their own results; not shown here because their terms do not allow reusing them)"))] : [];
   }
 
   // P7.1: summary and one example task, what a score means, caveats, sources
@@ -1995,8 +2004,11 @@
   function renderSources() {
     const trust = { primary: "primary", aggregator: "aggregator", "self-reported": "self-reported" };
     $("source-list").replaceChildren(
-      ...data.sources.map((s) =>
-        el("li", {}, el("a", { href: s.url }, s.name), el("span", { class: "muted" }, ` (${s.kind}, ${trust[s.trust]})`)))
+      ...data.sources.filter((s) => s.numbers !== false).map((s) =>
+        el("li", {}, el("a", { href: s.url }, s.name), el("span", { class: "muted" }, ` (${s.kind}, ${trust[s.trust]})`))),
+      ...data.sources.filter((s) => s.numbers === false).map((s) =>
+        el("li", { class: "link-only" }, el("a", { href: s.url }, s.name),
+          el("span", { class: "muted" }, " (linked only: its terms do not allow reusing its numbers, so none appear here)")))
     );
   }
 
