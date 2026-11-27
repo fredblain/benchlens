@@ -52,7 +52,7 @@ def test_same_price_metadata_and_untracked_access():
                 model_id="deepseek-r1",
                 type="local",
                 field="context_length",
-                value=163840,
+                value=163841,
                 source_url="https://huggingface.co/api/models/x",
             ),
             fact(
@@ -65,7 +65,8 @@ def test_same_price_metadata_and_untracked_access():
         ]
     )
     assert "price_change" not in counts
-    assert "deepseek-r1 context_length 128000 → 163840" in text
+    old = next(m for m in DATA["models"] if m.id == "deepseek-r1").context_length
+    assert f"deepseek-r1 context_length {old} → 163841" in text
     assert (
         "- not tracked: claude-opus-5-5 subscription (Enterprise) per_month 200" in text
     )

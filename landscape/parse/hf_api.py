@@ -42,8 +42,18 @@ def parse(content: bytes, source, fetched: str, data: dict):
         return [], 0, [f"not JSON: {e}"]
     repo = doc.get("id") or doc.get("modelId") or ""
     models = Resolver("model", data["models"])
-    model_id = None
-    for name in (repo, repo.split("/")[-1]):
+    # the repository a model entry names is the surest match ("…-120B-A12B-BF16"
+    # is not a spelling of the model's name)
+    model_id = next(
+        (
+            m.id
+            for m in data["models"]
+            if m.local_runtime
+            and (m.local_runtime.huggingface or "").lower() == repo.lower()
+        ),
+        None,
+    )
+    for name in () if model_id else (repo, repo.split("/")[-1]):
         try:
             model_id = models.resolve(name)
             break

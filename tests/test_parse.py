@@ -205,3 +205,11 @@ def test_hf_api_facts_are_read_from_the_json_without_an_llm():
         [],
         1,
     )
+    # a repository named in a model's local_runtime matches that model, even when
+    # the repository name is not a spelling of the model's name
+    entry = next(
+        m for m in data["models"] if m.local_runtime and m.local_runtime.huggingface
+    )
+    doc["id"] = entry.local_runtime.huggingface
+    facts = hf_api.parse(_json.dumps(doc).encode(), source, "2026-11-26", data)[0]
+    assert {f["model_id"] for f in facts} == {entry.id}

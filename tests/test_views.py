@@ -133,7 +133,15 @@ def test_smallest_matches_the_python_reference(tmp_path):
     build(DATA, tmp_path / "site")
     out = drive(tmp_path / "site", tmp_path, GRID, "#v=1&view=smallest")
     disabled = out.pop("_disabled")
-    assert "security" in disabled  # listed, not choosable: no results yet
+    # listed, not choosable: kinds of work with no main-measure result yet
+    scored = {
+        b.family
+        for b in DATA["benchmarks"]
+        for r in DATA["results"]
+        if r.benchmark_id == b.id and r.metric == b.primary_metric
+    }
+    assert "testing" in disabled  # no benchmark at all
+    assert not set(disabled) & scored, disabled
     assert len(out) >= 4 * 4
     for k, v in out.items():
         fam, bar = k.split("|")
