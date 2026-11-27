@@ -512,3 +512,11 @@ dialog.evidence .ev-head button { font: inherit; font-size: 1.2rem; background: 
 dialog.evidence .ev-score { font-size: 1.4rem; margin: 0.5rem 0; }
 dialog.evidence dd { overflow-wrap: anywhere; }
 dialog.evidence .locator { font-family: ui-monospace, monospace; font-size: 0.85rem; }
+/* P7c.3: several scores for one model and benchmark; a cell from another agent harness */
+button.disagree-mark { font: inherit; font-size: 0.72rem; margin-left: 0.3rem; padding: 0 0.4rem; border: 1px solid var(--grid); border-radius: 999px; background: var(--bg); color: var(--muted); cursor: pointer; white-space: nowrap; }
+button.disagree-mark:hover { border-color: var(--bar); color: var(--bar); }
+button.disagree-mark:focus-visible { outline: 3px solid var(--bar); outline-offset: 2px; }
+.harness-note { font-size: 0.75rem; color: var(--muted); }
+figure.top5 li > button.disagree-mark { grid-column: 1 / -1; justify-self: start; margin: -0.15rem 0 0.1rem 0; }
+ol.top li > button.disagree-mark { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
+button.disagree-mark { max-width: 100%; white-space: normal; text-align: left; }

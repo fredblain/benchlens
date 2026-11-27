@@ -127,7 +127,7 @@ def test_every_section_renders_from_data(tmp_path):
     assert f"{len(DATA['results'])} results" in summary
     # Explore starts with every model (Fred, 2026-11-27): every latest result is a row
     body = dom.split('id="results-body"')[1].split("</table>")[0]
-    assert body.count("<tr>") - 1 == len(latest_rows())  # minus the header row
+    assert body.count("<tr") - 1 == len(latest_rows())  # minus the header row
     assert dom.count('class="entry') == len(
         DATA["benchmarks"]
     )  # older versions are "entry retired"

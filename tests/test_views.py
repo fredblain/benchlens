@@ -996,3 +996,67 @@ def test_every_result_row_has_a_locator(tmp_path):
     (data / "results.jsonl").write_text("\n".join([json.dumps(row), *lines[1:]]) + "\n")
     errors = load_and_validate(data)[1]
     assert any("line 1: locator: missing" in e for e in errors)
+
+
+def disagreement_pairs():
+    """Python reference (P7c.3): model|benchmark pairs with two or more latest score rows
+    (quality rows aside, as in the disagree view)."""
+    from collections import Counter
+
+    from landscape.build import site_data
+
+    site = site_data(DATA)
+    bench = {b["id"]: b for b in site["benchmarks"]}
+
+    def quality(r):
+        b = bench[r["benchmark_id"]]
+        if (b.get("quality_metrics") or {}).get(r["metric"]):
+            return True
+        return (
+            r["metric"] in ("worst@k", "pass^k") and r["metric"] != b["primary_metric"]
+        )
+
+    n = Counter(
+        f"{r['model_id']}|{r['benchmark_id']}"
+        for r in site["results"]
+        if r["latest"] and not quality(r)
+    )
+    return {k for k, c in n.items() if c >= 2}
+
+
+MARKS = """
+const f = document.getElementById("f");
+f.onload = () => setTimeout(() => {
+  const d = f.contentDocument, out = {};
+  const marked = (el) => (el.querySelector("button.disagree-mark") ? el.querySelector("button.disagree-mark").dataset.pairs.split(" ") : []);
+  out.results = [...d.querySelectorAll("#results-body tr[data-pair]")].map((tr) => [tr.dataset.pair, marked(tr)]);
+  out.cards = [...d.querySelectorAll("#directory ol.top li[data-pair]")].map((li) => [li.dataset.pair, marked(li)]);
+  out.cells = [...d.querySelectorAll("#main-profile tbody td")].flatMap((td) => marked(td));
+  out.top5 = [...d.querySelectorAll("#top5 li")].map((li) => [li.closest("figure").dataset.fam, li.dataset.key, marked(li)]);
+  document.getElementById("out").textContent = JSON.stringify(out);
+}, 1500);
+"""
+
+
+@needs_browser
+def test_disagreement_marker_wherever_a_pair_has_several_scores(tmp_path):
+    """P7c.3: every pair with 2+ latest scores carries the marker in the results table and on
+    the benchmark cards, and no pair with one score does; table cells and the top 5 mark only
+    real pairs."""
+    pairs = disagreement_pairs()
+    assert pairs  # real data has several
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, MARKS, "#v=1&view=explore&all=1")
+    assert out["results"] and out["cards"]
+    for where in ("results", "cards"):
+        for pair, marks in out[where]:
+            assert (pair in pairs) == (marks == [pair]), (where, pair, marks)
+    assert out["cells"] and set(out["cells"]) <= pairs
+    fam_of = {b.id: b.family for b in DATA["benchmarks"]}
+    for fam, key, marks in out["top5"]:
+        assert all(
+            p in pairs
+            and fam_of[p.split("|")[1]] == fam
+            and p.startswith(key[6:] + "|")
+            for p in marks
+        )

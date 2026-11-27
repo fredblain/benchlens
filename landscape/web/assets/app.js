@@ -851,13 +851,27 @@
     });
   }
 
+  // P7c.3: at model level a row's cells can take their best scores from different agent
+  // harnesses; cells whose harness differs from the row's most used one say which.
+  function withHarnessNotes(cells, byModel) {
+    if (!byModel) return cells;
+    const name = (s) => (s === "unspecified" ? "harness not stated" : scaffolds[s].name);
+    const harnesses = (c) => [...new Set((c.parts || []).map((x) => x.r.scaffold_id))].sort();
+    const valued = cells.filter((c) => c.value !== null);
+    // only when the row's cells (not the benchmarks inside one cell) come from different harnesses
+    if (valued.length < 2 || new Set(valued.map((c) => harnesses(c).join("+"))).size < 2) return cells;
+    return cells.map((c) => (c.value === null ? c : { ...c, harnessNote: harnesses(c).map(name).join(", ") }));
+  }
+
   // One profile table cell: share of best · n/m, the raw scores behind it on hover and for screen readers.
   function profileCell(p, byModel) {
     if (p.value === null) return el("td", {}, el("span", { class: "muted" }, `— · 0/${p.m}`));
     const via = (x) => (byModel ? `, ${systemText(x.r)}` : "");
     const raw = p.parts.map((x) => `${x.b.name}: ${x.score}${via(x)} (best tracked ${x.best})`).join("; ");
+    const mark = disagreeMark(p.parts[0].r.model_id, p.parts.map((x) => x.b.id));
+    const harness = p.harnessNote ? el("span", { class: "harness-note", title: "This row's cells come from different agent harnesses, so they do not compare like with like" }, ` via ${p.harnessNote}`) : null;
     return el("td", { class: "nowrap", title: raw, "data-v": String(p.value), "data-n": `${p.n}/${p.m}` },
-      `${Math.round(p.value * 100)}% · ${p.n}/${p.m}`, el("span", { class: "sr-only" }, ` (${raw})`));
+      `${Math.round(p.value * 100)}% · ${p.n}/${p.m}`, harness, mark ? [" ", mark] : null, el("span", { class: "sr-only" }, ` (${raw})`));
   }
   function radarSeries(keys, axes, labelOf) {
     const css = getComputedStyle(document.documentElement);
@@ -878,7 +892,7 @@
     const withBench = [...axes, ...off.filter((x) => x.list.length)];
 
     const profiles = keys.map((k) => profile(k, withBench).map((p) => ({ ...p, byModel: isModelKey(k) })));
-    let order = rows.map((k) => ({ k, p: profile(k, withBench).map((p) => ({ ...p, byModel: isModelKey(k) })) }));
+    let order = rows.map((k) => ({ k, p: withHarnessNotes(profile(k, withBench).map((p) => ({ ...p, byModel: isModelKey(k) })), isModelKey(k)) }));
     let sortKey = null, dir = -1;
     if (sort) {
       // default: the first column with results, best first (Fred, 2026-11-27)
@@ -989,7 +1003,8 @@
           el("span", { class: "t5-name" }, ri < 0 ? "" : lineIcon(ri), el("span", { class: "t5-label" }, keyText(r.k)),
             others.length ? el("span", { class: "t5-also", title: `Also in the top 5 for ${others.join(", ")}` }, `+${others.length}`) : ""),
           el("span", { class: "t5-bar", "aria-hidden": "true" }, el("span", { style: `width: ${Math.max(pct, 1)}%` })),
-          el("span", { class: "t5-val" }, `${pct}%`, el("span", { class: "muted" }, ` · ${r.v.n}/${r.v.m}`)));
+          el("span", { class: "t5-val" }, `${pct}%`, el("span", { class: "muted" }, ` · ${r.v.n}/${r.v.m}`)),
+          disagreeMark(modelOfKey(r.k), r.v.parts.map((x) => x.b.id)));
       })))) : [el("p", { class: "empty" }, "No selected model has results that pass your filters.")]));
     return count;
   }
@@ -1842,8 +1857,9 @@
       const b = benchmarks[r.benchmark_id];
       const setting = [r.split, r.metric !== b.primary_metric ? r.metric : null].filter(Boolean).join(", ");
       const detail = [r.effort, scaffoldName(r)].filter(Boolean).join(", ");
-      return el("tr", {},
-        el("td", { class: "sys" }, el("span", { class: "m" }, models[r.model_id].name), " ", el("span", { class: "s" }, detail), conflictNote(r)),
+      return el("tr", { "data-pair": `${r.model_id}|${r.benchmark_id}` },
+        el("td", { class: "sys" }, el("span", { class: "m" }, models[r.model_id].name), " ", el("span", { class: "s" }, detail), conflictNote(r),
+          disagreeMark(r.model_id, [r.benchmark_id])),
         el("td", { class: "bench" }, swatch(b.family), b.name, setting ? el("span", { class: "muted" }, `, ${setting}`) : null),
         scoreCell(r),
         el("td", { class: "nowrap" }, whoText(r)),
@@ -1936,13 +1952,14 @@
     if (!top.length) return el("span", { class: "muted" }, topSystems.any(b) ? "no result from your selected systems" : "no results yet");
     return el("ol", { class: "top" },
       ...top.map((r) =>
-        el("li", {},
+        el("li", { "data-pair": `${r.model_id}|${b.id}` },
           el("span", { class: "who" }, el("span", { class: "m" }, models[r.model_id].name), " ",
             el("span", { class: "s" }, [r.effort, scaffoldName(r)].filter(Boolean).join(", "))),
           el("span", { class: "bar" },
             el("span", { class: "track" }, el("span", { class: r.reported_by === "self" ? "fill self" : "fill", style: `--v: ${r.score}` })),
             el("span", { class: "val" }, String(r.score))),
-          el("span", { class: "by" }, whoText(r)))));
+          el("span", { class: "by" }, whoText(r)),
+          disagreeMark(r.model_id, [b.id]))));
   }
 
   function card(b) {
@@ -2330,7 +2347,7 @@
     const keyOf = state.level === "system" ? systemKey : (r) => `model:${r.model_id}`;
     const pick = (r) => state.cmpWho !== "sel" || state.showAll || state.models.has(r.model_id);
     const keys = [...new Set(data.results.filter((r) => r.latest && r[flag] && pick(r)).map(keyOf))];
-    let rows = keys.map((k) => ({ k, m: models[modelOfKey(k)], label: keyText(k), p: profile(k, fams) }));
+    let rows = keys.map((k) => ({ k, m: models[modelOfKey(k)], label: keyText(k), p: withHarnessNotes(profile(k, fams), isModelKey(k)) }));
     rows = rows.filter((x) => x.p.some((v) => v.value !== null));
     // every family with a benchmark gets a column, even before it has results (it says so);
     // families with no benchmark yet are named under the table (Fred, 2026-11-27)
@@ -2564,6 +2581,37 @@
     if (Math.abs(Date.parse(r.date_reported) - Date.parse(top.date_reported)) > DATE_GAP_DAYS * DAY) out.push("date");
     return out.length ? out : ["same"];
   }
+  // P7c.3: where several latest scores exist for one model and benchmark, say so wherever a
+  // score is shown ("3 scores, 74–81"), linking to "Why do the numbers disagree?" on that pair.
+  let disagreeIndex = null;
+  function disagreement(modelId, benchId) {
+    if (!disagreeIndex) {
+      disagreeIndex = new Map();
+      for (const p of disagreePairs()) {
+        const primary = p.rows.filter((r) => r.metric === benchmarks[p.b].primary_metric);
+        const scores = (primary.length >= 2 ? primary : p.rows).map((r) => r.score);
+        disagreeIndex.set(`${p.m}|${p.b}`, { m: p.m, b: p.b, n: p.rows.length, lo: Math.min(...scores), hi: Math.max(...scores) });
+      }
+    }
+    return disagreeIndex.get(`${modelId}|${benchId}`) || null;
+  }
+  // one marker for one pair, or for a cell that combines several benchmarks
+  function disagreeMark(modelId, benchIds) {
+    const found = [...new Set(benchIds)].map((b) => disagreement(modelId, b)).filter(Boolean);
+    if (!found.length) return null;
+    const first = found[0];
+    const range = (x) => (x.lo === x.hi ? `${x.lo}` : `${x.lo}–${x.hi}`);
+    const text = found.length === 1 ? `${first.n} scores, ${range(first)}` : `${found.length} benchmarks with several scores`;
+    const b = el("button", { type: "button", class: "disagree-mark", "data-pairs": found.map((x) => `${x.m}|${x.b}`).join(" "),
+      title: found.map((x) => `${benchmarks[x.b].name}: ${x.n} scores, ${range(x)}`).join("; ") + ". Why do they differ?" }, text);
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      update((s) => { s.dm = first.m; s.db = first.b; });
+      go("disagree");
+    });
+    return b;
+  }
+
   function disagreePairs() {
     const pairs = {};
     for (const r of data.results) {
