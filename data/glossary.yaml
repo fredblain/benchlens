@@ -36,12 +36,20 @@
     cheaper (or equally cheap) and better (or equally good), with at least one of the two strictly.
   see_also: []
 - id: harness
-  term: harness
-  aliases: [harnesses, evaluation harness]
+  term: evaluation harness
+  aliases: [evaluation harnesses]
   definition: >-
     The setup that runs an agent on a benchmark: it prepares each task's environment, runs the agent and grades the
-    result. The word is also used for the scaffold itself, as in "agent harness".
+    result. Not to be confused with the agent harness, the program that drives the model.
   see_also: [scaffold]
+- id: task-type
+  term: task type
+  aliases: [task types, task family, family, families]
+  definition: >-
+    The group a benchmark belongs to, by the task the agent must complete: fixing a reported bug, adding a feature
+    to an existing project, building a project from a specification, working in a terminal, data and ML code,
+    security, and so on. Every benchmark belongs to exactly one task type, and each task type is one axis of the
+    radar.
 - id: pass-at-k
   term: pass@k
   aliases: [pass@1]
@@ -65,12 +73,13 @@
     BenchLens marks saturating benchmarks and leaves them out of radar scores.
   see_also: [contamination]
 - id: scaffold
-  term: scaffold
-  aliases: [scaffolds, agent scaffold]
+  term: agent harness
+  aliases: [agent harnesses, harness, harnesses, scaffold, scaffolds, agent scaffold]
   definition: >-
-    The program around a model that makes it an agent: it gives the model tools (running commands, editing files,
-    searching), feeds back the results and decides when to stop. The same model can score differently in different
-    scaffolds, so BenchLens counts model, effort and scaffold together as one system.
+    The program that drives a model and makes it an agent, such as Claude Code, Codex, OpenHands or mini-SWE-agent:
+    it gives the model tools (running commands, editing files, searching), feeds back the results and decides when
+    to stop. Papers also call it a scaffold. The same model can score differently with different agent harnesses,
+    so BenchLens counts model, effort and agent harness together as one system.
   see_also: [harness, effort-setting]
 - id: self-reported
   term: self-reported

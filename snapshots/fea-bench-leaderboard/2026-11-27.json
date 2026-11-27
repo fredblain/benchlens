@@ -1,0 +1,599 @@
+{
+  "leaderboards": [
+    {
+      "name": "Lite",
+      "results": [
+        {
+          "name": "Probe-SWE-Agent + Claude Sonnet 4",
+          "logo": [
+            "Waseda/NTT"
+          ],
+          "site": "",
+          "folder": "",
+          "resolved": 38.5,
+          "date": "2026-11-26",
+          "logs": null,
+          "trajs": null,
+          "os_model": true,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: claude-sonnet-4-20250514",
+            "Org: Waseda/NTT",
+            "System: Attempts - 2+"
+          ],
+          "warning": null
+        },
+        {
+          "name": "Agentless Lite + DeepSeek-V3",
+          "logo": [
+            "https://brand.illinois.edu/wp-content/uploads/2024/02/Color-Variation-Orange-Block-I-White-Background.png"
+          ],
+          "site": "https://github.com/sorendunn/Agentless-Lite",
+          "folder": "",
+          "resolved": 11.0,
+          "date": "2025-03-29",
+          "logs": null,
+          "trajs": null,
+          "os_model": true,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: DeepSeek-V3",
+            "Org: Agentless",
+            "System: Attempts - 2+"
+          ],
+          "warning": null
+        },
+        {
+          "name": "Agentless Lite + GPT-4",
+          "logo": [
+            "https://brand.illinois.edu/wp-content/uploads/2024/02/Color-Variation-Orange-Block-I-White-Background.png"
+          ],
+          "site": "https://github.com/sorendunn/Agentless-Lite",
+          "folder": "",
+          "resolved": 3.5,
+          "date": "2025-03-29",
+          "logs": null,
+          "trajs": null,
+          "os_model": false,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: gpt-4-turbo-2024-04-09",
+            "Org: Agentless",
+            "System: Attempts - 2+"
+          ],
+          "warning": null
+        },
+        {
+          "name": "Agentless Lite + GPT-4o",
+          "logo": [
+            "https://brand.illinois.edu/wp-content/uploads/2024/02/Color-Variation-Orange-Block-I-White-Background.png"
+          ],
+          "site": "https://github.com/sorendunn/Agentless-Lite",
+          "folder": "",
+          "resolved": 9.5,
+          "date": "2025-03-29",
+          "logs": null,
+          "trajs": null,
+          "os_model": false,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: gpt-4o-2024-05-13",
+            "Org: Agentless",
+            "System: Attempts - 2+"
+          ],
+          "warning": null
+        },
+        {
+          "name": "Agentless Lite + o1-mini",
+          "logo": [
+            "https://brand.illinois.edu/wp-content/uploads/2024/02/Color-Variation-Orange-Block-I-White-Background.png"
+          ],
+          "site": "https://github.com/sorendunn/Agentless-Lite",
+          "folder": "",
+          "resolved": 4.5,
+          "date": "2025-03-29",
+          "logs": null,
+          "trajs": null,
+          "os_model": false,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: o1-mini-2024-09-12",
+            "Org: Agentless",
+            "System: Attempts - 2+"
+          ],
+          "warning": null
+        },
+        {
+          "name": "Agentless Lite + o1",
+          "logo": [
+            "https://brand.illinois.edu/wp-content/uploads/2024/02/Color-Variation-Orange-Block-I-White-Background.png"
+          ],
+          "site": "https://github.com/sorendunn/Agentless-Lite",
+          "folder": "",
+          "resolved": 10.0,
+          "date": "2025-03-29",
+          "logs": null,
+          "trajs": null,
+          "os_model": false,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: o1-2024-12-17",
+            "Org: Agentless",
+            "System: Attempts - 2+"
+          ],
+          "warning": null
+        },
+        {
+          "name": "Agentless + GPT-4o",
+          "logo": [
+            "https://brand.illinois.edu/wp-content/uploads/2024/02/Color-Variation-Orange-Block-I-White-Background.png"
+          ],
+          "site": "https://github.com/OpenAutoCoder/Agentless",
+          "folder": "",
+          "resolved": 9.0,
+          "date": "2025-03-29",
+          "logs": null,
+          "trajs": null,
+          "os_model": false,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: gpt-4o-2024-05-13",
+            "Org: Agentless",
+            "System: Attempts - 2+"
+          ],
+          "warning": null
+        },
+        {
+          "name": "Agentless + o1-mini",
+          "logo": [
+            "https://brand.illinois.edu/wp-content/uploads/2024/02/Color-Variation-Orange-Block-I-White-Background.png"
+          ],
+          "site": "https://github.com/OpenAutoCoder/Agentless",
+          "folder": "",
+          "resolved": 4.5,
+          "date": "2025-03-29",
+          "logs": null,
+          "trajs": null,
+          "os_model": false,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: o1-mini-2024-09-12",
+            "Org: Agentless",
+            "System: Attempts - 2+"
+          ],
+          "warning": null
+        },
+        {
+          "name": "Agentless + o1",
+          "logo": [
+            "https://brand.illinois.edu/wp-content/uploads/2024/02/Color-Variation-Orange-Block-I-White-Background.png"
+          ],
+          "site": "https://github.com/OpenAutoCoder/Agentless",
+          "folder": "",
+          "resolved": 14.0,
+          "date": "2025-03-29",
+          "logs": null,
+          "trajs": null,
+          "os_model": false,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: o1-2024-12-17",
+            "Org: Agentless",
+            "System: Attempts - 2+"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + Qwen2.5-Coder-14B",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 3.5,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": true,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: Qwen2.5-Coder-14B",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + Qwen2.5-Coder-32B",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 2.0,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": true,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: Qwen2.5-Coder-32B",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + Codestral-22B",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 0.0,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": true,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: Codestral-22B",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + DeepSeek-Coder-V2-Lite",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 0.0,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": true,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: DeepSeek-Coder-V2-Lite",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + DeepSeek-R1-Distill-32B",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 7.0,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": true,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: DeepSeek-R1-Distill-32B",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + DeepSeek-V3",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 13.0,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": true,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: DeepSeek-V3",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + DeepSeek-R1",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 12.0,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": true,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: DeepSeek-R1",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + GPT-4",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 2.0,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": false,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: gpt-4-turbo-2024-04-09",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + GPT-4o",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 4.0,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": false,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: gpt-4o-2024-05-13",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + o1-mini",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 1.0,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": false,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: o1-mini-2024-09-12",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + o1",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 5.0,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": false,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: o1-2024-12-17",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        }
+      ]
+    },
+    {
+      "name": "Test",
+      "results": [
+        {
+          "name": "RAG + Qwen2.5-Coder-14B",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 3.71,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": true,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: Qwen2.5-Coder-14B",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + Qwen2.5-Coder-32B",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 3.85,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": true,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: Qwen2.5-Coder-32B",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + Codestral-22B",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 1.43,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": true,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: Codestral-22B",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + DeepSeek-Coder-V2-Lite",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 0.57,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": true,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: DeepSeek-Coder-V2-Lite",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + DeepSeek-R1-Distill-32B",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 4.78,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": true,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: DeepSeek-R1-Distill-32B",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + DeepSeek-V3",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 8.21,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": true,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: DeepSeek-V3",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + DeepSeek-R1",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 10.49,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": true,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: DeepSeek-R1",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + GPT-4",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 3.14,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": false,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: gpt-4-turbo-2024-04-09",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + GPT-4o",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 5.28,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": false,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: gpt-4o-2024-05-13",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + o1-mini",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 2.28,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": false,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: o1-mini-2024-09-12",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        },
+        {
+          "name": "RAG + o1",
+          "logo": [],
+          "site": "https://github.com/microsoft/FEA-Bench",
+          "folder": "",
+          "resolved": 6.78,
+          "date": "2025-02-08",
+          "logs": null,
+          "trajs": null,
+          "os_model": false,
+          "os_system": true,
+          "checked": false,
+          "tags": [
+            "Model: o1-2024-12-17",
+            "System: Attempts - 1"
+          ],
+          "warning": null
+        }
+      ]
+    }
+  ]
+}

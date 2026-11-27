@@ -16,6 +16,8 @@
 - id: unspecified
   name: Unspecified
   open_source: false
+  aliases:
+  - Anthropic Agent
 - id: claude-code
   name: Claude Code
   vendor: Anthropic

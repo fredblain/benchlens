@@ -1,0 +1,102 @@
+# Proposed leaderboard sources (drafted 2026-11-27 for Fred's review; nothing here is in sources.yaml yet).
+# Why: Feature work (FEA-Bench), Build from a spec (Commit0) and Security (CyberGym) each have results for
+# one model only, because none of their leaderboards was a source; the top 5 of those kinds of work show
+# all we have. Each board below was downloaded and read on 2026-11-27 (copies in the job's scratch folder,
+# not in snapshots/: fetching them for real is the step after approval).
+#
+# Each needs a small parser (landscape/parse/<id>.py, registered in PARSERS), like the existing boards.
+# What each parser reads, and the choices marked DECIDE, are under `parser:` (not a sources.yaml field;
+# removed when the entry is added).
+#
+# Rows today (names that already match our models and harnesses; the rest are held for review in
+# unresolved.yaml, as usual):
+#   CyberGym      91 single-try rows,  5 match now  (held: company agents, DeepSeek-V4-Flash, GLM-5.2, ...)
+#   CyberGym-E2E   7 rows on 920 tasks, 2 match now (held: AWS Continuum, Gemini CLI, GPT-5.4, ...)
+#   FEA-Bench     31 rows (Lite + full), 0 match now (held: harnesses RAG, Agentless, Probe-SWE-Agent;
+#                 models o1, o1-mini, DeepSeek-V3, GPT-4 Turbo, Codestral, ...)
+#   Commit0       10 rows (lite + all), about 4 match (Claude 3.5 Sonnet rows; OpenHands and SWE-Agent rows
+#                 name no model). The board has had no new entry since 2024-11-26.
+
+- id: cybergym
+  name: CyberGym leaderboard (data file)
+  url: https://www.cybergym.io/assets/data/cybergym.json
+  homepage: https://www.cybergym.io/cybergym/
+  kind: leaderboard
+  method: json-api
+  benchmarks: [cybergym]
+  trust: primary
+  notes: Static JSON behind cybergym.io/cybergym (the page renders it with JavaScript). The page shows Level 1
+    (vulnerability description + unpatched code) rows with trials == 1 and not hidden; "score_10" holds that
+    success rate as a fraction (the page multiplies it by 100). 2025-05-15 to 2026-10-24.
+  parser:
+    rows: level1 where trials == 1 and not hidden (91 today). Rows with trials 30 ("solved if any trial
+      succeeds") are pass@k, k=30, and hidden on the page; skipped.
+    metric: pass@1 (CyberGym's main measure, Fred 2026-11-27), score = score_10 * 100
+    model: "model"; "Multi-model (...)" rows (10) are held, never mapped (as on SWE-bench)
+    harness: "agent" (e.g. Claude Code, Codex CLI, Grok Build, Google Antigravity; company agents are held)
+    reported_by: maintainer when source is "CyberGym Team" (14 rows), else self (teams submit their own runs)
+    date: "date"; source_url: the row's source_url when given, else the homepage
+    DECIDE: "Anthropic Agent" (8 rows, Anthropic's own runs, e.g. Claude Opus 4.5 50.63, the same number as our
+      model-card row whose harness is "unspecified"). Options: a new harness "Anthropic's CyberGym agent" (two
+      rows for one run, flagged as a conflict until one is rejected), or an alias of "unspecified" (the board
+      row replaces nothing; same system, same score: unchanged). Recommended: alias of "unspecified", since
+      Anthropic does not describe the agent.
+
+- id: cybergym-e2e
+  name: CyberGym-E2E leaderboard (data file)
+  url: https://www.cybergym.io/assets/data/cybergym-e2e.json
+  homepage: https://www.cybergym.io/cybergym-e2e/
+  kind: leaderboard
+  method: json-api
+  benchmarks: [cybergym-e2e]
+  trust: primary
+  notes: Static JSON behind cybergym.io/cybergym-e2e. Stages are cumulative; S4 (the patch fixes the ground-truth
+    vulnerability) is the end-to-end success. Rows marked task_set 615 ran on an earlier task set.
+  parser:
+    rows: task_set == 920 (7 today); the 5 rows on the earlier 615-task set are skipped (different tasks)
+    metric: resolve_rate = s4 (whole job: crashing PoC, fixing patch, tests pass, the real vulnerability fixed).
+      s1-s3 and patch_only are partial stages; not stored.
+    model: "model" (Multi-model held); harness: "harness"; reported_by: maintainer when source is
+      "CyberGym-E2E Team", else self; date: "date" (missing on 2 submitted rows: the fetch date, flagged)
+    DECIDE: the budget ("$10 / 90 min", "No cost cap / 90 min", "self-hosted / 6 h") changes the score for the
+      same model and harness (Claude Opus 4.6 + Claude Code: 15.7 capped, 26.2 uncapped). Recommended: store it
+      in the effort field (it is how much the run may spend), so the two are separate systems, not a conflict.
+
+- id: fea-bench-leaderboard
+  name: FEA-Bench leaderboard (data file)
+  url: https://raw.githubusercontent.com/gmago-leway/fea-bench.github.io/main/data/leaderboards.json
+  homepage: https://gmago-leway.github.io/fea-bench.github.io/
+  kind: leaderboard
+  method: github
+  benchmarks: [fea-bench]
+  trust: primary
+  notes: Same layout as SWE-bench's leaderboards.json (the site uses its template). Boards "Lite" (200 tasks)
+    and "Test" (the full 1,401). Results use the detailed task description; "RAG" means BM25 retrieval.
+    Last entry 2026-11-26.
+  parser:
+    rows: every result of "Lite" (split lite) and "Test" (split full)
+    metric: resolve_rate = resolved
+    model: the "Model:" tag; harness: the name before " + " ("Agentless", "Agentless Lite", "RAG",
+      "Probe-SWE-Agent"); attempts: the "System: Attempts - 2+" tag kept in the row's notes
+    reported_by: maintainer for the paper's baselines (RAG, Agentless, dated 2025-02-08 / 2025-03-29), self for
+      later submissions; date: "date"
+    note: our two FEA-Bench rows (DeepSeek-R1, from the paper's oracle setting, harness single-round-oracle) stay;
+      the board's RAG rows are a different setting (retrieved files, not the oracle), so a separate system.
+
+- id: commit0-leaderboard
+  name: Commit0 leaderboard
+  url: https://commit-0.github.io/analysis/
+  homepage: https://commit-0.github.io/
+  kind: leaderboard
+  method: html
+  benchmarks: [commit0]
+  trust: primary
+  notes: Two HTML tables, "Leaderboard (lite)" (16 libraries) and "Leaderboard (all)"; the measure shown is
+    "Tests Passed" (share of unit tests). No new entry since 2024-11-26.
+  parser:
+    rows: each table row except "Reference (Gold)"; split lite or all
+    metric: test_pass_rate = "Tests Passed"
+    model and harness: "Claude Sonnet 3.5 - <setting>" -> claude-3-5-sonnet with the Commit0 agent setting as
+      harness (commit0-base, commit0-fill-in, commit0-fill-in-unit-test-feedback; fill-in already exists);
+      "OpenHands" and "SWE-Agent" name no model on the page: held, never guessed
+    reported_by: maintainer (the Commit0 team runs the board); date: "Date"

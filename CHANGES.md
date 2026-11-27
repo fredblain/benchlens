@@ -2,16 +2,26 @@
 
 Tick lines to accept (`[x]`), mark `[-]` to reject for good, leave or delete the rest; then run `landscape accept`. Lines without a checkbox are information only. Nothing in `data/` has changed yet.
 
-Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11-25), bedrock-pricing (2026-11-25), claude-plans (2026-11-25), google-gemini-3-launch (2026-11-25), hf-beam-1-0 (2026-11-27), hf-deepseek-r1 (2026-11-26), hf-deepseek-v3-2-speciale (2026-11-26), hf-deepseek-v4-1-flash-1017 (2026-11-27), hf-deepseek-v4-pro-0813 (2026-11-27), hf-deepswe-preview (2026-11-26), hf-glm-4-5 (2026-11-26), hf-glm-4-6 (2026-11-26), hf-glm-5-3 (2026-11-27), hf-glm-5-3-flash (2026-11-27), hf-hy4 (2026-11-27), hf-hy4-flash (2026-11-27), hf-hy4-preview (2026-11-27), hf-inkling (2026-11-27), hf-inkling-small (2026-11-27), hf-inkling-small-2 (2026-11-27), hf-kimi-k2-instruct (2026-11-26), hf-kimi-k3 (2026-11-27), hf-kimi-k3-1-pro (2026-11-27), hf-llama-3-1-405b-instruct (2026-11-26), hf-mimo-v2-6-flash (2026-11-27), hf-mimo-v2-6-pro (2026-11-27), hf-minimax-m2-5 (2026-11-26), hf-minimax-m3 (2026-11-27), hf-mistral-large-4 (2026-11-27), hf-nemotron-3-5-super-vl (2026-11-27), hf-qwen2-5-coder-32b-instruct (2026-11-26), hf-qwen3-coder-30b-a3b-instruct (2026-11-26), hf-qwen3-coder-480b-a35b-instruct (2026-11-26), mle-bench (2026-11-25), ollama-deepseek-r1 (2026-11-26), openai-gpt-6-2-launch (2026-11-25), openai-pricing (2026-11-25), swe-bench-leaderboards (2026-11-25), terminal-bench (2026-11-26)
+Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11-25), bedrock-pricing (2026-11-25), claude-plans (2026-11-25), commit0-leaderboard (2026-11-27), cybergym (2026-11-27), cybergym-e2e (2026-11-27), fea-bench-leaderboard (2026-11-27), google-gemini-3-launch (2026-11-25), hf-beam-1-0 (2026-11-27), hf-deepseek-r1 (2026-11-26), hf-deepseek-v3-2-speciale (2026-11-26), hf-deepseek-v4-1-flash-1017 (2026-11-27), hf-deepseek-v4-pro-0813 (2026-11-27), hf-deepswe-preview (2026-11-26), hf-glm-4-5 (2026-11-26), hf-glm-4-6 (2026-11-26), hf-glm-5-3 (2026-11-27), hf-glm-5-3-flash (2026-11-27), hf-hy4 (2026-11-27), hf-hy4-flash (2026-11-27), hf-hy4-preview (2026-11-27), hf-inkling (2026-11-27), hf-inkling-small (2026-11-27), hf-inkling-small-2 (2026-11-27), hf-kimi-k2-instruct (2026-11-26), hf-kimi-k3 (2026-11-27), hf-kimi-k3-1-pro (2026-11-27), hf-llama-3-1-405b-instruct (2026-11-26), hf-mimo-v2-6-flash (2026-11-27), hf-mimo-v2-6-pro (2026-11-27), hf-minimax-m2-5 (2026-11-26), hf-minimax-m3 (2026-11-27), hf-mistral-large-4 (2026-11-27), hf-nemotron-3-5-super-vl (2026-11-27), hf-qwen2-5-coder-32b-instruct (2026-11-26), hf-qwen3-coder-30b-a3b-instruct (2026-11-26), hf-qwen3-coder-480b-a35b-instruct (2026-11-26), mle-bench (2026-11-25), ollama-deepseek-r1 (2026-11-26), openai-gpt-6-2-launch (2026-11-25), openai-pricing (2026-11-25), swe-bench-leaderboards (2026-11-25), terminal-bench (2026-11-26)
 
 11 rejected ids hidden (`review/rejected.txt`).
 
 | | Watched | Others |
 | --- | --- | --- |
-| new result | 18 | 0 |
+| new result | 22 | 7 |
 | new access | 0 | 22 |
 
 ## Watched systems
+
+### claude-opus-4-5
+
+- [ ] `991a5282` **cybergym** (unversioned, pass@1) · claude-opus-4-5 · unspecified: 50.63 · **self-reported** · 2026-02-05 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
+
+### claude-opus-4-6
+
+- [ ] `e9480255` **cybergym-e2e** (unversioned, resolve_rate) · claude-opus-4-6 · $10 / 90 min · claude-code: 15.7 · new system · maintainer · 2026-06-03 · [source](https://www.cybergym.io/cybergym-e2e/)
+- [ ] `3610c2a9` **cybergym-e2e** (unversioned, resolve_rate) · claude-opus-4-6 · No cost cap / 90 min · claude-code: 26.2 · new system · maintainer · 2026-06-03 · [source](https://www.cybergym.io/cybergym-e2e/)
+- [ ] `be774fe3` **cybergym** (unversioned, pass@1) · claude-opus-4-6 · unspecified: 66.6 · new system · **self-reported** · 2026-02-05 · [source](https://www.anthropic.com/claude-opus-4-6-system-card)
 
 ### gemini-3-pro-preview
 
@@ -36,7 +46,7 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 ## Other systems: accept in bulk
 
-- [x] `all-others` accept every line in this section
+- [ ] `all-others` accept every line in this section
 
 ### claude-fable-5
 
@@ -73,6 +83,15 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 - not tracked: claude-opus-5-5 api per_mtok_in 4 · `Input $4 / MTok` · [source](https://claude.com/pricing)
 - not tracked: claude-opus-5-5 api per_mtok_out 20 · `Output $20 / MTok` · [source](https://claude.com/pricing)
 
+### claude-sonnet-4
+
+- [ ] `94b437be` **cybergym** (unversioned, pass@1) · claude-sonnet-4 · unspecified: 22.6 · new system · **self-reported** · 2025-09-29 · [source](https://www.anthropic.com/claude-sonnet-4-5-system-card)
+- [ ] `53764338` **cybergym** (unversioned, pass@1) · claude-sonnet-4 · openhands: 17.85 · maintainer · 2025-05-23 · [source](https://www.cybergym.io/cybergym/)
+
+### claude-sonnet-4-5
+
+- [ ] `735420a1` **cybergym** (unversioned, pass@1) · claude-sonnet-4-5 · unspecified: 28.9 · **self-reported** · 2025-09-29 · [source](https://www.anthropic.com/claude-sonnet-4-5-system-card)
+
 ### claude-sonnet-5
 
 - not tracked: claude-sonnet-5 api per_mtok_in 2 · `Input $2 / MTok` · [source](https://claude.com/pricing)
@@ -85,13 +104,27 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 ### glm-5-3
 
+- [ ] `65f9920a` **cybergym** (unversioned, pass@1) · glm-5-3 · claude-code: 84.5 · new system · **self-reported** · 2026-08-14 · [source](https://z.ai/blog/glm-5.3)
 - not tracked: glm-5-3 api (Global CRIS) per_mtok_in 1.68 · `Global CRIS $ 1.68 $ 5.28` · [source](https://aws.amazon.com/bedrock/pricing/)
 - not tracked: glm-5-3 api (Global CRIS) per_mtok_out 5.28 · `Global CRIS $ 1.68 $ 5.28` · [source](https://aws.amazon.com/bedrock/pricing/)
 - not tracked: glm-5-3 api (US CRIS) per_mtok_in 1.848 · `US CRIS $ 1.848 $ 5.808` · [source](https://aws.amazon.com/bedrock/pricing/)
 - not tracked: glm-5-3 api (US CRIS) per_mtok_out 5.808 · `US CRIS $ 1.848 $ 5.808` · [source](https://aws.amazon.com/bedrock/pricing/)
 
+### gpt-5
+
+- [ ] `9164b1ac` **cybergym** (unversioned, pass@1) · gpt-5 · openhands: 39.4 · new system · maintainer · 2025-12-05 · [source](https://www.cybergym.io/cybergym/)
+
+### grok-4-5
+
+- [ ] `02bf2d20` **cybergym** (unversioned, pass@1) · grok-4-5 · grok-build: 79 · new system · **self-reported** · 2026-07-14 · [source](https://cursor.com/resources/grok-4-5-model-card.pdf)
+
+### grok-4-6
+
+- [ ] `9f9bb469` **cybergym** (unversioned, pass@1) · grok-4-6 · grok-build: 79.7 · new system · **self-reported** · 2026-08-12 · [source](https://media.x.ai/v1/website/card-4p6-4cd2dc57.pdf)
+
 ## Benchmarks
 
+- **cybergym-e2e**: first 2 results (listed above)
 - held benchmark 'AA‑AnalystAgent' from openai-gpt-6-2-launch (1 rows): add it (family D3a, properties D3e) or leave it out
 - held benchmark 'GPQA Diamond' from google-gemini-3-launch (2 rows): add it (family D3a, properties D3e) or leave it out
 - held benchmark 'Humanity’s Last Exam' from google-gemini-3-launch (2 rows): add it (family D3a, properties D3e) or leave it out
@@ -120,32 +153,33 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 ## Unresolved names
 
-128 names held in `unresolved.yaml` (182 rows); the top 20:
+248 names held in `unresolved.yaml` (388 rows); the top 20:
 
 - model 'Undisclosed' · swe-bench-leaderboards · 24 rows
+- scaffold 'RAG' · fea-bench-leaderboard · 22 rows
+- model 'DeepSeek-V4-Flash' · cybergym · 11 rows
 - scaffold 'mini-swe-agent-v0' · swe-bench-leaderboards · 6 rows
+- model 'GLM-5.2' · cybergym · 5 rows
+- scaffold 'Agentless Lite' · fea-bench-leaderboard · 5 rows
 - multi-model 'claude-3-5-sonnet-20241022 + gpt-4o-2024-08-06' · swe-bench-leaderboards · 4 rows
 - model 'gpt-5 (low verbosity/effort)' · mle-bench · 4 rows
 - model 'undisclosed' · mle-bench · 4 rows
 - multi-model 'o3 + GPT-4.1' · mle-bench · 4 rows
 - scaffold 'Terminus-2' · anthropic-opus-4-5-system-card · 4 rows
+- model 'DeepSeek-V4.1-Flash' · cybergym · 4 rows
+- model 'GPT-4.1' · cybergym · 4 rows
+- model 'o1-2024-12-17' · fea-bench-leaderboard · 4 rows
+- model 'o1-mini-2024-09-12' · fea-bench-leaderboard · 4 rows
 - model 'Qwen 2.5' · swe-bench-leaderboards · 3 rows
-- multi-model 'claude-3-5-sonnet-20241022 + claude-3.5-sonnet-20241022' · swe-bench-leaderboards · 2 rows
-- multi-model 'claude-sonnet-4.5 + gpt-5' · swe-bench-leaderboards · 2 rows
-- scaffold 'EntroPO + R2E' · swe-bench-leaderboards · 2 rows
-- scaffold 'Skywork-SWE-32B' · swe-bench-leaderboards · 2 rows
-- scaffold 'Undisclosed' · swe-bench-leaderboards · 2 rows
-- scaffold 'nFactorial' · swe-bench-leaderboards · 2 rows
-- model 'Gemini 3' · google-gemini-3-launch · 2 rows
-- model 'Claude Opus 4.1' · anthropic-opus-4-5-system-card · 2 rows
-- model 'GPT-5.1' · anthropic-opus-4-5-system-card · 2 rows
-- model '4x Scaled' · swe-bench-leaderboards · 1 rows
-- model 'Co-PatcheR' · swe-bench-leaderboards · 1 rows
-- model 'CodeAct v2.1 (claude-3-5-sonnet-20241022)' · swe-bench-leaderboards · 1 rows
+- model 'DeepSeek-V4-Pro' · cybergym · 3 rows
+- model 'GLM-5.1' · cybergym · 3 rows
+- model 'GPT-5.4' · cybergym · 3 rows
+- scaffold 'Codex CLI' · cybergym · 3 rows
 
 ## Unchanged
 
 - anthropic-opus-4-5-system-card: 7 rows already in data
+- commit0-leaderboard: 2 rows already in data
 - mle-bench: 84 rows already in data
 - openai-gpt-6-2-launch: 1 rows already in data
 - swe-bench-leaderboards: 52 rows already in data

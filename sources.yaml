@@ -362,3 +362,45 @@
   method: json-api
   benchmarks: []
   trust: primary
+- id: cybergym
+  name: CyberGym leaderboard (data file)
+  url: https://www.cybergym.io/assets/data/cybergym.json
+  homepage: https://www.cybergym.io/cybergym/
+  kind: leaderboard
+  method: json-api
+  benchmarks: [cybergym]
+  trust: primary
+  notes: Static JSON behind cybergym.io/cybergym (rendered with JavaScript). The page shows Level 1 (vulnerability
+    description and unpatched code), single-trial rows that are not hidden; score_10 holds that success rate as a
+    fraction. Rows with more trials (solved if any trial succeeds) are skipped. Team submissions are self-reported;
+    "CyberGym Team" rows are the maintainers'.
+- id: cybergym-e2e
+  name: CyberGym-E2E leaderboard (data file)
+  url: https://www.cybergym.io/assets/data/cybergym-e2e.json
+  homepage: https://www.cybergym.io/cybergym-e2e/
+  kind: leaderboard
+  method: json-api
+  benchmarks: [cybergym-e2e]
+  trust: primary
+  notes: Static JSON behind cybergym.io/cybergym-e2e. Stages are cumulative; S4 (the patch fixes the ground-truth
+    vulnerability) is the end-to-end success. Rows on the earlier 615-task set are skipped; the budget is stored as
+    the row's effort (Fred, 2026-11-27).
+- id: fea-bench-leaderboard
+  name: FEA-Bench leaderboard (data file)
+  url: https://raw.githubusercontent.com/gmago-leway/fea-bench.github.io/main/data/leaderboards.json
+  homepage: https://gmago-leway.github.io/fea-bench.github.io/
+  kind: leaderboard
+  method: github
+  benchmarks: [fea-bench]
+  trust: primary
+  notes: Same layout as SWE-bench's leaderboards.json. Boards "Lite" (200 tasks) and "Test" (the full 1,401); results
+    use the detailed task description, and "RAG" means BM25 retrieval.
+- id: commit0-leaderboard
+  name: Commit0 leaderboard
+  url: https://commit-0.github.io/analysis/
+  homepage: https://commit-0.github.io/
+  kind: leaderboard
+  method: html
+  benchmarks: [commit0]
+  trust: primary
+  notes: Two HTML tables, lite (16 libraries) and all; the measure is "Tests Passed". No new entry since 2024-11-26.

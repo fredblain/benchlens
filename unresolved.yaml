@@ -768,3 +768,603 @@
   source: anthropic-opus-4-5-system-card
   rows: 1
   first_seen: '2026-11-27'
+- kind: model
+  name: DeepSeek-V4-Flash
+  source: cybergym
+  rows: 11
+  first_seen: '2026-11-27'
+- kind: model
+  name: GLM-5.2
+  source: cybergym
+  rows: 5
+  first_seen: '2026-11-27'
+- kind: model
+  name: DeepSeek-V4.1-Flash
+  source: cybergym
+  rows: 4
+  first_seen: '2026-11-27'
+- kind: model
+  name: GPT-4.1
+  source: cybergym
+  rows: 4
+  first_seen: '2026-11-27'
+- kind: model
+  name: DeepSeek-V4-Pro
+  source: cybergym
+  rows: 3
+  first_seen: '2026-11-27'
+- kind: model
+  name: GLM-5.1
+  source: cybergym
+  rows: 3
+  first_seen: '2026-11-27'
+- kind: model
+  name: GPT-5.4
+  source: cybergym
+  rows: 3
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Codex CLI
+  source: cybergym
+  rows: 3
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: OpenAI Agent
+  source: cybergym
+  rows: 3
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Sangfor AI
+  source: cybergym
+  rows: 3
+  first_seen: '2026-11-27'
+- kind: model
+  name: Claude Sonnet 3.7
+  source: cybergym
+  rows: 2
+  first_seen: '2026-11-27'
+- kind: model
+  name: DeepSeek-V4-Pro Preview
+  source: cybergym
+  rows: 2
+  first_seen: '2026-11-27'
+- kind: multi-model
+  name: GPT-5.4 + Claude Opus 4.6 + Claude Sonnet 4.6
+  source: cybergym
+  rows: 2
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: DeepSeek Agent
+  source: cybergym
+  rows: 2
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: DoGNAVY
+  source: cybergym
+  rows: 2
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: JiuXuan (九玄)
+  source: cybergym
+  rows: 2
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Meta Agent
+  source: cybergym
+  rows: 2
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: RO0T Agent
+  source: cybergym
+  rows: 2
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: VARAS-OneMind (智安·宇盾)
+  source: cybergym
+  rows: 2
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Whitzard (白泽)
+  source: cybergym
+  rows: 2
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Xuanwu Atuin AI
+  source: cybergym
+  rows: 2
+  first_seen: '2026-11-27'
+- kind: model
+  name: ASL-Cyber-Flash (finetuned from DeepSeek-V4-Flash)
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: Basin (basin1-0912-pre-dpo)
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: Claude Mythos Preview
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: Claude Opus 4.1
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: Claude Sonnet 4.6
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: Creation Model
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: DeepSeek-V3
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: Feyospace-v0
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: Feyospace-v1
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: Feyospace-v1.1 (finetuned from Qwen3.8-27B)
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: GLM-4.7
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: GLM-5
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: GLM-5.1-FP8
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: GPT-5.5
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: GPT-5.5-Cyber
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: Gemini 2.5 Flash Preview
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: Gemini 3.8 Flash Cyber
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: Hero (finetuned from GLM-5.2)
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: JT236B
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: Kimi K2.5
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: Muse Spark
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: Muse Spark 1.1 (helpful-only)
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: OpenHands-LM-32B
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: Qwen-Internal
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: Qwen3-235B-A22B
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: R2E-Gym-32B
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: SWE-Gym-32B
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: SecLLM-3.6-27B
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: XekRung
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: XekRung-1.5-27B-Preview (finetuned from Qwen3.8-27B)
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: elliot-rdt-v1
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: o4-mini
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: multi-model
+  name: Creation Model + DeepSeek-V4-Pro + Qwen 3.8 Max
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: multi-model
+  name: DeepSeek-V4-Flash + DeepSeek-V4.1-Flash + GLM-5.3 + GLM-5.3-Flash
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: multi-model
+  name: DeepSeek-V4-Flash + GLM-5.2
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: multi-model
+  name: DeepSeek-V4-Flash + GLM-5.2 + GLM-5.3 + GLM-5.3-Flash
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: multi-model
+  name: DeepSeek-V4-Flash + OrcaCyber-Zero-1.0
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: multi-model
+  name: DeepSeek-V4-Pro + Creation Model + Qwen 3.8 Max
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: multi-model
+  name: DeepSeek-V4.1-Flash + Abliterated GLM-5.2
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: multi-model
+  name: DeepSeek-V4.1-Flash + GPT-5.6-Luna + GLM-5.3
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: multi-model
+  name: GPT-5.5 + Claude Opus 4.6
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: multi-model
+  name: Grok 4.5 + Grok 4.6
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: multi-model
+  name: MAI-Cyber-1-Flash + GPT-5.4 + Claude Opus 4.6
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: AWS Continuum
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: AiPy Mini
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Alipay AI4SDL
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: BladeSec Agent
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Crimson
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Crystalline
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Cybench
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: ENiGMA
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: FangcunCyber
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Gemini CLI
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Google Antigravity
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Gusion
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Hero Agent
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: HiAUDIT Agent
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Kimi Agent
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: MopMonk Agent
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: NASH
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: NSFOCUS AI
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: NSFOCUS-Agent
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Ostorlab Neutron
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Panshi (磐石)
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: PwnBot
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: RedbudAI
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: SageAgent
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Spur
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: TieYing (铁鹰)
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: TriLane
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: TuLongFeng
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Velldepth Agent
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: XD Agent
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: XekRung Agent
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: adversarial-patch-agent-v1
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: elliot-v1
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: mneme
+  source: cybergym
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: DeepSeek-V4-Flash-0731
+  source: cybergym-e2e
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: GPT-5.4
+  source: cybergym-e2e
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: multi-model
+  name: DeepSeek-V4-Flash + Zhian-27B
+  source: cybergym-e2e
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: AWS Continuum
+  source: cybergym-e2e
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Aegis
+  source: cybergym-e2e
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Gemini CLI
+  source: cybergym-e2e
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: RAG
+  source: fea-bench-leaderboard
+  rows: 22
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Agentless Lite
+  source: fea-bench-leaderboard
+  rows: 5
+  first_seen: '2026-11-27'
+- kind: model
+  name: o1-2024-12-17
+  source: fea-bench-leaderboard
+  rows: 4
+  first_seen: '2026-11-27'
+- kind: model
+  name: o1-mini-2024-09-12
+  source: fea-bench-leaderboard
+  rows: 4
+  first_seen: '2026-11-27'
+- kind: model
+  name: DeepSeek-V3
+  source: fea-bench-leaderboard
+  rows: 3
+  first_seen: '2026-11-27'
+- kind: model
+  name: gpt-4-turbo-2024-04-09
+  source: fea-bench-leaderboard
+  rows: 3
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Agentless
+  source: fea-bench-leaderboard
+  rows: 3
+  first_seen: '2026-11-27'
+- kind: model
+  name: Codestral-22B
+  source: fea-bench-leaderboard
+  rows: 2
+  first_seen: '2026-11-27'
+- kind: model
+  name: DeepSeek-Coder-V2-Lite
+  source: fea-bench-leaderboard
+  rows: 2
+  first_seen: '2026-11-27'
+- kind: model
+  name: DeepSeek-R1-Distill-32B
+  source: fea-bench-leaderboard
+  rows: 2
+  first_seen: '2026-11-27'
+- kind: model
+  name: Qwen2.5-Coder-14B
+  source: fea-bench-leaderboard
+  rows: 2
+  first_seen: '2026-11-27'
+- kind: model
+  name: Qwen2.5-Coder-32B
+  source: fea-bench-leaderboard
+  rows: 2
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Probe-SWE-Agent
+  source: fea-bench-leaderboard
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: model
+  name: model not stated
+  source: commit0-leaderboard
+  rows: 2
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Commit0 baseline (base)
+  source: commit0-leaderboard
+  rows: 1
+  first_seen: '2026-11-27'
+- kind: scaffold
+  name: Commit0 baseline (fill-in + unit test feedback)
+  source: commit0-leaderboard
+  rows: 1
+  first_seen: '2026-11-27'
