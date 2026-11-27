@@ -109,7 +109,8 @@ GRID = """
 const f = document.getElementById("f");
 f.onload = () => {
   const d = f.contentDocument, out = {};
-  const fams = [...d.querySelectorAll("#sm-fam button.chip")].map((b) => b.dataset.fam);
+  const fams = [...d.querySelectorAll("#sm-fam button.chip:not(:disabled)")].map((b) => b.dataset.fam);
+  out._disabled = [...d.querySelectorAll("#sm-fam button.chip:disabled")].map((b) => b.dataset.fam);
   for (const fam of fams) {
     d.querySelector(`#sm-fam [data-fam="${fam}"]`).click();
     for (const bar of [50, 70, 80, 90]) {
@@ -131,6 +132,8 @@ def test_smallest_matches_the_python_reference(tmp_path):
     """P7b.2: for every kind of work and bar, the page names the same model."""
     build(DATA, tmp_path / "site")
     out = drive(tmp_path / "site", tmp_path, GRID, "#v=1&view=smallest")
+    disabled = out.pop("_disabled")
+    assert "security" in disabled  # listed, not choosable: no results yet
     assert len(out) >= 4 * 4
     for k, v in out.items():
         fam, bar = k.split("|")
@@ -260,7 +263,8 @@ const f = document.getElementById("f");
 f.onload = () => {
   const d = f.contentDocument, out = {};
   const read = () => {
-    const cols = [...d.querySelectorAll("#cmp-rows thead button.sort")].map((b) => b.dataset.sort).slice(2);
+    const cols = [...d.querySelectorAll("#cmp-rows thead th")]
+      .map((th) => th.dataset.empty || (th.querySelector("button.sort") || { dataset: {} }).dataset.sort).filter(Boolean).slice(2);
     return { cols, rows: [...d.querySelectorAll("#cmp-rows tbody tr")].map((tr) => ({
       key: tr.dataset.key,
       cells: [...tr.querySelectorAll("td[data-v]")].map((td) => [td.dataset.v, td.dataset.n || ""]),
@@ -268,7 +272,7 @@ f.onload = () => {
   };
   out.first = read();
   out.summary = d.getElementById("cmp-summary").textContent;
-  const col = out.first.cols[out.first.cols.length - 1];
+  const col = out.first.cols.filter((c) => d.querySelector(`#cmp-rows button.sort[data-sort="${c}"]`)).pop();
   d.querySelector(`#cmp-rows button.sort[data-sort="${col}"]`).click();
   out.sortedBy = col;
   out.sorted = read();
@@ -300,7 +304,17 @@ def test_compare_cells_match_the_model_profile(tmp_path):
                 assert n == mine[fam][1], (row["key"], fam)
             else:
                 assert v == "", (row["key"], fam)  # a gap, never a zero
-    assert set(first["cols"]) == {f for m in ref.values() for f in m}
+    with_results = {f for m in ref.values() for f in m}
+    with_bench = {
+        b.family
+        for b in DATA["benchmarks"]
+        if b.status == "active"
+        and not any(n.successor_of == b.id for n in DATA["benchmarks"])
+        and next(f for f in DATA["families"] if f.id == b.family).on_radar is not False
+    }
+    assert (
+        set(first["cols"]) == with_bench >= with_results
+    )  # empty kinds of work stay listed
     assert "models with results" in out["summary"]
 
     # sorting by a column: best first, gaps last

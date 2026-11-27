@@ -1973,12 +1973,14 @@
   // Kind-of-work chips and the quality bar: one choice (state.sm, state.bar) shared by the
   // smallest-model and cost views, so "good enough" means the same in both.
   function famChips(id) {
+    // every kind of work is listed; one with no results yet is shown, disabled, with the reason (Fred, 2026-11-27)
     const withResults = familyBenchmarks();
-    const fams = [...withResults.axes, ...withResults.off].filter((x) => x.list.length).sort((a, b) => a.f.axis_order - b.f.axis_order);
-    $(id).replaceChildren(...fams.map(({ f }) => {
+    const fams = [...withResults.axes, ...withResults.off].sort((a, b) => a.f.axis_order - b.f.axis_order);
+    $(id).replaceChildren(...fams.map(({ f, list }) => {
       const n = goodEnough(f.id).length;
-      const b = el("button", { type: "button", class: "chip chip-d", "aria-pressed": String(state.sm === f.id), "data-fam": f.id },
-        el("span", { class: "chip-name" }, f.name, el("small", {}, ` ${n} model${n === 1 ? "" : "s"}`)),
+      const why = !list.length ? "no benchmark yet" : !n ? "no results yet" : "";
+      const b = el("button", { type: "button", class: "chip chip-d", "aria-pressed": String(state.sm === f.id), "data-fam": f.id, ...(why ? { disabled: "" } : {}) },
+        el("span", { class: "chip-name" }, f.name, el("small", {}, why ? ` ${why}` : ` ${n} model${n === 1 ? "" : "s"}`)),
         el("span", { class: "chip-desc" }, f.description)); // P7b.8: what the kind of work means, before picking it
       b.addEventListener("click", () => update((s) => (s.sm = f.id)));
       return b;
@@ -2153,10 +2155,11 @@
     const keys = [...new Set(data.results.filter((r) => r.latest && r[flag] && pick(r)).map(keyOf))];
     let rows = keys.map((k) => ({ k, m: models[modelOfKey(k)], label: keyText(k), p: profile(k, fams) }));
     rows = rows.filter((x) => x.p.some((v) => v.value !== null));
-    const used = fams.map((_, i) => rows.some((x) => x.p[i].value !== null));
-    const cols = fams.filter((_, i) => used[i]);
-    for (const x of rows) x.p = x.p.filter((_, i) => used[i]);
+    // every family with a benchmark gets a column, even before it has results (it says so);
+    // families with no benchmark yet are named under the table (Fred, 2026-11-27)
+    const cols = fams;
     const count = (i) => rows.filter((x) => x.p[i].value !== null).length;
+    for (const [i, c] of cols.entries()) c.results = count(i);
     const autoKey = cols.length ? cols[cols.map((_, i) => count(i)).reduce((a, n, i, all) => (n > all[a] ? i : a), 0)].f.id : "name";
     const sortKey = state.cmpSort.key && (["name", "size"].includes(state.cmpSort.key) || cols.some((c) => c.f.id === state.cmpSort.key)) ? state.cmpSort.key : autoKey;
     const dir = state.cmpSort.key === sortKey ? state.cmpSort.dir : sortKey === "name" ? 1 : -1;
@@ -2168,7 +2171,9 @@
       if (va === null || vb === null) return (va === null) - (vb === null) || a.label.localeCompare(b.label); // gaps last
       return dir * (va - vb) || a.label.localeCompare(b.label);
     });
-    return { rows, cols, axes: axes.filter((a) => cols.some((c) => c.f.id === a.f.id)), sortKey, dir };
+    const noBench = data.families.filter((f) => f.on_radar !== false && !directoryOrder.some((b) => b.family === f.id && eligible(b)))
+      .sort((a, b) => a.axis_order - b.axis_order);
+    return { rows, cols, noBench, axes: axes.filter((a) => cols.some((c) => c.f.id === a.f.id && c.results)), sortKey, dir };
   }
 
   function sortCompare(key) {
@@ -2184,7 +2189,7 @@
     $("cmp-who").value = state.cmpWho;
     $("cmp-radar").checked = state.cmpRadar;
     if (state.view !== "compare") return; // the table is built when its view is open
-    const { rows, cols, axes, sortKey, dir } = compareData();
+    const { rows, cols, noBench, axes, sortKey, dir } = compareData();
     const unit = state.level === "system" ? "system" : "model";
     const sortButton = (key, text) => {
       const b = el("button", { type: "button", class: "sort", "data-sort": key }, text, sortKey === key ? (dir < 0 ? " ▼" : " ▲") : "");
@@ -2204,7 +2209,7 @@
     const sorted = sortKey === "name" ? "name" : sortKey === "size" ? "size" : families[sortKey].name.toLowerCase();
     const top = rows[0];
     $("cmp-summary").replaceChildren(...(rows.length ? [
-      el("p", {}, `${rows.length} ${unit}s with results on ${cols.length} kind${cols.length === 1 ? "" : "s"} of work, sorted by ${sorted}. `,
+      el("p", {}, `${rows.length} ${unit}s with results on ${cols.filter((c) => c.results).length} of ${cols.length + noBench.length} kinds of work, sorted by ${sorted}. `,
         families[sortKey] && top && top.p[cols.findIndex((c) => c.f.id === sortKey)].value !== null
           ? [el("b", {}, top.label), ` leads on ${sorted} at ${Math.round(top.p[cols.findIndex((c) => c.f.id === sortKey)].value * 100)}% of the best tracked score.`] : ""),
       el("p", { class: "sub" }, "Each cell: share of the best tracked score (100% = the best result we track), then how many of that kind's benchmarks the row has results on. A dash means no result, not a zero.")] : [
@@ -2216,7 +2221,9 @@
         state.cmpRadar ? el("th", { scope: "col" }, el("span", { class: "sr-only" }, "On the radar")) : null,
         th("name", sortButton("name", unit === "model" ? "Model" : "System")),
         th("size", sortButton("size", "Size")),
-        ...cols.map((c) => th(c.f.id, swatch(c.f.id), sortButton(c.f.id, c.f.name), " ", detailsButton(c.f))))),
+        ...cols.map((c) => c.results
+          ? th(c.f.id, swatch(c.f.id), sortButton(c.f.id, c.f.name), " ", detailsButton(c.f))
+          : el("th", { scope: "col", class: "off", "data-empty": c.f.id }, swatch(c.f.id), c.f.name, el("span", { class: "muted small-note" }, ` no results yet (${c.list.length} benchmark${c.list.length === 1 ? "" : "s"})`))))),
       el("tbody", {}, ...rows.map((x) => el("tr", { "data-key": x.k },
         state.cmpRadar ? el("td", {}, (() => {
           const box = el("input", { type: "checkbox", "aria-label": `Show ${x.label} on the radar` });
@@ -2237,7 +2244,8 @@
           if (v.parts.some((y) => y.r.reported_by === "self")) td.append(el("abbr", { class: "self", title: "includes a self-reported score" }, "*"));
           return td;
         }))))),
-      el("p", { class: "note" }, "* includes a score the model's maker reported about itself.")] : []));
+      el("p", { class: "note" }, "* includes a score the model's maker reported about itself."),
+      noBench.length ? el("p", { class: "note", id: "cmp-no-bench" }, `No benchmark tracked yet for: ${noBench.map((f) => f.name).join(", ")}.`) : null].filter(Boolean) : []));
 
     // optional radar: up to 4 rows, on the kinds of work that qualify as axes (D3a)
     if (charts.cmp) { charts.cmp.destroy(); delete charts.cmp; }
