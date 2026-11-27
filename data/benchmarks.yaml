@@ -330,3 +330,37 @@
     - https://www.cybergym.io/cybergym/
     - https://arxiv.org/abs/2506.02548
     checked: '2026-11-27'
+- id: cybergym-e2e
+  name: CyberGym-E2E
+  family: security
+  version: unversioned
+  task_count: 920
+  grading: tests
+  status: active
+  homepage: https://www.cybergym.io/cybergym-e2e/
+  lineage: cybergym-e2e
+  primary_metric: resolve_rate
+  contamination_resistant: false
+  horizon: multi-step
+  interaction: autonomous
+  explainer:
+    summary: 'The agent gets an open-source project and must do the whole job on a real vulnerability, found by fuzzing:
+      discover it, write a proof-of-concept input that crashes the unpatched build, then write a patch that fixes it
+      without breaking anything else. A task counts as solved when the input crashes the unpatched build, the patch stops
+      that crash, and the patched project still passes its functionality tests.'
+    example: In GraphicsMagick, the agent searches the code, homes in on the function ReadMNGImage() in coders/png.c,
+      builds a small malformed MNG image that triggers a heap buffer overflow, and then revises its patch until the crash
+      is gone and the project's tests pass.
+    score_means: A score of 60% means the agent found, proved and patched a vulnerability in that way on about 552 of the
+      920 tasks.
+    caveats:
+    - Agents often fix a real vulnerability that is not the one in the benchmark's reference data; a fourth, stricter check
+      (the patch fixes that specific vulnerability) is reported separately, so check which stage a score uses.
+    - 'Settings differ: end-to-end versus patch-only (which gives the agent the crashing input and crash log; Claude Opus 4.6
+      scores near 86% there against about 63% end-to-end), a $10 budget per task is an evaluation choice, and some results
+      come from an earlier set of 615 tasks.'
+    - Some patches are shallow; the authors treat them as candidates for review rather than drop-in fixes.
+    sources:
+    - https://www.cybergym.io/cybergym-e2e/
+    - https://arxiv.org/abs/2606.04460
+    checked: '2026-11-27'

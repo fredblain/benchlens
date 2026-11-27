@@ -10,6 +10,11 @@
 # MathArena Apex, Humanity's Last Exam, SimpleQA Verified, LAB-Bench FigQA, FinanceAgent,
 # AA-AnalystAgent, Multi-agent search (internal), and SpreadsheetBench (its pages describe
 # spreadsheet manipulation and never say the model writes code).
+#
+# Added 2026-11-27 (Fred): CyberGym-E2E (security; find, prove and patch a real vulnerability).
+# Considered and left out (Fred, 2026-11-27): ExploitGym (writing full exploits; run only under labs'
+# trusted-access programs; scored as a count of exploits, not a share) and CyberBinGym (compiled programs
+# without source code: reverse engineering rather than work on code). Both from https://www.cybergym.io/.
 
 - id: terminal-bench-2-0
   name: Terminal-Bench 2.0
