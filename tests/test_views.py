@@ -177,7 +177,7 @@ f.onload = () => {
     fitLikely: items("fit-likely"),
     fitOut: items("fit-excluded"), panelOut: items("r-excluded"),
     sentence: d.getElementById("fit-sentence").textContent,
-    run: d.getElementById("fit-run").value, ow: d.getElementById("r-ow").checked,
+    run: d.getElementById("fit-run").value,
   });
 };
 """
@@ -202,7 +202,7 @@ def test_fit_view_and_panel_agree(tmp_path):
         n = len(out["fit"]) + 0
         assert out["sentence"].split(" models fit")[0].split(" of ")[0].isdigit()
         if "run=own" in settings or "ow2=1" in settings:
-            assert out["run"] == "own" and out["ow"]  # the two controls stay in sync
+            assert out["run"] == "own"  # "open weights" means running it yourself
         assert n >= 0
 
 
@@ -573,7 +573,19 @@ def test_explore_index_reaches_every_section(tmp_path):
     without touching the state in the hash."""
     build(DATA, tmp_path / "site")
     out = drive(tmp_path / "site", tmp_path, TOC, "#v=1&view=explore&all=1")
-    assert len(out["sections"]) >= 12
+    # Filters (three steps) first, then the sections they narrow, Sources and Changelog last
+    # (Fred, 2026-11-27); "Who reported what" left Explore
+    assert out["sections"] == [
+        "filters",
+        "profiles",
+        "results",
+        "trends-s",
+        "cost",
+        "benchmarks",
+        "next-steps",
+        "sources",
+        "changelog",
+    ]
     assert out["links"] == out["sections"]  # same order as the page
     for id, j in out["jumps"].items():
         assert j["near"] and j["hashKept"] and j["shown"], id
@@ -634,7 +646,7 @@ f.onload = async () => {
     family: () => { for (const x of [...d.querySelectorAll("#families input")]) if (x.value !== "data-ml-science") d.querySelector(`#families input[value="${x.value}"]`).click(); },
     hideSelf: () => set("hide-self", true),
     openWeights: () => set("open-weights", true),
-    whoModel: () => { const s = d.getElementById("who-m"); set("who-m", [...s.options].find((o) => o.value !== s.value).value); },
+    region: () => set("r-region", "local"),
   };
   for (const [name, act] of Object.entries(actions)) {
     w.location.hash = "#v=1&view=explore"; await wait();
@@ -650,9 +662,8 @@ f.onload = async () => {
 
 @needs_browser
 def test_explore_systems_and_filters_narrow_every_score_section(tmp_path):
-    """Fred, 2026-11-27: Systems and Filters narrow every Explore section that shows
-    scores; Who reported what, Sources and Changelog never change with them, and the
-    fit panel follows only the self-reported filter (D2)."""
+    """Fred, 2026-11-27: the Filters (kinds of work and benchmarks, models, your setup)
+    narrow every Explore section that shows scores; Sources and Changelog never change."""
     build(DATA, tmp_path / "site")
     out = drive(tmp_path / "site", tmp_path, IMPACT)
     assert not out["errors"]
@@ -660,13 +671,13 @@ def test_explore_systems_and_filters_narrow_every_score_section(tmp_path):
     scores = {"profiles", "results", "trends-s", "cost", "benchmarks"}
     assert impact["preset"] >= scores | {"next-steps"}
     assert impact["openWeights"] >= scores | {"next-steps"}
+    assert impact["region"] >= scores | {
+        "next-steps"
+    }  # a failed requirement leaves the page
     assert impact["family"] >= scores  # cost: its quality basis is filtered out
     assert impact["hideSelf"] >= scores
-    for name in ("preset", "family", "openWeights", "hideSelf"):
-        assert not impact[name] & {"who", "sources", "changelog"}, name
-        if name != "hideSelf":
-            assert "requirements" not in impact[name], name
-    assert impact["whoModel"] == {"who"}  # its own picker changes only itself
+    for name, changed in impact.items():
+        assert not changed & {"sources", "changelog"}, name
 
 
 FIND = """
@@ -675,13 +686,15 @@ f.onload = async () => {
   const d = f.contentDocument, w = f.contentWindow, out = {};
   const listed = () => [...d.querySelectorAll("#models input")].map((i) => i.value);
   const ticked = () => [...d.querySelectorAll("#models input:checked")].map((i) => i.value).sort();
-  out.order = [...d.querySelectorAll("#view-explore section[id]")].map((s) => s.id).slice(0, 2);
+  out.order = [...d.querySelectorAll("#view-explore section[id]")].map((s) => s.id).slice(0, 1);
+  out.inFilters = !!d.querySelector("#filters #systems") && !!d.querySelector("#filters #requirements");
   out.all = listed(); out.ticked = ticked(); out.hash = w.location.hash;
   const box = d.getElementById("model-find");
   box.value = "qwen"; box.dispatchEvent(new Event("input"));
   out.found = listed(); out.foundTicked = ticked(); out.hashAfter = w.location.hash;
   out.count = d.getElementById("models-count").textContent;
-  out.numbered = getComputedStyle(d.querySelector("#systems h2"), "::before").content;
+  out.numbered = getComputedStyle(d.querySelector("#systems h3"), "::before").content;
+  out.title = d.querySelector("#systems h3").textContent;
   document.getElementById("out").textContent = JSON.stringify(out);
 };
 """
@@ -689,18 +702,18 @@ f.onload = async () => {
 
 @needs_browser
 def test_systems_lists_every_model_and_search_only_narrows_the_list(tmp_path):
-    """Fred, 2026-11-27: Filters above Systems; Systems lists every model (watchlist
-    first) with a search box that never changes the selection or the link; no numbers."""
+    """Fred, 2026-11-27: one Filters section first (kinds of work, models, your setup);
+    the models list shows every model, all ticked by default, with a search box that never
+    changes the selection or the link; no numbers."""
     build(DATA, tmp_path / "site")
     out = drive(tmp_path / "site", tmp_path, FIND, "#v=1&view=explore")
-    assert out["order"] == ["filters", "systems"]
+    assert out["order"] == ["filters"] and out["inFilters"]
     assert sorted(out["all"]) == sorted(m.id for m in DATA["models"])
-    watch = DATA["watchlist"].presets[DATA["watchlist"].default_preset].models
-    assert set(out["ticked"]) == set(watch)
+    assert sorted(out["ticked"]) == sorted(m.id for m in DATA["models"])
     assert out["found"] and all("qwen" in m for m in out["found"])
     assert out["hashAfter"] == out["hash"]  # a display aid, not state
-    assert out["count"].startswith(f"{len(watch)} of {len(DATA['models'])} selected")
-    assert out["numbered"] in ("none", "normal", "")
+    assert out["count"].startswith(f"all of {len(DATA['models'])} selected")
+    assert out["numbered"] in ("none", "normal", "") and not out["title"][0].isdigit()
 
 
 PROFILE_ROWS = """
@@ -731,10 +744,10 @@ def test_profiles_table_lists_every_selected_model_and_follows_filters(tmp_path)
     with results on 2+ kinds of work (Fred, 2026-11-27), and filters still apply."""
     build(DATA, tmp_path / "site")
     out = drive(tmp_path / "site", tmp_path, PROFILE_ROWS, "#v=1&view=explore")
-    watch = DATA["watchlist"].presets[DATA["watchlist"].default_preset].models
+    scored = set(reference_shares())  # every model is selected by default (2026-11-27)
     multi = multi_family_models()
-    assert {k[6:] for k in out["base"]["rows"]} == set(watch)
-    assert {k[6:] for k in out["base"]["pool"]} == set(watch) & multi
+    assert {k[6:] for k in out["base"]["rows"]} == scored
+    assert {k[6:] for k in out["base"]["pool"]} == multi
     assert set(out["base"]["radar"]) <= set(out["base"]["pool"])
     assert len(out["base"]["radar"]) == min(4, len(out["base"]["pool"]))
     open_ids = {m.id for m in DATA["models"] if m.open_weights}
@@ -783,8 +796,9 @@ def test_families_ticked_by_default_and_radar_axes_follow_them(tmp_path):
     assert "fam=" in out["hash1"] and "feature-evolution" not in out["hash1"]
     assert fams["feature-evolution"].name not in out["axes1"]
     assert len(out["last"]) == 1 and out["last"][0][1]  # the last ticked family stays
-    watch = set(DATA["watchlist"].presets[DATA["watchlist"].default_preset].models)
-    mine = {r.benchmark_id for r in DATA["results"] if r.model_id in watch}
+    mine = {
+        r.benchmark_id for r in DATA["results"]
+    }  # every model is selected by default
     assert set(out["dir"]) == mine
     assert set(out["dirOthers"]) == {b.id for b in DATA["benchmarks"]} - mine
 

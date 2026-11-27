@@ -57,8 +57,8 @@
     costTab: "tier", // P7b.5: the cost chart shown, "tier" (by access) or "task" (by cost per task)
     preset: watch.default_preset,
     models: new Set(watch.presets[watch.default_preset].models),
-    showAll: false,
-    sort: { key: "benchmark", dir: 1 }, // P4.4
+    showAll: true, // Explore starts with every model (Fred, 2026-11-27)
+    sort: { key: "date", dir: 1 }, // P4.4; newest first by default (Fred, 2026-11-27)
     text: "",
     canonicalOnly: false,
     theme: "", // "" = follow the system setting
@@ -106,7 +106,7 @@
     const put = (k, v) => out.push(`${k}=${encodeURIComponent(v).replace(/%2C/g, ",").replace(/%3A/g, ":")}`);
     if (s.preset !== d.preset) put("p", s.preset);
     if (!sameSet(s.models, new Set(watch.presets[s.preset].models))) put("m", list(s.models));
-    if (s.showAll) put("all", "1");
+    if (!s.showAll) put("all", "0");
     if (f.families.size) put("fam", list(f.families));
     if (f.hideSelf) put("self", "0");
     if (f.openWeights) put("ow", "1");
@@ -199,7 +199,8 @@
       s.models = new Set();
       for (const id of split(q.get("m"))) (models[id] ? s.models.add(id) : dropped.model.push(id));
     }
-    s.showAll = q.get("all") === "1";
+    // every model unless the link says otherwise; older links that name models or a preset keep their selection
+    s.showAll = q.has("all") ? q.get("all") === "1" : !(q.has("m") || q.has("p"));
     for (const id of split(q.get("fam"))) (families[id] ? f.families.add(id) : dropped.family.push(id));
     f.hideSelf = q.get("self") === "0";
     f.openWeights = q.get("ow") === "1";
@@ -377,9 +378,12 @@
     return r.scaffold_id === "unspecified" ? "harness not stated" : scaffolds[r.scaffold_id].name;
   }
 
-  // Explore's rule (Fred, 2026-11-27): Systems and Filters narrow every section that shows scores.
-  // A model is in the pool when it is selected and passes the open-weights filter.
-  const inPool = (id) => (state.showAll || state.models.has(id)) && (!state.filters.openWeights || models[id].open_weights);
+  // Explore's rule (Fred, 2026-11-27): the Filters (kinds of work and benchmarks, models, your
+  // setup) narrow every section below them. A model is in the pool when it is selected, passes
+  // the open-weights filter and fails no requirement (one that could not be checked stays).
+  let fitOut = null; // ids failing a requirement; recomputed on every render
+  const fitExcluded = (id) => (fitOut || (fitOut = new Set(data.models.filter((m) => checks(m, state.req).some((x) => x.fail)).map((m) => m.id)))).has(id);
+  const inPool = (id) => (state.showAll || state.models.has(id)) && (!state.filters.openWeights || models[id].open_weights) && !fitExcluded(id);
 
   function visibleResults() {
     const f = state.filters;
@@ -614,7 +618,6 @@
 
   function renderRequirements() {
     const r = state.req;
-    $("r-ow").checked = r.openWeights;
     for (const [id, key] of [["r-lic", "licence"], ["r-use", "use"], ["r-region", "region"], ["r-ctx", "context"]]) $(id).value = r[key];
     for (const [id, key] of [["r-act", "maxActive"], ["r-budget", "budget"], ["r-after", "after"], ["r-mem", "memory"]]) {
       if ($(id).value !== r[key]) $(id).value = r[key];
@@ -638,16 +641,16 @@
 
     const { groups, res, label } = fitGroups(r);
     const out = [];
-    const use = el("button", { type: "button", id: "r-use-selection" }, "Use as selection");
-    use.addEventListener("click", () => update((s) => {
-      s.models = new Set(res.ranked.map((x) => x.m.id));
-      s.showAll = false;
-    }));
-    out.push(el("p", { class: "count", id: "r-summary" },
-      `${groups.ok.length} of ${data.models.length} models meet every requirement; ${res.ranked.length} ranked on ${res.shared.length} shared benchmark${res.shared.length === 1 ? "" : "s"} (${label}, ${res.scope.length} in scope). `,
-      res.ranked.length ? use : null));
+    const active = groups.excluded.length + groups.unknown.length > 0;
+    out.push(el("p", { class: "count", id: "r-summary" }, ...(active ? [
+      el("b", {}, `${groups.ok.length + groups.unknown.length} of ${data.models.length} models stay`),
+      `: ${groups.ok.length} meet every requirement, ${groups.unknown.length} could not be checked (kept, listed below); `,
+      el("b", {}, `${groups.excluded.length} excluded`), " from every section below."]
+      : [`Every model meets your requirements (${data.models.length} of ${data.models.length} stay). Set one above to narrow the page.`])));
+    const ranked = [];
     if (res.ranked.length) {
-      out.push(el("table", { class: "req", id: "r-ranked" },
+      ranked.push(el("p", { class: "muted" }, `${res.ranked.length} ranked on ${res.shared.length} shared benchmark${res.shared.length === 1 ? "" : "s"} (${label}, ${res.scope.length} in scope).`));
+      ranked.push(el("table", { class: "req", id: "r-ranked" },
         el("thead", {}, el("tr", {}, ...["#", "Model", "Size", "Best reported system", "Score", "Coverage", ...(r.memory !== "" ? ["Memory"] : []), ...(r.budget !== "" ? ["Cost"] : [])].map((h) => el("th", { scope: "col" }, h)))),
         el("tbody", {}, ...res.ranked.map((x, i) => {
           const e = r.memory !== "" ? memoryEstimate(x.m, r.quant, Number(r.context)) : null;
@@ -662,16 +665,18 @@
             ...(r.memory !== "" ? [el("td", { class: "nowrap" }, e ? `${e.gb} GB${e.kind === "stated" ? " (stated)" : " (estimate)"}` : "—")] : []),
             ...(r.budget !== "" ? [el("td", { class: "nowrap" }, costNote(x.m, r))] : []));
         }))));
-      out.push(el("p", { class: "note" }, "Score: the mean, over the shared benchmarks, of each score as a share of the best tracked score on that benchmark (D5). Hover a score for the raw numbers." +
+      ranked.push(el("p", { class: "note" }, "Score: the mean, over the shared benchmarks, of each score as a share of the best tracked score on that benchmark (D5). Hover a score for the raw numbers." +
         (r.memory !== "" ? " Quantised local runs may score below the published full-precision results." : "")));
     }
     const list = (title, id, items) => items.length ? el("div", { class: "req-group", id },
       el("h3", {}, `${title} (${items.length})`),
       el("ul", { class: "plain" }, ...items.map((x) => el("li", {}, el("b", {}, x.m.name), x.why ? `: ${x.why.join("; ")}` : "")))) : null;
-    out.push(list("Not ranked: no results in this scope", "r-none", res.none.map((m) => ({ m, why: null }))));
-    out.push(list("Not ranked: no benchmark shared with the others", "r-thin", res.thin.map((m) => ({ m, why: null }))));
-    out.push(list("Could not check", "r-unknown", groups.unknown));
+    out.push(list("Could not check (kept)", "r-unknown", groups.unknown));
     out.push(list("Excluded", "r-excluded", groups.excluded));
+    ranked.push(list("Not ranked: no results in this scope", "r-none", res.none.map((m) => ({ m, why: null }))));
+    ranked.push(list("Not ranked: no benchmark shared with the others", "r-thin", res.thin.map((m) => ({ m, why: null }))));
+    out.push(el("details", { class: "how", id: "r-rank-details" }, el("summary", {}, "Rank the models that stay"),
+      ...ranked.filter(Boolean)));
     $("req-out").replaceChildren(...out.filter(Boolean));
   }
   function best(b) {
@@ -1087,6 +1092,7 @@
     const keys = radarSystems([...axes, ...off.filter((x) => x.list.length)]);
     const profs = qualityProfiles(keys);
     const withData = QUALITIES.filter((_, j) => profs.some((p) => p[j].value !== null)).length;
+    $("qual-wrap").hidden = withData === 0; // nothing measured yet for these models: hide it (Fred, 2026-11-27)
     if (charts.qual) { charts.qual.destroy(); delete charts.qual; }
     const box = $("qual-box");
     const cell = (p) => (p.value === null ? el("td", {}, el("span", { class: "muted" }, `— · 0/${p.m}`))
@@ -1752,10 +1758,10 @@
 
   function conflictNote(r) {
     if (r.conflict_gap === null || r.conflict_gap === undefined) return null;
-    const see = el("button", { type: "button", class: "link" }, "see who reported what");
+    const see = el("button", { type: "button", class: "link" }, "why the numbers differ");
     see.addEventListener("click", () => {
       update((s) => { s.db = r.benchmark_id; s.dm = r.model_id; });
-      $("who").scrollIntoView({ block: "start" });
+      go("disagree");
     });
     if (r.canonical) return el("span", { class: "note" }, `other sources differ by up to ${r.conflict_gap}; `, see);
     const best = data.results.find((o) => o.canonical && o.latest && sameSetting({ ...o, source_url: null }, { ...r, source_url: null }));
@@ -2583,6 +2589,7 @@
   $("why-b").addEventListener("change", (e) => update((s) => (s.db = e.target.value)));
 
   function render() {
+    fitOut = null;
     renderViews();
     renderDisagree();
     renderCostView();
@@ -2596,7 +2603,6 @@
     renderProfiles();
     renderRequirements();
     renderResults();
-    renderWho();
     renderTrends();
     renderCost();
     renderNext();
@@ -2611,6 +2617,7 @@
     update((s) => {
       s.preset = e.target.value;
       s.models = new Set(watch.presets[s.preset].models);
+      s.showAll = false; // a preset is a choice of models: it replaces "All models"
     })
   );
   $("model-find").addEventListener("input", (e) => { modelFind = e.target.value; renderSystems(); });
@@ -2646,8 +2653,6 @@
     else fallback();
   });
   window.addEventListener("hashchange", applyHash);
-  $("who-b").addEventListener("change", (e) => update((s) => { s.db = e.target.value; s.dm = ""; }));
-  $("who-m").addEventListener("change", (e) => update((s) => { s.dm = e.target.value; }));
   $("cq").addEventListener("change", (e) => update((s) => (s.cq = e.target.value)));
   $("drill-family").addEventListener("change", (e) => update((s) => (s.fd = e.target.value)));
   $("hm").addEventListener("change", (e) => update((s) => { s.hm = e.target.value; s.hs = []; }));
@@ -2659,10 +2664,6 @@
     ["r-act", "maxActive", "input"], ["r-budget", "budget", "input"], ["r-mem", "memory", "input"],
   ];
   // "Open weights" and "How will you run it?" (P7b.3) are one setting seen from two places
-  $("r-ow").addEventListener("change", (e) => update((s) => {
-    s.req.openWeights = e.target.checked;
-    s.req.run = e.target.checked ? "own" : s.req.run === "own" ? "either" : s.req.run;
-  }));
   $("fit-run").addEventListener("change", (e) => update((s) => {
     s.req.run = e.target.value;
     s.req.openWeights = e.target.value === "own";

@@ -62,7 +62,7 @@ f.onload = () => {
       model: li.querySelector(".m").textContent, score: parseFloat(li.querySelector(".val").textContent),
     })),
   }));
-  toggle("#show-all");
+  if (!d.getElementById("show-all").checked) toggle("#show-all"); // every model (the default since 2026-11-27)
   out.all = rows();
   out.cards = cards();
   header("Score").click(); out.scoreDown = rows();
@@ -125,10 +125,9 @@ def test_every_section_renders_from_data(tmp_path):
     summary = re.search(r'id="summary">(.*?)</p>', dom).group(1)
     assert "Data as of <b>" in summary
     assert f"{len(DATA['results'])} results" in summary
-    preset = DATA["watchlist"].presets[DATA["watchlist"].default_preset].models
-    expected = sum(1 for r in DATA["results"] if r.model_id in preset)
+    # Explore starts with every model (Fred, 2026-11-27): every latest result is a row
     body = dom.split('id="results-body"')[1].split("</table>")[0]
-    assert body.count("<tr>") - 1 == expected  # minus the header row
+    assert body.count("<tr>") - 1 == len(latest_rows())  # minus the header row
     assert dom.count('class="entry') == len(
         DATA["benchmarks"]
     )  # older versions are "entry retired"
@@ -330,6 +329,7 @@ function ACT(d) {
     if (x.type === "checkbox") x.checked = value; else x.value = value;
     x.dispatchEvent(new Event(x.type === "text" || x.type === "search" ? "input" : "change"));
   };
+  change("#show-all", false); // every model is the default (2026-11-27); pick a preset instead
   change("#preset", "teaching");
   change('#models input[value="minimax-m2-5"]', false);
   for (const x of d.querySelectorAll("#families input")) if (x.value !== "issue-resolution") change(`#families input[value="${x.value}"]`, false);
@@ -354,6 +354,7 @@ def test_copied_hash_reproduces_the_view(tmp_path):
     for part in (
         "p=teaching",
         "m=",
+        "all=0",
         "fam=issue-resolution",
         "self=0",
         "q=opus",
@@ -382,9 +383,8 @@ def test_empty_hash_gives_the_default_view(tmp_path):
     out = drive(tmp_path / "site", tmp_path, VIEW)
     watch = DATA["watchlist"]
     assert out["start"]["preset"] == watch.default_preset
-    assert sorted(out["start"]["models"]) == sorted(
-        watch.presets[watch.default_preset].models
-    )
+    # every model is selected by default (Fred, 2026-11-27)
+    assert sorted(out["start"]["models"]) == sorted(m.id for m in DATA["models"])
     assert out["start"]["note"] == ""
     assert out["hash"] == ""
 
@@ -453,32 +453,30 @@ function ACT(d) {
     if (x.type === "checkbox") x.checked = value; else x.value = value;
     x.dispatchEvent(new Event(ev || "change"));
   };
-  change("#r-ow", true);
   change("#r-lic", "permissive");
   change("#r-mem", "16", "input");
   change("#r-ctx", "8000");
   change("#r-rank", "mean");
-  d.getElementById("r-use-selection").click();
 }
 """
 
 
 @needs_browser
 def test_requirements_round_trip_through_the_hash(tmp_path):
+    """The setup step is a filter (Fred, 2026-11-27): a model that fails a requirement
+    leaves the sections below; the settings survive a copied link."""
     data, _, _ = synthetic()
     build(data, tmp_path / "site")
     out = drive(tmp_path / "site", tmp_path, ACT_REQ + VIEW)
-    for part in (
-        "ow2=1",
-        "lic=permissive",
-        "mem=16",
-        "ctx=8000",
-        "rank=mean",
-        "m=tiny-14b",
-    ):
+    for part in ("lic=permissive", "mem=16", "ctx=8000", "rank=mean"):
         assert part in out["hash"], part
-    assert out["before"]["models"] == ["tiny-14b"]  # "Use as selection"
     assert out["after"] == out["before"]
+    shown = " ".join(out["before"]["rows"])
+    assert "Tiny 14B" in shown
+    assert (
+        "Big 70B" not in shown and "Closed X" not in shown
+    )  # excluded: too big, proprietary
+    assert "excluded" in out["before"]["req"]
 
 
 # P4.8: next steps for every model (D15).
@@ -740,78 +738,8 @@ def test_same_model_choice_round_trips_through_the_hash(tmp_path):
     assert sorted(again["checked"]) == sorted(out["checkedAfter"])
 
 
-# P5.3: who reported what (D1, D2, D17).
-WHO = """
-const f = document.getElementById("f");
-f.onload = () => {
-  const d = f.contentDocument;
-  const rows = [...d.querySelectorAll("#who-table tbody tr:not(.earlier-h)")].map((tr) =>
-    [...tr.children].map((c) => c.textContent.trim()));
-  document.getElementById("out").textContent = JSON.stringify({
-    b: d.getElementById("who-b").value, m: d.getElementById("who-m").value,
-    summary: d.getElementById("who-summary").textContent, rows,
-    groups: d.getElementById("who-groups") ? d.getElementById("who-groups").textContent : "",
-    body: d.getElementById("who-body").textContent,
-  });
-};
-"""
-
-
-@needs_browser
-def test_who_reported_what_shows_board_and_vendor(tmp_path):
-    build(DATA, tmp_path / "site")
-    out = drive(
-        tmp_path / "site",
-        tmp_path,
-        WHO,
-        "#v=1&db=swe-bench-verified&dm=claude-opus-4-5",
-    )
-    assert (out["b"], out["m"]) == ("swe-bench-verified", "claude-opus-4-5")
-    by_score = {r[1].split()[0]: r for r in out["rows"]}
-    vendor, board = by_score["80.9"], by_score["76.8"]
-    assert vendor[2:6] == [
-        "self-reported",
-        "model card",
-        "harness not stated",
-        "no thinking",
-    ]
-    assert vendor[7] == "2025-11-24" and vendor[8] == "anthropic.com"
-    assert board[2:6] == [
-        "benchmark maintainer",
-        "leaderboard",
-        "mini-SWE-agent 2.x",
-        "high",
-    ]
-    assert board[8] == "swebench.com"
-    assert "different systems (D1)" in out["body"]
-    assert "null" not in out["body"]
-
-
-@needs_browser
-def test_who_reported_what_brackets_the_same_system(tmp_path):
-    board = next(
-        r for r in DATA["results"]
-        if r.benchmark_id == "swe-bench-verified" and r.model_id == "claude-opus-4-5" and r.effort == "high"
-    )  # fmt: skip
-    vendor = Result.model_validate(
-        {**board.model_dump(), "score": board.score + 1.5, "reported_by": "self",
-         "source_type": "blog", "source_url": "https://example.org/launch"}
-    )  # fmt: skip
-    build({**DATA, "results": [*DATA["results"], vendor]}, tmp_path / "site")
-    out = drive(
-        tmp_path / "site",
-        tmp_path,
-        WHO,
-        "#v=1&db=swe-bench-verified&dm=claude-opus-4-5",
-    )
-    lettered = [r for r in out["rows"] if r[0] == "A"]
-    assert len(lettered) == 2  # the board row and the vendor row are one system
-    assert any(
-        "canonical" in r[2] and r[2].startswith("benchmark maintainer")
-        for r in lettered
-    )  # D17
-    assert "Same system from 2 sources: they differ by 1.5 points" in out["groups"]
-    assert "the canonical row is swebench.com" in out["groups"]
+# P5.3 (who reported what) was removed from Explore (Fred, 2026-11-27); the
+# "Why do the numbers disagree?" view covers it (tests/test_views.py).
 
 
 # P5.4: trends, best score so far by report date (D4).
