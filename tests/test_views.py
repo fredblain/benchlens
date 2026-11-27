@@ -645,3 +645,37 @@ def test_explore_systems_and_filters_narrow_every_score_section(tmp_path):
         if name != "hideSelf":
             assert "requirements" not in impact[name], name
     assert impact["whoModel"] == {"who"}  # its own picker changes only itself
+
+
+FIND = """
+const f = document.getElementById("f");
+f.onload = async () => {
+  const d = f.contentDocument, w = f.contentWindow, out = {};
+  const listed = () => [...d.querySelectorAll("#models input")].map((i) => i.value);
+  const ticked = () => [...d.querySelectorAll("#models input:checked")].map((i) => i.value).sort();
+  out.order = [...d.querySelectorAll("#view-explore section[id]")].map((s) => s.id).slice(0, 2);
+  out.all = listed(); out.ticked = ticked(); out.hash = w.location.hash;
+  const box = d.getElementById("model-find");
+  box.value = "qwen"; box.dispatchEvent(new Event("input"));
+  out.found = listed(); out.foundTicked = ticked(); out.hashAfter = w.location.hash;
+  out.count = d.getElementById("models-count").textContent;
+  out.numbered = getComputedStyle(d.querySelector("#systems h2"), "::before").content;
+  document.getElementById("out").textContent = JSON.stringify(out);
+};
+"""
+
+
+@needs_browser
+def test_systems_lists_every_model_and_search_only_narrows_the_list(tmp_path):
+    """Fred, 2026-11-27: Filters above Systems; Systems lists every model (watchlist
+    first) with a search box that never changes the selection or the link; no numbers."""
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, FIND, "#v=1&view=explore")
+    assert out["order"] == ["filters", "systems"]
+    assert sorted(out["all"]) == sorted(m.id for m in DATA["models"])
+    watch = DATA["watchlist"].presets[DATA["watchlist"].default_preset].models
+    assert set(out["ticked"]) == set(watch)
+    assert out["found"] and all("qwen" in m for m in out["found"])
+    assert out["hashAfter"] == out["hash"]  # a display aid, not state
+    assert out["count"].startswith(f"{len(watch)} of {len(DATA['models'])} selected")
+    assert out["numbered"] in ("none", "normal", "")

@@ -1507,6 +1507,7 @@
     );
   }
 
+  let modelFind = ""; // the Systems search box: a display aid, not part of the shared state or the link
   function renderSystems() {
     const select = $("preset");
     if (!select.options.length) {
@@ -1515,10 +1516,15 @@
     select.value = state.preset;
     $("preset-note").textContent = watch.presets[state.preset].description || "";
     $("show-all").checked = state.showAll;
-    // the watchlist and presets, plus anything selected from elsewhere (e.g. the requirements panel)
-    const shown = [...new Set([...watch.models, ...Object.values(watch.presets).flatMap((p) => p.models), ...state.models])];
-    const list = state.showAll ? data.models.map((m) => m.id) : shown;
-    $("models").replaceChildren(
+    // every model: the watchlist and presets first (in their order), then the rest A to Z; the
+    // search box only narrows what is listed, never the selection
+    const first = [...new Set([...watch.models, ...Object.values(watch.presets).flatMap((p) => p.models)])].filter((id) => models[id]);
+    const rest = data.models.map((m) => m.id).filter((id) => !first.includes(id)).sort((a, b) => models[a].name.localeCompare(models[b].name));
+    const needle = modelFind.trim().toLowerCase();
+    const list = [...first, ...rest].filter((id) => !needle || `${models[id].name} ${models[id].provider || ""} ${id}`.toLowerCase().includes(needle));
+    const picked = state.showAll ? data.models.length : data.models.filter((m) => state.models.has(m.id)).length;
+    $("models-count").textContent = `${state.showAll ? "all" : picked} of ${data.models.length} selected${needle ? `; ${list.length} match “${modelFind.trim()}”` : ""}`;
+    $("models").replaceChildren(...(list.length ? [] : [el("p", { class: "empty" }, "No model matches.")]),
       ...list.map((id) => {
         const box = el("input", { type: "checkbox", value: id });
         box.checked = state.showAll || state.models.has(id);
@@ -2417,6 +2423,7 @@
       s.models = new Set(watch.presets[s.preset].models);
     })
   );
+  $("model-find").addEventListener("input", (e) => { modelFind = e.target.value; renderSystems(); });
   $("show-all").addEventListener("change", (e) => update((s) => (s.showAll = e.target.checked)));
   $("text").addEventListener("input", (e) => update((s) => (s.text = e.target.value)));
   $("canonical-only").addEventListener("change", (e) => update((s) => (s.canonicalOnly = e.target.checked)));

@@ -380,18 +380,11 @@ nav.toc li a { font-weight: 600; }
 select { max-width: 100%; min-width: 0; }
 label:has(> select) { display: inline-flex; align-items: baseline; gap: 0.3rem; max-width: 100%; min-width: 0; }
 /* Explore: sections as numbered cards, matching the numbered index */
-#view-explore { counter-reset: sec; }
-nav.toc ol { margin: 0.25rem 0 0; padding-left: 1.6rem; columns: 2 22rem; column-gap: 2rem; }
-nav.toc ol li::marker { color: var(--bar); font-weight: 650; }
 #view-explore section[id] { position: relative; border: 1px solid var(--grid); border-top: 3px solid var(--bar); border-radius: 6px;
   padding: 1.1rem 1.5rem 1.5rem; margin: 1.75rem 0; background: var(--card);
   --surface: var(--card-surface); /* table heads, menus and answer boxes stay distinct on the card */ scroll-margin-top: 0.75rem; }
-#view-explore .panel { margin-top: 0; }
-#view-explore .panel > section[id] { margin: 0; }
 #view-explore section[id] > h2 { display: flex; align-items: center; gap: 0.65rem; font-size: 1.35rem; margin: 0 0 0.75rem; padding-right: 5rem;
   padding-bottom: 0.6rem; border-bottom: 1px solid var(--grid); }
-#view-explore section[id] > h2::before { counter-increment: sec; content: counter(sec); flex: none; display: inline-grid; place-items: center;
-  width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--bar); color: var(--bg); font-size: 0.9rem; font-weight: 700; }
 #view-explore section[id] > h2 + p.lead { margin-top: 0; }
 #view-explore section[id] h3 { font-size: 1.05rem; margin: 2rem 0 0.5rem; padding-left: 0.65rem; border-left: 3px solid var(--grid); }
 a.to-index { position: absolute; top: 1.25rem; right: 1.5rem; font-size: 0.8rem; color: var(--muted); text-decoration: none; }
@@ -409,3 +402,9 @@ button.chip[aria-pressed="true"] .chip-desc { color: var(--bg); opacity: 0.9; }
 /* Explore: what each card follows (Fred, 2026-11-27) */
 p.follows { margin: -0.35rem 0 0.75rem; font-size: 0.8rem; color: var(--muted); }
 p.follows::before { content: "↳ "; color: var(--bar); }
+/* Systems below Filters, full width: the model list grows in columns and scrolls (Fred, 2026-11-27) */
+#models { display: block; columns: 15rem; column-gap: 1.5rem; max-height: 24rem; overflow-y: auto; padding-right: 0.5rem; }
+#models label { display: block; break-inside: avoid; padding: 0.12rem 0 0.12rem 1.4rem; text-indent: -1.4rem; }
+#models label input { margin: 0 0.4rem 0 0; vertical-align: -0.1em; }
+.models-tools { align-items: center; gap: 0.5rem 1.25rem; }
+#model-find { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--grid); border-radius: 3px; padding: 0.2rem 0.4rem; width: 14rem; max-width: 100%; }
