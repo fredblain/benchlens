@@ -129,7 +129,9 @@ def test_every_section_renders_from_data(tmp_path):
     expected = sum(1 for r in DATA["results"] if r.model_id in preset)
     body = dom.split('id="results-body"')[1].split("</table>")[0]
     assert body.count("<tr>") - 1 == expected  # minus the header row
-    assert dom.count('class="entry"') == len(DATA["benchmarks"])
+    assert dom.count('class="entry') == len(
+        DATA["benchmarks"]
+    )  # older versions are "entry retired"
     sources = dom.split('id="source-list"')[1].split("</ul>")[0]
     assert sources.count("<li>") == len(DATA["sources"])
     changes = dom.split('id="changes"')[1].split("</section>")[0]
@@ -425,7 +427,14 @@ def test_requirements_rank_open_permissive_models_that_fit(tmp_path):
     assert row[2] == f"{tiny.params_total:g}B"  # size column
     scaffold = next(s.name for s in DATA["scaffolds"] if s.id == board.scaffold_id)
     assert scaffold in row[3]  # the best system names its scaffold
-    assert row[5] == "1/2 benchmarks"  # coverage of the issue-resolution family
+    in_family = [
+        b
+        for b in DATA["benchmarks"]
+        if b.family == "issue-resolution"
+        and b.status == "active"
+        and not any(n.successor_of == b.id for n in DATA["benchmarks"])
+    ]
+    assert row[5] == f"1/{len(in_family)} benchmarks"  # coverage of the family
     assert (
         row[6] == f"{estimate(tiny, '4-bit', 32_000).gb} GB (estimate)"
     )  # page = Python
@@ -580,17 +589,23 @@ def radar_data():
 
 @needs_browser
 def test_radar_shows_different_shapes_and_gaps(tmp_path):
-    build(radar_data(), tmp_path / "site")
+    data = radar_data()
+    build(data, tmp_path / "site")
     out = drive(tmp_path / "site", tmp_path, RADAR, "#v=1&m=sys-a,sys-b&lv=system")
     radar = out["radar"]
     flat = [" ".join(x) if isinstance(x, list) else x for x in radar["labels"]]
+    replaced = {b.successor_of for b in data["benchmarks"] if b.successor_of}
+    with_bench = {
+        b.family
+        for b in data["benchmarks"]
+        if b.status == "active" and b.id not in replaced
+    }
     assert flat == [  # one active benchmark makes an axis (Fred, 2026-11-26)
-        "Issue resolution",
-        "Feature work and evolution",
-        "Build from a specification",
-        "Terminal and environment",
-        "Data, ML and scientific code",
+        f.name
+        for f in sorted(data["families"], key=lambda f: f.axis_order)
+        if f.on_radar is not False and f.id in with_bench
     ]
+    assert "Issue resolution" in flat and "Data, ML and scientific code" in flat
     series = {s["key"].split("~")[0]: s for s in radar["series"]}
     a, b = series["sys-a"]["data"], series["sys-b"]["data"]
     assert a[3] is not None and a[2] is None  # A has no build result: a gap, not a zero
@@ -601,7 +616,14 @@ def test_radar_shows_different_shapes_and_gaps(tmp_path):
     rows = {r[0].strip(): r for r in out["table"]}
     a_row = next(v for k, v in rows.items() if k.startswith("System A"))
     assert a_row[3].startswith("— · 0/2")
-    assert a_row[1].startswith(f"{round(a[0])}% · 2/2")
+    issue_n = len(
+        [
+            b
+            for b in data["benchmarks"]
+            if b.family == "issue-resolution" and b.id not in replaced
+        ]
+    )
+    assert a_row[1].startswith(f"{round(a[0])}% · 2/{issue_n}")
 
 
 @needs_browser
@@ -881,7 +903,9 @@ def test_page_is_usable_with_charts_hidden(tmp_path):
         "System A" in out["radarSummary"]
         and "strongest on issue resolution" in out["radarSummary"]
     )
-    assert re.search(r"\d+% · 2/2", out["radarTable"])  # the radar's numbers as text
+    assert re.search(
+        r"\d+% · \d+/\d+", out["radarTable"]
+    )  # the radar's numbers as text
     assert out["trends"] and all(t["open"] for t in out["trends"])
     assert all(t["summary"].startswith("Best score") for t in out["trends"])
     assert all(
@@ -944,8 +968,7 @@ def test_each_family_heading_opens_its_benchmarks(tmp_path):
         assert f"fd={fam.id}" in view["hash"]
     issue = out["opened"]["Issue resolution"]
     assert {r["bench"].split(" resolve")[0] for r in issue["rows"]} == {
-        "SWE-Bench Pro",
-        "SWE-bench Verified",
+        b.name for b in DATA["benchmarks"] if b.family == "issue-resolution"
     }
     assert any(
         c.strip() not in ("—", "") for r in issue["rows"] for c in r["cells"]

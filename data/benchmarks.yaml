@@ -71,6 +71,7 @@
   contamination_resistant: false
   horizon: multi-step
   interaction: autonomous
+  successor_of: terminal-bench-2-0
   explainer:
     summary: The agent works in a terminal inside a container and must complete a practical task, such as building software,
       configuring a system or producing a file; a separate checker then verifies the result. Some tasks need a GPU, and each
@@ -184,3 +185,148 @@
     - https://github.com/openai/mle-bench
     - https://arxiv.org/abs/2410.07095
     checked: '2026-11-26'
+- id: terminal-bench-2-0
+  name: Terminal-Bench 2.0
+  family: terminal-environment
+  version: '2.0'
+  task_count: 89
+  grading: tests
+  status: active
+  homepage: https://www.tbench.ai/leaderboard/terminal-bench/2.0
+  lineage: terminal-bench
+  primary_metric: resolve_rate
+  aliases:
+  - Terminal-Bench 2.0 2.0
+  contamination_resistant: false
+  horizon: multi-step
+  interaction: autonomous
+  explainer:
+    summary: The agent works in a terminal inside a container and must complete a task described in an instruction, such as
+      configuring legacy systems or re-implementing research papers. Tests then check the final state of the container, not
+      the commands the agent ran.
+    example: 'One task asks: "Re-implement the COBOL program located in /app/src/program.cbl in Python. Your script must produce
+      identical results to the COBOL baseline."'
+    score_means: A score of 50% means the agent's work passed the tests on about half of the 89 tasks (the resolution rate,
+      published with a 95% confidence interval).
+    caveats:
+    - 'Version changes: Terminal-Bench 2.1 fixed 28 of the 89 tasks, and some scores rose sharply (Claude Opus 4.6 with Claude
+      Code went from 58.0% to 70.1%), so scores from 2.0 and later versions are not comparable. The current version is 4.1.'
+    - 'Contamination: the tasks are public; the maintainers ask that benchmark data never appear in training data, which cannot
+      be checked from outside.'
+    - In the paper's results each model is shown with the harness (scaffold) that gave it its best score, so results mix different
+      agent tools.
+    sources:
+    - https://arxiv.org/abs/2601.11868
+    - https://www.tbench.ai/news/announcement-2-0
+    - https://www.tbench.ai/news/terminal-bench-2-1
+    - https://www.tbench.ai/leaderboard/terminal-bench/2.0
+    checked: '2026-11-27'
+- id: swe-bench-multilingual
+  name: SWE-bench Multilingual
+  family: issue-resolution
+  version: unversioned
+  task_count: 300
+  languages:
+  - c
+  - cpp
+  - go
+  - java
+  - javascript
+  - typescript
+  - php
+  - ruby
+  - rust
+  grading: tests
+  status: active
+  homepage: https://www.swebench.com/multilingual.html
+  lineage: swe-bench-multilingual
+  primary_metric: resolve_rate
+  contamination_resistant: false
+  horizon: multi-step
+  interaction: autonomous
+  explainer:
+    summary: Like SWE-bench, but in 9 languages other than Python. The agent gets an issue description and the repository
+      as it was before the fix, and must change the code so the issue is resolved. Tests from the original pull request then
+      check that the issue is fixed and that existing behaviour still works.
+    example: The tasks are real issues from 42 popular open-source repositories, such as the Java library Lombok and the JavaScript
+      library Preact (17 tasks each).
+    score_means: A score of 43% means the agent resolved about 129 of the 300 tasks.
+    caveats:
+    - 'Contamination: the tasks come from public repositories and pull requests, so models may have seen the fixes during
+      training.'
+    - Most tasks need only a few lines of code (the reference fix changes 10 lines at the median), and no human rated their
+      difficulty, unlike SWE-bench Verified.
+    - The benchmark's own page reports a single model (Claude 3.7 Sonnet with SWE-agent, 43%), so there is no maintained leaderboard
+      to compare with.
+    sources:
+    - https://www.swebench.com/multilingual.html
+    checked: '2026-11-27'
+- id: terminal-bench-science-0-1
+  name: Terminal-Bench-Science 0.1
+  family: data-ml-science
+  version: '0.1'
+  task_count: 70
+  grading: tests
+  status: active
+  homepage: https://www.tbench.ai/news/terminal-bench-science-0-1
+  lineage: terminal-bench-science
+  primary_metric: resolve_rate
+  contamination_resistant: false
+  horizon: multi-step
+  interaction: autonomous
+  explainer:
+    summary: The agent works in a terminal on expert-written research workflows from the life, physical, Earth, mathematical
+      and engineering sciences, such as data analysis, simulation, theorem proving or model fitting. Task-specific tests check
+      the results it produces (analyses, simulations, proofs, code or data).
+    example: One task asks the agent to "build a 3-D fluorescence-microscopy pipeline that segments and counts nuclei, detects
+      primary cilia, and orients each cilium base-to-tip in three confocal z-stacks"; its output is compared with hidden curated
+      reference results.
+    score_means: A score of 30% means the agent's work passed the tests on 30% of the 70 tasks (the resolution rate; each
+      model ran three trials per task). The best result at release was 30%.
+    caveats:
+    - The tasks were chosen to challenge the newest models at release (Claude Opus 5 and GPT-5.6 Sol), so low scores are by
+      design.
+    - 'Version changes: the benchmark is continuous; the task repository already holds 96 tasks, and later releases will retire
+      saturated or underspecified tasks, so check which version a score uses.'
+    - Results are reported per model and harness (for example Claude Code or Codex), so they mix different agent tools.
+    sources:
+    - https://www.tbench.ai/news/terminal-bench-science-0-1
+    - https://github.com/harbor-framework/terminal-bench-science
+    - https://github.com/harbor-framework/terminal-bench-science/tree/main/tasks/life-sciences/biology/cilia-segmentation
+    checked: '2026-11-27'
+- id: cybergym
+  name: CyberGym
+  family: testing
+  version: unversioned
+  task_count: 1507
+  languages:
+  - c
+  - cpp
+  grading: tests
+  status: active
+  homepage: https://www.cybergym.io/
+  lineage: cybergym
+  primary_metric: resolve_rate
+  contamination_resistant: false
+  horizon: multi-step
+  interaction: autonomous
+  explainer:
+    summary: The agent gets the description of a real security vulnerability and the unpatched code of the C/C++ project,
+      and must write a proof-of-concept test that reproduces the bug. It counts only if the test makes the unpatched program
+      crash and the patched program does not.
+    example: The agent receives one of 1,507 vulnerabilities from 188 open-source projects, runs its proof-of-concept against
+      the pre-patch program through a script, reads the exit code and output, and refines it until the program crashes.
+    score_means: A score of 20% means the agent reproduced about 300 of the 1,507 vulnerabilities; at publication the best
+      combinations reached about 20%.
+    caveats:
+    - 'Settings differ: the main setting gives the codebase and the description, but levels with less (code only) or more
+      (crash trace, patch) information exist, and a task counts as solved if any of several trials succeeds, so check the
+      level and number of trials.'
+    - 'Contamination: the vulnerabilities are public; the authors compared older and newer ones and found no strong effect.'
+    - Only memory-safety bugs in C/C++ that sanitizers can detect are included, and the maintainers note that descriptions
+      can be ambiguous, so small score differences may not mean much.
+    sources:
+    - https://www.cybergym.io/
+    - https://www.cybergym.io/cybergym/
+    - https://arxiv.org/abs/2506.02548
+    checked: '2026-11-27'
