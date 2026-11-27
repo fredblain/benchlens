@@ -569,7 +569,7 @@ def radar_data():
     ]
     scores = {
         "sys-a": {"swe-bench-verified": 76.0, "swe-bench-pro": 50.0, "terminal-bench-4-1": 10.0, "term-two": 12.0},
-        "sys-b": {"swe-bench-verified": 30.0, "swe-bench-pro": 20.0, "terminal-bench-4-1": 65.0,
+        "sys-b": {"swe-bench-verified": 30.0, "swe-bench-pro": 20.0, "terminal-bench-4-1": 95.0,  # above every real score
                   "term-two": 80.0, "commit0": 18.0},
     }  # fmt: skip
     by_id = {b.id: b for b in [*DATA["benchmarks"], *extra]}

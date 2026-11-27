@@ -1,6 +1,20 @@
 - date: '2026-11-27'
   kind: results
   models:
+  - copilot-fusion
+  benchmarks:
+  - terminal-bench-4-1
+  text: 'Copilot Fusion: 1 new result on Terminal-Bench 4.1'
+- date: '2026-11-27'
+  kind: results
+  models:
+  - deepswe-preview
+  benchmarks:
+  - swe-bench-verified
+  text: 'DeepSWE-Preview: 1 new result on SWE-bench Verified (self-reported)'
+- date: '2026-11-27'
+  kind: results
+  models:
   - beam-1-0
   benchmarks:
   - terminal-bench-4-1
