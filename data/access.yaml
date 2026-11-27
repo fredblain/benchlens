@@ -176,3 +176,324 @@
   setup_url: https://ollama.com/library/deepseek-r1
   as_of: '2026-11-25'
   source_url: https://ollama.com/library/deepseek-r1
+- id: claude-fable-5-2-api
+  model_id: claude-fable-5-2
+  type: api
+  provider: anthropic
+  price:
+    per_mtok_in: 8
+    per_mtok_out: 40
+  docs_url: https://www.anthropic.com/claude-fable-and-mythos-5-2
+  as_of: '2026-11-25'
+  source_url: https://platform.claude.com/docs/en/about-claude/pricing
+- id: claude-sonnet-5-5-api
+  model_id: claude-sonnet-5-5
+  type: api
+  provider: anthropic
+  price:
+    per_mtok_in: 2
+    per_mtok_out: 10
+  docs_url: https://www.anthropic.com/claude-sonnet-5-5
+  as_of: '2026-11-25'
+  source_url: https://platform.claude.com/docs/en/about-claude/pricing
+- id: claude-haiku-5-5-api
+  model_id: claude-haiku-5-5
+  type: api
+  provider: anthropic
+  price:
+    per_mtok_in: 0.1
+    per_mtok_out: 0.5
+  usage_limits: Price for prompts up to 100,000 tokens; prompts over 100,000 tokens cost $0.50 / MTok in and $2.50 / MTok
+    out.
+  docs_url: https://www.anthropic.com/claude-haiku-5-5
+  as_of: '2026-11-25'
+  source_url: https://platform.claude.com/docs/en/about-claude/pricing
+- id: claude-opus-5-api
+  model_id: claude-opus-5
+  type: api
+  provider: anthropic
+  price:
+    per_mtok_in: 5
+    per_mtok_out: 25
+  usage_limits: Listed under Additional models on the pricing page.
+  docs_url: https://www.anthropic.com/news/claude-opus-5
+  as_of: '2026-11-25'
+  source_url: https://platform.claude.com/docs/en/about-claude/pricing
+- id: claude-opus-4-8-api
+  model_id: claude-opus-4-8
+  type: api
+  provider: anthropic
+  price:
+    per_mtok_in: 5
+    per_mtok_out: 25
+  usage_limits: Listed under Additional models on the pricing page.
+  docs_url: https://www.anthropic.com/news/claude-opus-4-8
+  as_of: '2026-11-25'
+  source_url: https://platform.claude.com/docs/en/about-claude/pricing
+- id: claude-sonnet-5-api
+  model_id: claude-sonnet-5
+  type: api
+  provider: anthropic
+  price:
+    per_mtok_in: 2
+    per_mtok_out: 10
+  usage_limits: Listed under Additional models on the pricing page.
+  docs_url: https://www.anthropic.com/news/claude-sonnet-5
+  as_of: '2026-11-25'
+  source_url: https://platform.claude.com/docs/en/about-claude/pricing
+- id: claude-fable-5-1-api
+  model_id: claude-fable-5-1
+  type: api
+  provider: anthropic
+  price:
+    per_mtok_in: 10
+    per_mtok_out: 50
+  usage_limits: Listed under Additional models on the pricing page.
+  docs_url: https://docs.anthropic.com/en/docs/about-claude/models/all-models
+  as_of: '2026-11-25'
+  source_url: https://platform.claude.com/docs/en/about-claude/pricing
+- id: claude-fable-5-api
+  model_id: claude-fable-5
+  type: api
+  provider: anthropic
+  price:
+    per_mtok_in: 10
+    per_mtok_out: 50
+  usage_limits: Listed under Additional models on the pricing page.
+  docs_url: https://www.anthropic.com/news/claude-fable-5-mythos-5
+  as_of: '2026-11-25'
+  source_url: https://platform.claude.com/docs/en/about-claude/pricing
+- id: gpt-6-astra-api
+  model_id: gpt-6-astra
+  type: api
+  provider: openai
+  price:
+    per_mtok_in: 10
+    per_mtok_out: 50
+  docs_url: https://developers.openai.com/api/docs/models/gpt-6-astra
+  as_of: '2026-11-25'
+  source_url: https://developers.openai.com/api/docs/pricing
+- id: gpt-6-1-sol-api
+  model_id: gpt-6-1-sol
+  type: api
+  provider: openai
+  price:
+    per_mtok_in: 2
+    per_mtok_out: 10
+  docs_url: https://developers.openai.com/api/docs/models/gpt-6.1-sol
+  as_of: '2026-11-25'
+  source_url: https://developers.openai.com/api/docs/pricing
+- id: gpt-6-2-sol-api
+  model_id: gpt-6-2-sol
+  type: api
+  provider: openai
+  price:
+    per_mtok_in: 2
+    per_mtok_out: 10
+  docs_url: https://developers.openai.com/api/docs/models/gpt-6.2-sol
+  as_of: '2026-11-25'
+  source_url: https://developers.openai.com/api/docs/pricing
+- id: glm-5-3-bedrock-global
+  model_id: glm-5-3
+  type: api
+  provider: aws-bedrock
+  price:
+    per_mtok_in: 1.68
+    per_mtok_out: 5.28
+  usage_limits: On-Demand, Standard tier, inference option Global CRIS (cross-region inference)
+  data_region: Global CRIS, as listed on the Bedrock pricing page (no region named)
+  docs_url: https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html
+  as_of: '2026-11-25'
+  source_url: https://aws.amazon.com/bedrock/pricing/
+- id: glm-5-3-bedrock-us
+  model_id: glm-5-3
+  type: api
+  provider: aws-bedrock
+  price:
+    per_mtok_in: 1.848
+    per_mtok_out: 5.808
+  usage_limits: On-Demand, Standard tier, inference option US CRIS (cross-region inference)
+  data_region: US CRIS, as listed on the Bedrock pricing page (no region named)
+  docs_url: https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html
+  as_of: '2026-11-25'
+  source_url: https://aws.amazon.com/bedrock/pricing/
+- id: deepseek-v4-pro-0813-local
+  model_id: deepseek-v4-pro-0813
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face (mit).
+  data_region: local
+  docs_url: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813
+  setup_url: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813
+  as_of: '2026-11-27'
+  source_url: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813
+- id: deepseek-v4-1-flash-1017-local
+  model_id: deepseek-v4-1-flash-1017
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face (mit).
+  data_region: local
+  docs_url: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017
+  setup_url: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017
+  as_of: '2026-11-27'
+  source_url: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017
+- id: minimax-m3-local
+  model_id: minimax-m3
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face (minimax-community).
+  data_region: local
+  docs_url: https://huggingface.co/MiniMaxAI/MiniMax-M3
+  setup_url: https://huggingface.co/MiniMaxAI/MiniMax-M3
+  as_of: '2026-11-27'
+  source_url: https://huggingface.co/MiniMaxAI/MiniMax-M3
+- id: mistral-large-4-local
+  model_id: mistral-large-4
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face; the repository's card data names no licence.
+  data_region: local
+  docs_url: https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B
+  setup_url: https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B
+  as_of: '2026-11-27'
+  source_url: https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B
+- id: kimi-k3-local
+  model_id: kimi-k3
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face (kimi-k3).
+  data_region: local
+  docs_url: https://huggingface.co/moonshotai/Kimi-K3
+  setup_url: https://huggingface.co/moonshotai/Kimi-K3
+  as_of: '2026-11-27'
+  source_url: https://huggingface.co/moonshotai/Kimi-K3
+- id: kimi-k3-1-pro-local
+  model_id: kimi-k3-1-pro
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face (kimi-k3.1-pro).
+  data_region: local
+  docs_url: https://huggingface.co/moonshotai/Kimi-K3.1-Pro
+  setup_url: https://huggingface.co/moonshotai/Kimi-K3.1-Pro
+  as_of: '2026-11-27'
+  source_url: https://huggingface.co/moonshotai/Kimi-K3.1-Pro
+- id: nemotron-3-5-super-vl-local
+  model_id: nemotron-3-5-super-vl
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face (openmdw-1.1).
+  data_region: local
+  docs_url: https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16
+  setup_url: https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16
+  as_of: '2026-11-27'
+  source_url: https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16
+- id: beam-1-0-local
+  model_id: beam-1-0
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face (apache-2.0).
+  data_region: local
+  docs_url: https://huggingface.co/reflection/Beam-1.0-501B-A23B
+  setup_url: https://huggingface.co/reflection/Beam-1.0-501B-A23B
+  as_of: '2026-11-27'
+  source_url: https://huggingface.co/reflection/Beam-1.0-501B-A23B
+- id: hy4-local
+  model_id: hy4
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face (tencent-hy-license).
+  data_region: local
+  docs_url: https://huggingface.co/tencent/Hy4
+  setup_url: https://huggingface.co/tencent/Hy4
+  as_of: '2026-11-27'
+  source_url: https://huggingface.co/tencent/Hy4
+- id: hy4-flash-local
+  model_id: hy4-flash
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face (tencent-hy-license).
+  data_region: local
+  docs_url: https://huggingface.co/tencent/Hy4-flash
+  setup_url: https://huggingface.co/tencent/Hy4-flash
+  as_of: '2026-11-27'
+  source_url: https://huggingface.co/tencent/Hy4-flash
+- id: hy4-preview-local
+  model_id: hy4-preview
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face (apache-2.0).
+  data_region: local
+  docs_url: https://huggingface.co/tencent/Hy4-preview
+  setup_url: https://huggingface.co/tencent/Hy4-preview
+  as_of: '2026-11-27'
+  source_url: https://huggingface.co/tencent/Hy4-preview
+- id: inkling-local
+  model_id: inkling
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face (apache-2.0).
+  data_region: local
+  docs_url: https://huggingface.co/thinkingmachines/Inkling
+  setup_url: https://huggingface.co/thinkingmachines/Inkling
+  as_of: '2026-11-27'
+  source_url: https://huggingface.co/thinkingmachines/Inkling
+- id: inkling-small-local
+  model_id: inkling-small
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face (apache-2.0).
+  data_region: local
+  docs_url: https://huggingface.co/thinkingmachines/Inkling-Small
+  setup_url: https://huggingface.co/thinkingmachines/Inkling-Small
+  as_of: '2026-11-27'
+  source_url: https://huggingface.co/thinkingmachines/Inkling-Small
+- id: inkling-small-2-local
+  model_id: inkling-small-2
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face (apache-2.0).
+  data_region: local
+  docs_url: https://huggingface.co/thinkingmachines/Inkling-2-Small
+  setup_url: https://huggingface.co/thinkingmachines/Inkling-2-Small
+  as_of: '2026-11-27'
+  source_url: https://huggingface.co/thinkingmachines/Inkling-2-Small
+- id: mimo-v2-6-flash-local
+  model_id: mimo-v2-6-flash
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face (mit).
+  data_region: local
+  docs_url: https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL
+  setup_url: https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL
+  as_of: '2026-11-27'
+  source_url: https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL
+- id: mimo-v2-6-pro-local
+  model_id: mimo-v2-6-pro
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face (mit).
+  data_region: local
+  docs_url: https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL
+  setup_url: https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL
+  as_of: '2026-11-27'
+  source_url: https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL
+- id: glm-5-3-local
+  model_id: glm-5-3
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face (glm-5.3).
+  data_region: local
+  docs_url: https://huggingface.co/zai-org/GLM-5.3
+  setup_url: https://huggingface.co/zai-org/GLM-5.3
+  as_of: '2026-11-27'
+  source_url: https://huggingface.co/zai-org/GLM-5.3
+- id: glm-5-3-flash-local
+  model_id: glm-5-3-flash
+  type: local
+  provider: hugging-face
+  usage_limits: Weights on Hugging Face (mit).
+  data_region: local
+  docs_url: https://huggingface.co/zai-org/GLM-5.3-Flash
+  setup_url: https://huggingface.co/zai-org/GLM-5.3-Flash
+  as_of: '2026-11-27'
+  source_url: https://huggingface.co/zai-org/GLM-5.3-Flash

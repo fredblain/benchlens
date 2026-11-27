@@ -8,8 +8,8 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 | | Watched | Others |
 | --- | --- | --- |
-| new result | 18 | 2 |
-| new access | 0 | 44 |
+| new result | 18 | 0 |
+| new access | 0 | 22 |
 
 ## Watched systems
 
@@ -36,47 +36,35 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 ## Other systems: accept in bulk
 
-- [x] `all-others` accept every line in this section
+- [ ] `all-others` accept every line in this section
 
 ### claude-fable-5
 
-- not tracked: claude-fable-5 api per_mtok_in 10 · `Claude Fable 5 $10 / MTok $50 / MTok` · [source](https://platform.claude.com/docs/en/about-claude/pricing)
-- not tracked: claude-fable-5 api per_mtok_out 50 · `Claude Fable 5 $10 / MTok $50 / MTok` · [source](https://platform.claude.com/docs/en/about-claude/pricing)
 - not tracked: claude-fable-5 api per_mtok_in 10 · `Input $10 / MTok` · [source](https://claude.com/pricing)
 - not tracked: claude-fable-5 api per_mtok_out 50 · `Output $50 / MTok` · [source](https://claude.com/pricing)
 
 ### claude-fable-5-1
 
-- not tracked: claude-fable-5-1 api per_mtok_in 10 · `Claude Fable 5.1 $10 / MTok $50 / MTok` · [source](https://platform.claude.com/docs/en/about-claude/pricing)
-- not tracked: claude-fable-5-1 api per_mtok_out 50 · `Claude Fable 5.1 $10 / MTok $50 / MTok` · [source](https://platform.claude.com/docs/en/about-claude/pricing)
 - not tracked: claude-fable-5-1 api per_mtok_in 10 · `Input $10 / MTok` · [source](https://claude.com/pricing)
 - not tracked: claude-fable-5-1 api per_mtok_out 50 · `Output $50 / MTok` · [source](https://claude.com/pricing)
 
 ### claude-fable-5-2
 
-- not tracked: claude-fable-5-2 api per_mtok_in 8 · `Claude Fable 5.2 For demanding reasoning and long-horizon agentic work $8 / MTok $40 / MTok` · [source](https://platform.claude.com/docs/en/about-claude/pricing)
-- not tracked: claude-fable-5-2 api per_mtok_out 40 · `Claude Fable 5.2 For demanding reasoning and long-horizon agentic work $8 / MTok $40 / MTok` · [source](https://platform.claude.com/docs/en/about-claude/pricing)
 - not tracked: claude-fable-5-2 api per_mtok_in 8 · `Input $8 / MTok` · [source](https://claude.com/pricing)
 - not tracked: claude-fable-5-2 api per_mtok_out 40 · `Output $40 / MTok` · [source](https://claude.com/pricing)
 
 ### claude-haiku-5-5
 
-- not tracked: claude-haiku-5-5 api per_mtok_in 0.1 · `$0.10 / MTok for prompts up to 100,000 tokens $0.50 / MTok` · [source](https://platform.claude.com/docs/en/about-claude/pricing)
-- not tracked: claude-haiku-5-5 api per_mtok_out 0.5 · `$0.10 / MTok for prompts up to 100,000 tokens $0.50 / MTok` · [source](https://platform.claude.com/docs/en/about-claude/pricing)
 - not tracked: claude-haiku-5-5 api per_mtok_in 0.1 · `Input Prompts ≤ 100K tokens $0.10 / MTok` · [source](https://claude.com/pricing)
 - not tracked: claude-haiku-5-5 api per_mtok_out 0.5 · `Output Prompts ≤ 100K tokens $0.50 / MTok` · [source](https://claude.com/pricing)
 
 ### claude-opus-4-8
 
-- not tracked: claude-opus-4-8 api per_mtok_in 5 · `Claude Opus 4.8 $5 / MTok $25 / MTok` · [source](https://platform.claude.com/docs/en/about-claude/pricing)
-- not tracked: claude-opus-4-8 api per_mtok_out 25 · `Claude Opus 4.8 $5 / MTok $25 / MTok` · [source](https://platform.claude.com/docs/en/about-claude/pricing)
 - not tracked: claude-opus-4-8 api per_mtok_in 5 · `Input $5 / MTok` · [source](https://claude.com/pricing)
 - not tracked: claude-opus-4-8 api per_mtok_out 25 · `Output $25 / MTok` · [source](https://claude.com/pricing)
 
 ### claude-opus-5
 
-- not tracked: claude-opus-5 api per_mtok_in 5 · `Claude Opus 5 $5 / MTok $25 / MTok` · [source](https://platform.claude.com/docs/en/about-claude/pricing)
-- not tracked: claude-opus-5 api per_mtok_out 25 · `Claude Opus 5 $5 / MTok $25 / MTok` · [source](https://platform.claude.com/docs/en/about-claude/pricing)
 - not tracked: claude-opus-5 api per_mtok_in 5 · `Input $5 / MTok` · [source](https://claude.com/pricing)
 - not tracked: claude-opus-5 api per_mtok_out 25 · `Output $25 / MTok` · [source](https://claude.com/pricing)
 
@@ -87,25 +75,13 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 ### claude-sonnet-5
 
-- not tracked: claude-sonnet-5 api per_mtok_in 2 · `Claude Sonnet 5 $2 / MTok $10 / MTok` · [source](https://platform.claude.com/docs/en/about-claude/pricing)
-- not tracked: claude-sonnet-5 api per_mtok_out 10 · `Claude Sonnet 5 $2 / MTok $10 / MTok` · [source](https://platform.claude.com/docs/en/about-claude/pricing)
 - not tracked: claude-sonnet-5 api per_mtok_in 2 · `Input $2 / MTok` · [source](https://claude.com/pricing)
 - not tracked: claude-sonnet-5 api per_mtok_out 10 · `Output $10 / MTok` · [source](https://claude.com/pricing)
 
 ### claude-sonnet-5-5
 
-- not tracked: claude-sonnet-5-5 api per_mtok_in 2 · `Claude Sonnet 5.5 The best combination of speed and intelligence $2 / MTok $10 / MTok` · [source](https://platform.claude.com/docs/en/about-claude/pricing)
-- not tracked: claude-sonnet-5-5 api per_mtok_out 10 · `Claude Sonnet 5.5 The best combination of speed and intelligence $2 / MTok $10 / MTok` · [source](https://platform.claude.com/docs/en/about-claude/pricing)
 - not tracked: claude-sonnet-5-5 api per_mtok_in 2 · `Input $2 / MTok` · [source](https://claude.com/pricing)
 - not tracked: claude-sonnet-5-5 api per_mtok_out 10 · `Output $10 / MTok` · [source](https://claude.com/pricing)
-
-### copilot-fusion
-
-- [ ] `09a8d417` **terminal-bench-4-1** (4.1, resolve_rate) · copilot-fusion · max · github-copilot-cli: 71.2 · new system · maintainer · 2026-11-26 · [source](https://www.tbench.ai/)
-
-### deepswe-preview
-
-- [ ] `52f738a6` **swe-bench-verified** (unversioned, resolve_rate) · deepswe-preview · r2e-gym: 42.2 · new system · **self-reported** · 2025-06-29 · [source](https://www.swebench.com/)
 
 ### glm-5-3
 
@@ -113,21 +89,6 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 - not tracked: glm-5-3 api (Global CRIS) per_mtok_out 5.28 · `Global CRIS $ 1.68 $ 5.28` · [source](https://aws.amazon.com/bedrock/pricing/)
 - not tracked: glm-5-3 api (US CRIS) per_mtok_in 1.848 · `US CRIS $ 1.848 $ 5.808` · [source](https://aws.amazon.com/bedrock/pricing/)
 - not tracked: glm-5-3 api (US CRIS) per_mtok_out 5.808 · `US CRIS $ 1.848 $ 5.808` · [source](https://aws.amazon.com/bedrock/pricing/)
-
-### gpt-6-1-sol
-
-- not tracked: gpt-6-1-sol api per_mtok_in 2 · `gpt-6.1-sol $2.00 $10.00 $0.10 $2.50 $5.00` · [source](https://developers.openai.com/api/docs/pricing)
-- not tracked: gpt-6-1-sol api per_mtok_out 10 · `gpt-6.1-sol $2.00 $10.00 $0.10 $2.50 $5.00` · [source](https://developers.openai.com/api/docs/pricing)
-
-### gpt-6-2-sol
-
-- not tracked: gpt-6-2-sol api per_mtok_in 2 · `gpt-6.2-sol $2.00 $10.00 $0.10 $2.50 $5.00` · [source](https://developers.openai.com/api/docs/pricing)
-- not tracked: gpt-6-2-sol api per_mtok_out 10 · `gpt-6.2-sol $2.00 $10.00 $0.10 $2.50 $5.00` · [source](https://developers.openai.com/api/docs/pricing)
-
-### gpt-6-astra
-
-- not tracked: gpt-6-astra api per_mtok_in 10 · `gpt-6-astra $10.00 $50.00 $1.00 $12.50 $25.00` · [source](https://developers.openai.com/api/docs/pricing)
-- not tracked: gpt-6-astra api per_mtok_out 50 · `gpt-6-astra $10.00 $50.00 $1.00 $12.50 $25.00` · [source](https://developers.openai.com/api/docs/pricing)
 
 ## Benchmarks
 
@@ -187,5 +148,5 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 - anthropic-opus-4-5-system-card: 7 rows already in data
 - mle-bench: 84 rows already in data
 - openai-gpt-6-2-launch: 1 rows already in data
-- swe-bench-leaderboards: 51 rows already in data
-- terminal-bench: 52 rows already in data
+- swe-bench-leaderboards: 52 rows already in data
+- terminal-bench: 53 rows already in data
