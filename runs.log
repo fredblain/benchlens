@@ -26,3 +26,5 @@
 2026-11-27 20:40 accept · accepted 7, rejected 0 · data: changelog.yaml, results.jsonl
 2026-11-27 20:55 update (no fetch) · proposed 71 (48 new result, 22 new access, 1 metadata change) · held 253 names · conflicts 0 · failures: none
 2026-11-27 20:57 accept · accepted 25, rejected 0 · data: changelog.yaml, models.yaml, results.jsonl
+2026-11-27 21:39 update (no fetch) · proposed 58 (38 new result, 20 new access) · held 270 names · conflicts 1 · failures: none
+2026-11-27 21:39 update (no fetch) · proposed 58 (38 new result, 20 new access) · held 270 names · conflicts 0 · failures: none

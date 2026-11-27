@@ -46,11 +46,14 @@ def parse(content: bytes, source, fetched: str) -> list:
                 "score": score,
                 "effort": effort,
                 "reported_by": "independent",
-                "source_url": r.get("Log viewer") or str(source.homepage or source.url),
+                # one source (Epoch's hub), so a re-run is history (D4), not a conflict; the
+                # run's own log is named in the locator
+                "source_url": str(source.homepage or source.url),
                 "source_type": "leaderboard",
                 "date_reported": (r.get("Started at") or fetched)[:10],
                 "date_fetched": fetched,
-                "locator": f'{name}, run {r.get("id") or r["Model version"]} ("{r["Model version"]}")',
+                "locator": f'{name}, run {r.get("id") or r["Model version"]} ("{r["Model version"]}")'
+                + (f"; log {r['Log viewer']}" if r.get("Log viewer") else ""),
             }
             if r.get(
                 "stderr"

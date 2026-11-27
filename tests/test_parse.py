@@ -451,12 +451,21 @@ def test_epoch_reads_its_own_runs_with_effort_split_and_log_link():
         for r in raws
     ]
     assert got == [
-        ("gpt-5-2025-08-07", "high", 73.55, "https://logs.epoch.ai/a", "2026-02-06"),
-        ("claude-opus-4-6", None, 78.72, "https://logs.epoch.ai/b", "2026-02-18"),
+        (
+            "gpt-5-2025-08-07",
+            "high",
+            73.55,
+            "https://epoch.ai/benchmarks",
+            "2026-02-06",
+        ),
+        ("claude-opus-4-6", None, 78.72, "https://epoch.ai/benchmarks", "2026-02-18"),
         # "-max" is part of the model's name; only an "_<effort>" ending is an effort
         ("qwen3.7-max", None, 77.27, "https://epoch.ai/benchmarks", "2026-06-18"),
     ]  # the "_external" file is someone else's numbers: not read
     assert {r.fields["reported_by"] for r in raws} == {"independent"}
+    assert (
+        raws[0].fields["locator"].endswith("; log https://logs.epoch.ai/a")
+    )  # the run's own log
     assert {r.fields["split"] for r in raws} == {"484 of 500 tasks (Epoch)"}
     assert {r.scaffold_id for r in raws} == {"epoch-swe-bench-scaffold"}
     assert raws[0].fields["ci_low"] == round(

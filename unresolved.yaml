@@ -1308,11 +1308,6 @@
   source: commit0-leaderboard
   rows: 1
   first_seen: '2026-11-27'
-- kind: scaffold
-  name: epoch-swe-bench-scaffold
-  source: epoch-ai
-  rows: 35
-  first_seen: '2026-11-27'
 - kind: model
   name: gpt-5.1-2025-11-13
   source: epoch-ai
@@ -1395,11 +1390,6 @@
   first_seen: '2026-11-27'
 - kind: model
   name: kimi-k2.6
-  source: epoch-ai
-  rows: 1
-  first_seen: '2026-11-27'
-- kind: model
-  name: o3-2025-04-16
   source: epoch-ai
   rows: 1
   first_seen: '2026-11-27'
