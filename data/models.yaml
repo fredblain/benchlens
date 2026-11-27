@@ -347,6 +347,9 @@
   release_date: '2026-08-13'
   local_runtime:
     huggingface: deepseek-ai/DeepSeek-V4-Pro-0813
+  params_total: 1650.5
+  licence: mit
+  licence_type: permissive
 - id: deepseek-v4-1-flash-1017
   name: DeepSeek V4.1 Flash 1017
   provider: DeepSeek
@@ -354,6 +357,9 @@
   release_date: '2026-10-17'
   local_runtime:
     huggingface: deepseek-ai/DeepSeek-V4.1-Flash-1017
+  params_total: 763.21
+  licence: mit
+  licence_type: permissive
 - id: ember-1
   name: Ember-1
   provider: Fireworks
@@ -411,6 +417,8 @@
   release_date: '2026-06-01'
   local_runtime:
     huggingface: MiniMaxAI/MiniMax-M3
+  params_total: 427.04
+  licence: minimax-community
 - id: mistral-large-4
   name: Mistral Large 4
   provider: Mistral AI
@@ -418,6 +426,7 @@
   release_date: '2026-10-06'
   local_runtime:
     huggingface: mistralai/Mistral-Large-4-1T-A52B
+  params_active: 52
 - id: kimi-k3
   name: Kimi K3
   provider: Moonshot AI
@@ -425,6 +434,8 @@
   release_date: '2026-07-16'
   local_runtime:
     huggingface: moonshotai/Kimi-K3
+  params_total: 2779.93
+  licence: kimi-k3
 - id: kimi-k3-1-pro
   name: Kimi K3.1 Pro
   provider: Moonshot AI
@@ -432,6 +443,8 @@
   release_date: '2026-10-24'
   local_runtime:
     huggingface: moonshotai/Kimi-K3.1-Pro
+  params_total: 2780.11
+  licence: kimi-k3.1-pro
 - id: nemotron-3-5-super-vl
   name: Nemotron 3.5 Super VL
   provider: NVIDIA
@@ -439,6 +452,9 @@
   release_date: '2026-10-15'
   local_runtime:
     huggingface: nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16
+  params_total: 124.45
+  params_active: 12
+  licence: openmdw-1.1
 - id: gpt-5-4-mini
   name: GPT-5.4 Mini
   provider: OpenAI
@@ -496,6 +512,10 @@
   release_date: '2026-10-16'
   local_runtime:
     huggingface: reflection/Beam-1.0-501B-A23B
+  params_total: 501.27
+  params_active: 23
+  licence: apache-2.0
+  licence_type: permissive
 - id: hy4
   name: Hy4
   provider: Tencent
@@ -503,6 +523,8 @@
   release_date: '2026-11-04'
   local_runtime:
     huggingface: tencent/Hy4
+  params_total: 774.43
+  licence: tencent-hy-license
 - id: hy4-flash
   name: Hy4 Flash
   provider: Tencent
@@ -510,6 +532,8 @@
   release_date: '2026-11-16'
   local_runtime:
     huggingface: tencent/Hy4-flash
+  params_total: 220.25
+  licence: tencent-hy-license
 - id: hy4-preview
   name: Hy4 Preview
   provider: Tencent
@@ -517,6 +541,9 @@
   release_date: '2026-08-28'
   local_runtime:
     huggingface: tencent/Hy4-preview
+  params_total: 779.96
+  licence: apache-2.0
+  licence_type: permissive
 - id: inkling
   name: Inkling
   provider: Thinking Machines Lab
@@ -524,6 +551,9 @@
   release_date: '2026-07-17'
   local_runtime:
     huggingface: thinkingmachines/Inkling
+  params_total: 952.38
+  licence: apache-2.0
+  licence_type: permissive
 - id: inkling-small
   name: Inkling Small
   provider: Thinking Machines Lab
@@ -531,6 +561,9 @@
   release_date: '2026-07-30'
   local_runtime:
     huggingface: thinkingmachines/Inkling-Small
+  params_total: 265.96
+  licence: apache-2.0
+  licence_type: permissive
 - id: inkling-small-2
   name: Inkling Small 2
   provider: Thinking Machines Lab
@@ -538,6 +571,9 @@
   release_date: '2026-11-05'
   local_runtime:
     huggingface: thinkingmachines/Inkling-2-Small
+  params_total: 594.05
+  licence: apache-2.0
+  licence_type: permissive
 - id: mimo-v2-6-flash
   name: MiMo V2.6 Flash
   provider: Xiaomi
@@ -545,6 +581,9 @@
   release_date: '2026-09-22'
   local_runtime:
     huggingface: XiaomiMiMo/MiMo-V2.6-Flash-RL
+  params_total: 310.76
+  licence: mit
+  licence_type: permissive
 - id: mimo-v2-6-pro
   name: MiMo V2.6 Pro
   provider: Xiaomi
@@ -552,6 +591,9 @@
   release_date: '2026-09-22'
   local_runtime:
     huggingface: XiaomiMiMo/MiMo-V2.6-Pro-RL
+  params_total: 1024.22
+  licence: mit
+  licence_type: permissive
 - id: glm-5-3
   name: GLM-5.3
   provider: Z.ai
@@ -559,6 +601,8 @@
   release_date: '2026-08-14'
   local_runtime:
     huggingface: zai-org/GLM-5.3
+  params_total: 753.33
+  licence: glm-5.3
 - id: glm-5-3-flash
   name: GLM-5.3-Flash
   provider: Z.ai
@@ -566,6 +610,9 @@
   release_date: '2026-08-26'
   local_runtime:
     huggingface: zai-org/GLM-5.3-Flash
+  params_total: 321.32
+  licence: mit
+  licence_type: permissive
 - id: grok-4-5
   name: Grok 4.5
   provider: xAI
