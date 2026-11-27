@@ -1,3 +1,104 @@
+- date: '2026-11-27'
+  kind: scores
+  models:
+  - claude-3-5-sonnet-20241022
+  benchmarks:
+  - swe-bench-verified
+  text: 'Claude 3.5 Sonnet (2024-10-22): score changed on SWE-bench Verified (self-reported)'
+- date: '2026-11-27'
+  kind: results
+  models:
+  - claude-opus-4-5
+  benchmarks:
+  - cybergym
+  - swe-bench-multilingual
+  - swe-bench-verified
+  text: 'Claude Opus 4.5: 5 new results on CyberGym, SWE-bench Multilingual and SWE-bench Verified (self-reported)'
+- date: '2026-11-27'
+  kind: results
+  models:
+  - claude-sonnet-4-5
+  benchmarks:
+  - terminal-bench-2-0
+  text: 'Claude Sonnet 4.5: 1 new result on Terminal-Bench 2.0 (self-reported)'
+- date: '2026-11-27'
+  kind: results
+  models:
+  - deepseek-r1
+  benchmarks:
+  - mle-bench
+  text: 'DeepSeek-R1: 4 new results on MLE-bench (self-reported)'
+- date: '2026-11-27'
+  kind: metadata
+  models:
+  - deepseek-r1
+  text: 'DeepSeek-R1: context length updated'
+- date: '2026-11-27'
+  kind: scores
+  models:
+  - gpt-4o-2024-08-06
+  benchmarks:
+  - swe-bench-verified
+  text: 'GPT-4o (2024-08-06): score changed on SWE-bench Verified (self-reported)'
+- date: '2026-11-26'
+  kind: scores
+  models:
+  - claude-3-5-sonnet-20241022
+  benchmarks:
+  - swe-bench-verified
+  text: 'Claude 3.5 Sonnet (2024-10-22): score changed on SWE-bench Verified (self-reported)'
+- date: '2026-11-26'
+  kind: metadata
+  models:
+  - deepswe-preview
+  text: 'DeepSWE-Preview: licence, licence type and parameter count updated'
+- date: '2026-11-26'
+  kind: metadata
+  models:
+  - deepseek-v3-2-speciale
+  text: 'DeepSeek-V3.2-Speciale: licence, licence type and parameter count updated'
+- date: '2026-11-26'
+  kind: metadata
+  models:
+  - glm-4-5
+  text: 'GLM-4.5: licence, licence type and parameter count updated'
+- date: '2026-11-26'
+  kind: metadata
+  models:
+  - glm-4-6
+  text: 'GLM-4.6: licence, licence type and parameter count updated'
+- date: '2026-11-26'
+  kind: scores
+  models:
+  - gpt-4o-2024-08-06
+  benchmarks:
+  - swe-bench-verified
+  text: 'GPT-4o (2024-08-06): score changed on SWE-bench Verified (self-reported)'
+- date: '2026-11-26'
+  kind: metadata
+  models:
+  - kimi-k2-instruct
+  text: 'Kimi-K2-Instruct: licence and parameter count updated'
+- date: '2026-11-26'
+  kind: metadata
+  models:
+  - llama-3-1-405b-instruct
+  text: 'Llama 3.1 405B Instruct: licence, licence type and parameter count updated'
+- date: '2026-11-26'
+  kind: metadata
+  models:
+  - qwen2-5-coder-32b-instruct
+  text: 'Qwen2.5-Coder-32B-Instruct: licence, licence type and parameter count updated'
+- date: '2026-11-26'
+  kind: metadata
+  models:
+  - qwen3-coder-30b-a3b-instruct
+  text: 'Qwen3-Coder-30B-A3B-Instruct: active parameter count, licence, licence type and parameter count updated'
+- date: '2026-11-26'
+  kind: metadata
+  models:
+  - qwen3-coder-480b-a35b-instruct
+  text: 'Qwen3-Coder-480B-A35B-Instruct: active parameter count, licence, licence type and parameter count updated'
 - date: '2026-11-26'
   kind: results
   models:

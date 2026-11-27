@@ -236,3 +236,129 @@
   benchmarks: [swe-bench-verified]
   trust: self-reported
   hash_on: text
+- id: hf-beam-1-0
+  name: Hugging Face model API, Beam 1.0
+  url: https://huggingface.co/api/models/reflection/Beam-1.0-501B-A23B
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-deepseek-v4-pro-0813
+  name: Hugging Face model API, DeepSeek V4 Pro 0813
+  url: https://huggingface.co/api/models/deepseek-ai/DeepSeek-V4-Pro-0813
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-deepseek-v4-1-flash-1017
+  name: Hugging Face model API, DeepSeek V4.1 Flash 1017
+  url: https://huggingface.co/api/models/deepseek-ai/DeepSeek-V4.1-Flash-1017
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-glm-5-3
+  name: Hugging Face model API, GLM-5.3
+  url: https://huggingface.co/api/models/zai-org/GLM-5.3
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-glm-5-3-flash
+  name: Hugging Face model API, GLM-5.3-Flash
+  url: https://huggingface.co/api/models/zai-org/GLM-5.3-Flash
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-hy4
+  name: Hugging Face model API, Hy4
+  url: https://huggingface.co/api/models/tencent/Hy4
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-hy4-flash
+  name: Hugging Face model API, Hy4 Flash
+  url: https://huggingface.co/api/models/tencent/Hy4-flash
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-hy4-preview
+  name: Hugging Face model API, Hy4 Preview
+  url: https://huggingface.co/api/models/tencent/Hy4-preview
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-inkling
+  name: Hugging Face model API, Inkling
+  url: https://huggingface.co/api/models/thinkingmachines/Inkling
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-inkling-small
+  name: Hugging Face model API, Inkling Small
+  url: https://huggingface.co/api/models/thinkingmachines/Inkling-Small
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-inkling-small-2
+  name: Hugging Face model API, Inkling Small 2
+  url: https://huggingface.co/api/models/thinkingmachines/Inkling-2-Small
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-kimi-k3
+  name: Hugging Face model API, Kimi K3
+  url: https://huggingface.co/api/models/moonshotai/Kimi-K3
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-kimi-k3-1-pro
+  name: Hugging Face model API, Kimi K3.1 Pro
+  url: https://huggingface.co/api/models/moonshotai/Kimi-K3.1-Pro
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-mimo-v2-6-flash
+  name: Hugging Face model API, MiMo V2.6 Flash
+  url: https://huggingface.co/api/models/XiaomiMiMo/MiMo-V2.6-Flash-RL
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-mimo-v2-6-pro
+  name: Hugging Face model API, MiMo V2.6 Pro
+  url: https://huggingface.co/api/models/XiaomiMiMo/MiMo-V2.6-Pro-RL
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-minimax-m3
+  name: Hugging Face model API, MiniMax M3
+  url: https://huggingface.co/api/models/MiniMaxAI/MiniMax-M3
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-mistral-large-4
+  name: Hugging Face model API, Mistral Large 4
+  url: https://huggingface.co/api/models/mistralai/Mistral-Large-4-1T-A52B
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
+- id: hf-nemotron-3-5-super-vl
+  name: Hugging Face model API, Nemotron 3.5 Super VL
+  url: https://huggingface.co/api/models/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary

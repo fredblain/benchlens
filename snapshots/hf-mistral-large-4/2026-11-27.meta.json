@@ -1,0 +1,9 @@
+{
+  "url": "https://huggingface.co/api/models/mistralai/Mistral-Large-4-1T-A52B",
+  "fetched_at": "2026-11-27T12:41:22+00:00",
+  "status": 200,
+  "content_hash": "c7721c7fae075d06da7aad45187ea2734bd9a991be5db7ce7c6da720bda47920",
+  "size": 22060,
+  "etag": "W/\"562c-0fuRPqyLlunkQwQjAVhkIcgklbE\"",
+  "last_modified": null
+}

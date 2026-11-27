@@ -1,0 +1,417 @@
+# Proposed model entries (drafted 2026-11-27 for Fred's review; nothing here is in data/ yet).
+# All 51 model names held from the Terminal-Bench 4.1 board (unresolved.yaml). For each:
+# - provider, provider page and release_date: the board's own row data (model_org, model_display.url,
+#   date; sources.yaml notes the date column is the model's release date), snapshot 2026-11-26.
+# - open_weights: true only where the provider's own Hugging Face organisation publishes the weights
+#   (repo checked through the Hugging Face API on 2026-11-27, listed under local_runtime); false where
+#   no repo from the provider exists (matches on Hugging Face were third-party distills or look-alikes).
+# - aliases: the board's spelling, so its rows resolve.
+# Sizes and licences are NOT filled here: the open-weights ones get a Hugging Face source each
+# (review/sources-draft.yaml), and their facts come through CHANGES.md like the earlier ones.
+#
+# Held back (not drafted): Muse Spark 1.3: Meta publishes Muse-Spark-Open-816B-A42B, but the board links the Muse product page; whether 1.3 is that open model is not stated. Kept held.
+
+- id: qwen3-8-max-0902
+  # page: https://www.alibabacloud.com/en/notice/model_studio_update_notice_for_qwen38max_models_863
+  name: Qwen3.8-Max-0902
+  provider: Qwen (Alibaba Cloud)
+  open_weights: false
+  release_date: '2026-09-02'
+
+- id: claude-fable-5
+  # page: https://www.anthropic.com/news/claude-fable-5-mythos-5
+  name: Claude Fable 5
+  provider: Anthropic
+  open_weights: false
+  release_date: '2026-06-09'
+  aliases:
+  - Fable 5
+
+- id: claude-fable-5-1
+  # page: https://docs.anthropic.com/en/docs/about-claude/models/all-models
+  name: Claude Fable 5.1
+  provider: Anthropic
+  open_weights: false
+  release_date: '2026-09-01'
+  aliases:
+  - Fable 5.1
+
+- id: claude-fable-5-2
+  # page: https://www.anthropic.com/claude-fable-and-mythos-5-2
+  name: Claude Fable 5.2
+  provider: Anthropic
+  open_weights: false
+  release_date: '2026-11-09'
+  aliases:
+  - Fable 5.2
+
+- id: claude-haiku-5-5
+  # page: https://www.anthropic.com/claude-haiku-5-5
+  name: Claude Haiku 5.5
+  provider: Anthropic
+  open_weights: false
+  release_date: '2026-10-07'
+  aliases:
+  - Haiku 5.5
+
+- id: claude-opus-4-8
+  # page: https://www.anthropic.com/news/claude-opus-4-8
+  name: Claude Opus 4.8
+  provider: Anthropic
+  open_weights: false
+  release_date: '2026-05-28'
+  aliases:
+  - Opus 4.8
+
+- id: claude-opus-5
+  # page: https://www.anthropic.com/news/claude-opus-5
+  name: Claude Opus 5
+  provider: Anthropic
+  open_weights: false
+  release_date: '2026-07-24'
+  aliases:
+  - Opus 5
+
+- id: claude-sonnet-5
+  # page: https://www.anthropic.com/news/claude-sonnet-5
+  name: Claude Sonnet 5
+  provider: Anthropic
+  open_weights: false
+  release_date: '2026-06-30'
+  aliases:
+  - Sonnet 5
+
+- id: claude-sonnet-5-5
+  # page: https://www.anthropic.com/claude-sonnet-5-5
+  name: Claude Sonnet 5.5
+  provider: Anthropic
+  open_weights: false
+  release_date: '2026-09-28'
+  aliases:
+  - Sonnet 5.5
+
+- id: deepseek-v4-pro-0813
+  # page: https://openrouter.ai/deepseek/deepseek-v4-pro-0813
+  name: DeepSeek V4 Pro 0813
+  provider: DeepSeek
+  open_weights: true
+  release_date: '2026-08-13'
+  local_runtime:
+    huggingface: deepseek-ai/DeepSeek-V4-Pro-0813
+
+- id: deepseek-v4-1-flash-1017
+  # page: https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017
+  name: DeepSeek V4.1 Flash 1017
+  provider: DeepSeek
+  open_weights: true
+  release_date: '2026-10-17'
+  local_runtime:
+    huggingface: deepseek-ai/DeepSeek-V4.1-Flash-1017
+
+- id: ember-1
+  # page: https://openrouter.ai/fireworks/ember-1
+  # open_weights false: Fireworks sells inference; no public repo (fireworks-ai/ember-1 is not public). CHECK
+  name: Ember-1
+  provider: Fireworks
+  open_weights: false
+  release_date: '2026-09-24'
+
+- id: copilot-fusion
+  # page: https://docs.github.com/en/copilot/concepts/models/copilot-fusion
+  name: Copilot Fusion
+  provider: GitHub
+  open_weights: false
+  release_date: '2026-11-17'
+
+- id: gemini-3-7-flash
+  # page: https://ai.google.dev/gemini-api/docs/models/gemini-3.7-flash
+  name: Gemini 3.7 Flash
+  provider: Google
+  open_weights: false
+  release_date: '2026-08-13'
+
+- id: gemini-3-8-flash
+  # page: https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash
+  name: Gemini 3.8 Flash
+  provider: Google
+  open_weights: false
+  release_date: '2026-09-02'
+
+- id: gemini-4-argon
+  # page: https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-argon/
+  name: Gemini 4 Argon
+  provider: Google
+  open_weights: false
+  release_date: '2026-09-30'
+
+- id: gemini-4-carbon
+  # page: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/
+  name: Gemini 4 Carbon
+  provider: Google
+  open_weights: false
+  release_date: '2026-10-28'
+
+- id: gemini-4-hydrogen
+  # page: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/
+  name: Gemini 4 Hydrogen
+  provider: Google
+  open_weights: false
+  release_date: '2026-11-12'
+
+- id: gemini-4-neon
+  # page: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/
+  name: Gemini 4 Neon
+  provider: Google
+  open_weights: false
+  release_date: '2026-11-18'
+
+- id: muse-ember
+  # page: https://dev.meta.ai/models/muse-ember
+  # open_weights false: Meta's developer API page; no Meta repo found. CHECK
+  name: Muse Ember
+  provider: Meta
+  open_weights: false
+  release_date: '2026-11-09'
+
+- id: muse-wonder
+  # page: https://dev.meta.ai/models/muse-wonder
+  # open_weights false: Meta's developer API page; no Meta repo found. CHECK
+  name: Muse Wonder
+  provider: Meta
+  open_weights: false
+  release_date: '2026-10-12'
+
+- id: minimax-m3
+  # page: https://openrouter.ai/minimax/minimax-m3
+  name: MiniMax M3
+  provider: MiniMax
+  open_weights: true
+  release_date: '2026-06-01'
+  local_runtime:
+    huggingface: MiniMaxAI/MiniMax-M3
+
+- id: mistral-large-4
+  # page: https://openrouter.ai/mistralai/mistral-large-4-0
+  name: Mistral Large 4
+  provider: Mistral AI
+  open_weights: true
+  release_date: '2026-10-06'
+  local_runtime:
+    huggingface: mistralai/Mistral-Large-4-1T-A52B
+
+- id: kimi-k3
+  # page: https://openrouter.ai/moonshotai/kimi-k3
+  name: Kimi K3
+  provider: Moonshot AI
+  open_weights: true
+  release_date: '2026-07-16'
+  local_runtime:
+    huggingface: moonshotai/Kimi-K3
+
+- id: kimi-k3-1-pro
+  # page: https://www.kimi.ai/blog/kimi-k3-1-pro
+  name: Kimi K3.1 Pro
+  provider: Moonshot AI
+  open_weights: true
+  release_date: '2026-10-24'
+  local_runtime:
+    huggingface: moonshotai/Kimi-K3.1-Pro
+
+- id: nemotron-3-5-super-vl
+  # page: https://openrouter.ai/nvidia/nemotron-3.5-super-vl
+  name: Nemotron 3.5 Super VL
+  provider: NVIDIA
+  open_weights: true
+  release_date: '2026-10-15'
+  local_runtime:
+    huggingface: nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16
+
+- id: gpt-5-4-mini
+  # page: https://openai.com/index/introducing-gpt-5-4-mini-and-nano/
+  name: GPT-5.4 Mini
+  provider: OpenAI
+  open_weights: false
+  release_date: '2026-03-17'
+
+- id: gpt-5-6-luna
+  # page: https://developers.openai.com/api/docs/models/gpt-5.6-luna
+  name: GPT-5.6 Luna
+  provider: OpenAI
+  open_weights: false
+  release_date: '2026-06-26'
+
+- id: gpt-5-6-sol
+  # page: https://developers.openai.com/api/docs/models/gpt-5.6-sol
+  name: GPT-5.6 Sol
+  provider: OpenAI
+  open_weights: false
+  release_date: '2026-06-26'
+
+- id: gpt-5-6-terra
+  # page: https://developers.openai.com/api/docs/models/gpt-5.6-terra
+  name: GPT-5.6 Terra
+  provider: OpenAI
+  open_weights: false
+  release_date: '2026-06-26'
+
+- id: gpt-6-astra
+  # page: https://developers.openai.com/api/docs/models/gpt-6-astra
+  name: GPT-6 Astra
+  provider: OpenAI
+  open_weights: false
+  release_date: '2026-09-03'
+
+- id: gpt-6-luna
+  # page: https://developers.openai.com/api/docs/models/gpt-6-luna
+  name: GPT-6 Luna
+  provider: OpenAI
+  open_weights: false
+  release_date: '2026-09-22'
+
+- id: gpt-6-sol
+  # page: https://developers.openai.com/api/docs/models/gpt-6-sol
+  name: GPT-6 Sol
+  provider: OpenAI
+  open_weights: false
+  release_date: '2026-09-22'
+
+- id: gpt-6-1-sol
+  # page: https://developers.openai.com/api/docs/models/gpt-6.1-sol
+  name: GPT-6.1 Sol
+  provider: OpenAI
+  open_weights: false
+  release_date: '2026-09-29'
+
+- id: gpt-6-1-terra
+  # page: https://developers.openai.com/api/docs/models/gpt-6.1-terra
+  name: GPT-6.1 Terra
+  provider: OpenAI
+  open_weights: false
+  release_date: '2026-10-26'
+
+- id: gpt-6-2-sol
+  # page: https://developers.openai.com/api/docs/models/gpt-6.2-sol
+  name: GPT-6.2 Sol
+  provider: OpenAI
+  open_weights: false
+  release_date: '2026-11-17'
+
+- id: beam-1-0
+  # page: https://openrouter.ai/reflection/beam-1.0-501b-a23b
+  name: Beam 1.0
+  provider: Reflection
+  open_weights: true
+  release_date: '2026-10-16'
+  local_runtime:
+    huggingface: reflection/Beam-1.0-501B-A23B
+
+- id: hy4
+  # page: https://openrouter.ai/tencent/hy4
+  name: Hy4
+  provider: Tencent
+  open_weights: true
+  release_date: '2026-11-04'
+  local_runtime:
+    huggingface: tencent/Hy4
+
+- id: hy4-flash
+  # page: https://openrouter.ai/tencent/hy4-flash
+  name: Hy4 Flash
+  provider: Tencent
+  open_weights: true
+  release_date: '2026-11-16'
+  local_runtime:
+    huggingface: tencent/Hy4-flash
+
+- id: hy4-preview
+  # page: https://openrouter.ai/tencent/hy4-preview
+  name: Hy4 Preview
+  provider: Tencent
+  open_weights: true
+  release_date: '2026-08-28'
+  local_runtime:
+    huggingface: tencent/Hy4-preview
+
+- id: inkling
+  # page: https://openrouter.ai/thinkingmachines/inkling
+  name: Inkling
+  provider: Thinking Machines Lab
+  open_weights: true
+  release_date: '2026-07-17'
+  local_runtime:
+    huggingface: thinkingmachines/Inkling
+
+- id: inkling-small
+  # page: https://openrouter.ai/thinkingmachines/inkling-small
+  name: Inkling Small
+  provider: Thinking Machines Lab
+  open_weights: true
+  release_date: '2026-07-30'
+  local_runtime:
+    huggingface: thinkingmachines/Inkling-Small
+
+- id: inkling-small-2
+  # page: https://thinkingmachines.ai/news/inkling-2-small/
+  name: Inkling Small 2
+  provider: Thinking Machines Lab
+  open_weights: true
+  release_date: '2026-11-05'
+  local_runtime:
+    huggingface: thinkingmachines/Inkling-2-Small
+
+- id: mimo-v2-6-flash
+  # page: https://openrouter.ai/xiaomi/mimo-v2.6-flash
+  name: MiMo V2.6 Flash
+  provider: Xiaomi
+  open_weights: true
+  release_date: '2026-09-22'
+  local_runtime:
+    huggingface: XiaomiMiMo/MiMo-V2.6-Flash-RL
+
+- id: mimo-v2-6-pro
+  # page: https://openrouter.ai/xiaomi/mimo-v2.6-pro
+  name: MiMo V2.6 Pro
+  provider: Xiaomi
+  open_weights: true
+  release_date: '2026-09-22'
+  local_runtime:
+    huggingface: XiaomiMiMo/MiMo-V2.6-Pro-RL
+
+- id: glm-5-3
+  # page: https://docs.z.ai/guides/llm/glm-5.3
+  name: GLM-5.3
+  provider: Z.ai
+  open_weights: true
+  release_date: '2026-08-14'
+  local_runtime:
+    huggingface: zai-org/GLM-5.3
+
+- id: glm-5-3-flash
+  # page: https://openrouter.ai/z-ai/glm-5.3-flash
+  name: GLM-5.3-Flash
+  provider: Z.ai
+  open_weights: true
+  release_date: '2026-08-26'
+  local_runtime:
+    huggingface: zai-org/GLM-5.3-Flash
+
+- id: grok-4-5
+  # page: https://docs.x.ai/developers/models/grok-4.5
+  name: Grok 4.5
+  provider: xAI
+  open_weights: false
+  release_date: '2026-07-16'
+
+- id: grok-4-6
+  # page: https://docs.x.ai/developers/models/grok-4.6
+  name: Grok 4.6
+  provider: xAI
+  open_weights: false
+  release_date: '2026-08-12'
+
+- id: grok-4-7
+  # page: https://docs.x.ai/developers/models/grok-4.7
+  name: Grok 4.7
+  provider: xAI
+  open_weights: false
+  release_date: '2026-09-21'
