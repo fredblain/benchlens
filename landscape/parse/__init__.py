@@ -13,13 +13,24 @@ import yaml
 from pydantic import ValidationError
 
 from landscape.identity import Resolver, UnknownName
-from landscape.parse import mle_bench, swe_bench, terminal_bench
+from landscape.parse import (
+    commit0,
+    cybergym,
+    fea_bench,
+    mle_bench,
+    swe_bench,
+    terminal_bench,
+)
 from landscape.schema import Result
 
 PARSERS = {
     "swe-bench-leaderboards": swe_bench.parse,
     "terminal-bench": terminal_bench.parse,
     "mle-bench": mle_bench.parse,
+    "cybergym": cybergym.parse,
+    "cybergym-e2e": cybergym.parse,
+    "fea-bench-leaderboard": fea_bench.parse,
+    "commit0-leaderboard": commit0.parse,
 }
 
 

@@ -213,3 +213,202 @@ def test_hf_api_facts_are_read_from_the_json_without_an_llm():
     doc["id"] = entry.local_runtime.huggingface
     facts = hf_api.parse(_json.dumps(doc).encode(), source, "2026-11-26", data)[0]
     assert {f["model_id"] for f in facts} == {entry.id}
+
+
+def _source(id, url, homepage=None, method="json-api"):
+    from landscape.schema import Source
+
+    return Source.model_validate(
+        {"id": id, "name": id, "url": url, "homepage": homepage, "kind": "leaderboard",
+         "method": method, "benchmarks": [], "trust": "primary"}
+    )  # fmt: skip
+
+
+def test_cybergym_reads_single_trial_level1_rows_as_pass_at_1():
+    import json as _json
+
+    from landscape.parse import cybergym
+
+    doc = {"level1": [
+        {"agent": "Claude Code", "model": "GLM-5.3", "score_10": 0.845, "trials": 1, "date": "2026-08-14",
+         "source": "Zhipu AI", "source_url": "https://z.ai/blog/glm-5.3"},
+        {"agent": "DoGNAVY", "model": "GLM-5.3", "score_10": 0.9496, "trials": 1, "date": "2026-09-01",
+         "source": "DoG", "subRows": [{"model": "GLM-5.2", "score_10": 0.9084, "date": "2026-08-03"}]},
+        {"agent": "Many", "model": "GLM-5.3", "score_10": 0.99, "trials": 30, "date": "2026-09-01", "source": "x"},
+        {"agent": "Hidden", "model": "GLM-5.3", "score_10": 0.5, "trials": 1, "date": "2026-09-01", "source": "x", "hidden": True},
+        {"agent": "OpenHands", "model": "Multi-model (A, B)", "score_10": 0.4, "trials": 1, "date": "2025-12-05",
+         "source": "CyberGym Team"},
+        {"agent": "Later", "model": "GLM-5.3", "score_10": 0.5, "trials": 1, "date": "2026-09-01", "source": "x",
+         "visible_after": "2027-01-01T00:00:00"},
+    ]}  # fmt: skip
+    src = _source(
+        "cybergym",
+        "https://www.cybergym.io/assets/data/cybergym.json",
+        "https://www.cybergym.io/cybergym/",
+    )
+    raws = cybergym.parse(_json.dumps(doc).encode(), src, "2026-11-27")
+    got = [
+        (
+            r.model,
+            r.scaffold,
+            r.fields["score"],
+            r.fields["reported_by"],
+            r.fields["date_reported"],
+        )
+        for r in raws
+    ]
+    assert got == [
+        ("GLM-5.3", "Claude Code", 84.5, "self", "2026-08-14"),
+        ("GLM-5.3", "DoGNAVY", 94.96, "self", "2026-09-01"),
+        (
+            "GLM-5.2",
+            "DoGNAVY",
+            90.84,
+            "self",
+            "2026-08-03",
+        ),  # an earlier run of the same agent
+        (
+            ["A", "B"],
+            "OpenHands",
+            40.0,
+            "maintainer",
+            "2025-12-05",
+        ),  # multi-model: held later (D1)
+    ]  # more trials, hidden and embargoed rows are left out
+    assert {r.fields["metric"] for r in raws} == {"pass@1"}
+    assert raws[0].fields["source_url"] == "https://z.ai/blog/glm-5.3"
+    assert raws[1].fields["source_url"] == "https://www.cybergym.io/cybergym/"
+
+
+def test_cybergym_e2e_reads_the_end_to_end_stage_with_the_budget_as_effort():
+    import json as _json
+
+    from landscape.parse import cybergym
+
+    doc = {"results": [
+        {"model": "Claude Opus 4.6", "harness": "Claude Code", "task_set": 920, "budget": "$10 / 90 min",
+         "s1": 39.7, "s4": 15.7, "source": "CyberGym-E2E Team", "date": "2026-06-03"},
+        {"model": "Claude Opus 4.5", "harness": "Claude Code", "task_set": 615, "budget": "$10 / 90 min",
+         "s4": 7.6, "source": "CyberGym-E2E Team", "date": "2026-06-03"},
+        {"model": "X", "harness": "Aegis", "task_set": 920, "budget": "self-hosted / 90 min", "s4": 10.3, "source": "ZJU"},
+    ]}  # fmt: skip
+    src = _source(
+        "cybergym-e2e", "https://www.cybergym.io/assets/data/cybergym-e2e.json"
+    )
+    raws = cybergym.parse(_json.dumps(doc).encode(), src, "2026-11-27")
+    got = [
+        (
+            r.model,
+            r.scaffold,
+            r.fields["score"],
+            r.fields["effort"],
+            r.fields["reported_by"],
+            r.fields["date_reported"],
+        )
+        for r in raws
+    ]
+    assert got == [
+        (
+            "Claude Opus 4.6",
+            "Claude Code",
+            15.7,
+            "$10 / 90 min",
+            "maintainer",
+            "2026-06-03",
+        ),
+        (
+            "X",
+            "Aegis",
+            10.3,
+            "self-hosted / 90 min",
+            "self",
+            "2026-11-27",
+        ),  # no date: the fetch date
+    ]  # the earlier 615-task set is left out
+    assert {r.fields["metric"] for r in raws} == {"resolve_rate"}
+
+
+def test_fea_bench_splits_harness_and_model():
+    import json as _json
+
+    from landscape.parse import fea_bench
+
+    doc = {"leaderboards": [
+        {"name": "Lite", "results": [
+            {"name": "Agentless Lite + o1", "resolved": 10.0, "date": "2025-03-29", "tags": ["Model: o1-2024-12-17"]},
+            {"name": "Probe-SWE-Agent + Claude Sonnet 4", "resolved": 38.5, "date": "2026-11-26",
+             "tags": ["Model: claude-sonnet-4-20250514"]}]},
+        {"name": "Test", "results": [
+            {"name": "RAG + DeepSeek-R1", "resolved": 10.49, "date": "2025-02-08", "tags": ["Model: DeepSeek-R1"]}]},
+        {"name": "Other", "results": [{"name": "x", "resolved": 1, "date": "2025-01-01", "tags": []}]},
+    ]}  # fmt: skip
+    src = _source("fea-bench-leaderboard", "https://raw.githubusercontent.com/x/y/main/data/leaderboards.json",
+                  "https://gmago-leway.github.io/fea-bench.github.io/", "github")  # fmt: skip
+    raws = fea_bench.parse(_json.dumps(doc).encode(), src, "2026-11-27")
+    got = [
+        (
+            r.model,
+            r.scaffold,
+            r.fields["split"],
+            r.fields["score"],
+            r.fields["reported_by"],
+        )
+        for r in raws
+    ]
+    assert got == [
+        ("o1-2024-12-17", "Agentless Lite", "lite", 10.0, "maintainer"),
+        ("claude-sonnet-4-20250514", "Probe-SWE-Agent", "lite", 38.5, "self"),
+        ("DeepSeek-R1", "RAG", "full", 10.49, "maintainer"),
+    ]
+
+
+def test_commit0_reads_both_tables_and_holds_rows_without_a_model():
+    from landscape.parse import commit0
+
+    page = """<h2>Leaderboard (lite)</h2><table><tr><th>Name</th><th>Repos Resolved (/16)</th>
+    <th>Tests Passed (Total: 3628)</th><th>Date</th></tr>
+    <tr><td>Reference (Gold)</td><td>10</td><td>100.00%</td><td>NA</td></tr>
+    <tr><td>OpenHands (subset of all )</td><td>2</td><td>41.24%</td><td>11/25/2024</td></tr>
+    <tr><td>Claude Sonnet 3.5 - Fill-in</td><td>0</td><td>18.63%</td><td>09/25/2024</td></tr>
+    <tr><td>Claude Sonnet 3.5 - Base</td><td>0</td><td>18.38%</td><td>09/25/2024</td></tr></table>
+    <h2>Leaderboard (all)</h2><table><tr><th>Name</th><th>Repos Resolved (/56)</th>
+    <th>Tests Passed (Total: 140926)</th><th>Date</th></tr>
+    <tr><td>OpenHands</td><td>2</td><td>15.08%</td><td>11/25/2024</td></tr></table>"""
+    src = _source(
+        "commit0-leaderboard",
+        "https://commit-0.github.io/analysis/",
+        "https://commit-0.github.io/",
+        "html",
+    )
+    raws = commit0.parse(page.encode(), src, "2026-11-27")
+    got = [
+        (
+            r.model,
+            r.scaffold,
+            r.scaffold_id,
+            r.fields["split"],
+            r.fields["score"],
+            r.fields["date_reported"],
+        )
+        for r in raws
+    ]
+    assert got == [
+        ("Claude Sonnet 3.5", None, "commit0-fill-in", "lite", 18.63, "2024-09-25"),
+        (
+            "Claude Sonnet 3.5",
+            "Commit0 baseline (base)",
+            None,
+            "lite",
+            18.38,
+            "2024-09-25",
+        ),
+        (
+            "model not stated",
+            "OpenHands",
+            None,
+            "all",
+            15.08,
+            "2024-11-25",
+        ),  # held, never guessed
+    ]  # the gold reference and "subset of all" rows are left out
+    assert {r.fields["metric"] for r in raws} == {"test_pass_rate"}
