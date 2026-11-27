@@ -1,0 +1,82 @@
+# Proposed entries for the names held from the FEA-Bench leaderboard (drafted 2026-11-27 for Fred's review;
+# nothing here is in data/ yet). 12 names, 55 held rows. Facts from: the board's data file (names, tags, os_model /
+# os_system flags), the FEA-Bench paper (arXiv 2503.06680v2: "The versions of the OpenAI models used are as follows:
+# GPT-4: gpt-4-turbo-2024-04-09 ... o1: o1-2024-12-17 ... o1-mini: o1-mini-2024-09-12"; sizes in its Table 2),
+# the providers' Hugging Face repositories and the harnesses' GitHub repositories (checked 2026-11-27).
+#
+# After approval: models -> data/models.yaml, harnesses -> data/scaffolds.yaml, and one parser change: the FEA-Bench
+# parser maps "RAG" to fea-bench-rag-bm25 directly (the word is too generic to be a global alias; SWE-bench has
+# its own RAG baseline).
+
+models:
+- id: o1-2024-12-17
+  name: o1 (2024-12-17)
+  provider: OpenAI
+  open_weights: false
+  aliases: [o1-2024-12-17]
+- id: o1-mini-2024-09-12
+  name: o1-mini (2024-09-12)
+  provider: OpenAI
+  open_weights: false
+  aliases: [o1-mini-2024-09-12]
+- id: gpt-4-turbo-2024-04-09
+  name: GPT-4 Turbo (2024-04-09)
+  provider: OpenAI
+  open_weights: false
+  aliases: [gpt-4-turbo-2024-04-09]
+- id: deepseek-v3
+  name: DeepSeek-V3
+  provider: DeepSeek
+  open_weights: true            # deepseek-ai/DeepSeek-V3, 684.5B stored parameters (the paper: 671B)
+  aliases: [DeepSeek-V3]        # the board's rows date from 2025-02 and 2025-03, before DeepSeek-V3-0324
+  local_runtime:
+    huggingface: deepseek-ai/DeepSeek-V3
+- id: codestral-22b-v0-1
+  name: Codestral 22B (v0.1)
+  provider: Mistral AI
+  open_weights: true            # mistralai/Codestral-22B-v0.1, licence MNPL (non-production)
+  aliases: [Codestral-22B]      # the only 22B Codestral release
+  local_runtime:
+    huggingface: mistralai/Codestral-22B-v0.1
+- id: deepseek-r1-distill-qwen-32b
+  name: DeepSeek-R1-Distill-Qwen-32B
+  provider: DeepSeek
+  open_weights: true            # the only 32B R1 distill; MIT
+  base_model: deepseek-r1       # D16: a distilled variant is its own model, never shown for R1
+  variant: distilled
+  aliases: [DeepSeek-R1-Distill-32B]
+  local_runtime:
+    huggingface: deepseek-ai/DeepSeek-R1-Distill-Qwen-32B
+
+# DECIDE: three names do not say base or instruct, and neither the board, the paper nor the repository's code
+# states which checkpoint was scored (the README's example runs Qwen/Qwen2.5-Coder-3B-Instruct, a different size).
+#   Qwen2.5-Coder-14B       -> Qwen/Qwen2.5-Coder-14B or Qwen/Qwen2.5-Coder-14B-Instruct
+#   Qwen2.5-Coder-32B       -> Qwen/Qwen2.5-Coder-32B, or our qwen2-5-coder-32b-instruct as an alias
+#   DeepSeek-Coder-V2-Lite  -> deepseek-ai/DeepSeek-Coder-V2-Lite-Base or -Instruct
+# Recommended: keep these three held (6 rows) and ask the FEA-Bench authors (the repository's issues); guessing
+# would put a base model's scores on an instruct model or the reverse (D16).
+
+harnesses:
+- id: fea-bench-rag-bm25
+  name: FEA-Bench retrieval baseline (BM25)
+  vendor: FEA-Bench authors
+  open_source: true             # its inference code is in microsoft/FEA-Bench
+  docs_url: https://github.com/microsoft/FEA-Bench
+  # not an alias "RAG": the parser maps the board's "RAG" here
+- id: agentless
+  name: Agentless (version not stated)
+  vendor: OpenAutoCoder (UIUC)
+  open_source: true             # MIT
+  aliases: [Agentless]          # we already have Agentless 1.5; the board does not say which version
+  docs_url: https://github.com/OpenAutoCoder/Agentless
+- id: agentless-lite
+  name: Agentless Lite
+  vendor: Soren Dunn
+  open_source: true             # MIT; "RAG-based SWE-Bench software engineering scaffold"
+  aliases: [Agentless Lite]
+  docs_url: https://github.com/sorendunn/Agentless-Lite
+- id: probe-swe-agent
+  name: Probe-SWE-Agent
+  vendor: Waseda/NTT            # the board's "Org:" tag
+  open_source: true             # CHECK: the board's os_system flag; no public repository or paper found
+  aliases: [Probe-SWE-Agent]

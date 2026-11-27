@@ -348,7 +348,7 @@ def test_fea_bench_splits_harness_and_model():
     got = [
         (
             r.model,
-            r.scaffold,
+            r.scaffold or r.scaffold_id,
             r.fields["split"],
             r.fields["score"],
             r.fields["reported_by"],
@@ -358,7 +358,8 @@ def test_fea_bench_splits_harness_and_model():
     assert got == [
         ("o1-2024-12-17", "Agentless Lite", "lite", 10.0, "maintainer"),
         ("claude-sonnet-4-20250514", "Probe-SWE-Agent", "lite", 38.5, "self"),
-        ("DeepSeek-R1", "RAG", "full", 10.49, "maintainer"),
+        # "RAG" is FEA-Bench's own baseline, linked by id
+        ("DeepSeek-R1", "fea-bench-rag-bm25", "full", 10.49, "maintainer"),
     ]
 
 

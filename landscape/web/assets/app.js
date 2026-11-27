@@ -402,7 +402,9 @@
   }
 
   const SORTS = {
-    system: (a, b) => systemText(a).localeCompare(systemText(b)) || benchmarks[a.benchmark_id].name.localeCompare(benchmarks[b.benchmark_id].name),
+    // the model first, so one model's rows stay together ("GPT-5 mini" never splits "GPT-5")
+    system: (a, b) => models[a.model_id].name.localeCompare(models[b.model_id].name) || systemText(a).localeCompare(systemText(b))
+      || benchmarks[a.benchmark_id].name.localeCompare(benchmarks[b.benchmark_id].name),
     benchmark: (a, b) => benchmarks[a.benchmark_id].name.localeCompare(benchmarks[b.benchmark_id].name) || b.score - a.score,
     score: (a, b) => b.score - a.score,
     reported_by: (a, b) => a.reported_by.localeCompare(b.reported_by),

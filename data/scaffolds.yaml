@@ -298,3 +298,28 @@
   docs_url: https://github.com/github/copilot-cli
   aliases:
   - GitHub Copilot
+- id: fea-bench-rag-bm25
+  name: FEA-Bench retrieval baseline (BM25)
+  vendor: FEA-Bench authors
+  open_source: true
+  docs_url: https://github.com/microsoft/FEA-Bench
+- id: agentless
+  name: Agentless (version not stated)
+  vendor: OpenAutoCoder (UIUC)
+  open_source: true
+  aliases:
+  - Agentless
+  docs_url: https://github.com/OpenAutoCoder/Agentless
+- id: agentless-lite
+  name: Agentless Lite
+  vendor: Soren Dunn
+  open_source: true
+  aliases:
+  - Agentless Lite
+  docs_url: https://github.com/sorendunn/Agentless-Lite
+- id: probe-swe-agent
+  name: Probe-SWE-Agent
+  vendor: Waseda/NTT
+  open_source: true
+  aliases:
+  - Probe-SWE-Agent

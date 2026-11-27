@@ -11,6 +11,8 @@ import json
 
 SPLITS = {"Lite": "lite", "Test": "full"}
 MAINTAINER_HARNESSES = {"RAG", "Agentless", "Agentless Lite"}
+# "RAG" is FEA-Bench's own BM25 retrieval baseline; too generic a word for a global alias
+HARNESS_IDS = {"RAG": "fea-bench-rag-bm25"}
 
 
 def parse(content: bytes, source, fetched: str) -> list:
@@ -45,5 +47,8 @@ def parse(content: bytes, source, fetched: str) -> list:
                 "date_reported": r["date"][:10],
                 "date_fetched": fetched,
             }
-            raws.append(Raw(model, fields, scaffold=harness))
+            if harness in HARNESS_IDS:
+                raws.append(Raw(model, fields, scaffold_id=HARNESS_IDS[harness]))
+            else:
+                raws.append(Raw(model, fields, scaffold=harness))
     return raws

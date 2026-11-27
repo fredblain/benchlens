@@ -1,6 +1,48 @@
 - date: '2026-11-27'
   kind: results
   models:
+  - claude-sonnet-4
+  benchmarks:
+  - cybergym
+  text: 'Claude Sonnet 4: 2 new results on CyberGym'
+- date: '2026-11-27'
+  kind: results
+  models:
+  - claude-sonnet-4-5
+  benchmarks:
+  - cybergym
+  text: 'Claude Sonnet 4.5: 1 new result on CyberGym (self-reported)'
+- date: '2026-11-27'
+  kind: results
+  models:
+  - glm-5-3
+  benchmarks:
+  - cybergym
+  text: 'GLM-5.3: 1 new result on CyberGym (self-reported)'
+- date: '2026-11-27'
+  kind: results
+  models:
+  - gpt-5
+  benchmarks:
+  - cybergym
+  text: 'GPT-5: 1 new result on CyberGym'
+- date: '2026-11-27'
+  kind: results
+  models:
+  - grok-4-5
+  benchmarks:
+  - cybergym
+  text: 'Grok 4.5: 1 new result on CyberGym (self-reported)'
+- date: '2026-11-27'
+  kind: results
+  models:
+  - grok-4-6
+  benchmarks:
+  - cybergym
+  text: 'Grok 4.6: 1 new result on CyberGym (self-reported)'
+- date: '2026-11-27'
+  kind: results
+  models:
   - copilot-fusion
   benchmarks:
   - terminal-bench-4-1
