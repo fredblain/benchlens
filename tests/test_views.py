@@ -129,11 +129,11 @@ f.onload = () => {
 
 @needs_browser
 def test_smallest_matches_the_python_reference(tmp_path):
-    """P7b.2: for every kind of work and bar, the page names the same model."""
+    """P7b.2: for every task type and bar, the page names the same model."""
     build(DATA, tmp_path / "site")
     out = drive(tmp_path / "site", tmp_path, GRID, "#v=1&view=smallest")
     disabled = out.pop("_disabled")
-    # listed, not choosable: kinds of work with no main-measure result yet
+    # listed, not choosable: task types with no main-measure result yet
     scored = {
         b.family
         for b in DATA["benchmarks"]
@@ -322,7 +322,7 @@ def test_compare_cells_match_the_model_profile(tmp_path):
     }
     assert (
         set(first["cols"]) == with_bench >= with_results
-    )  # empty kinds of work stay listed
+    )  # empty task types stay listed
     assert "models with results" in out["summary"]
 
     # sorting by a column: best first, gaps last
@@ -662,7 +662,7 @@ f.onload = async () => {
 
 @needs_browser
 def test_explore_systems_and_filters_narrow_every_score_section(tmp_path):
-    """Fred, 2026-11-27: the Filters (kinds of work and benchmarks, models, your setup)
+    """Fred, 2026-11-27: the Filters (task types and benchmarks, models, your setup)
     narrow every Explore section that shows scores; Sources and Changelog never change."""
     build(DATA, tmp_path / "site")
     out = drive(tmp_path / "site", tmp_path, IMPACT)
@@ -702,7 +702,7 @@ f.onload = async () => {
 
 @needs_browser
 def test_systems_lists_every_model_and_search_only_narrows_the_list(tmp_path):
-    """Fred, 2026-11-27: one Filters section first (kinds of work, models, your setup);
+    """Fred, 2026-11-27: one Filters section first (task types, models, your setup);
     the models list shows every model, all ticked by default, with a search box that never
     changes the selection or the link; no numbers."""
     build(DATA, tmp_path / "site")
@@ -734,14 +734,14 @@ f.onload = async () => {
 
 
 def multi_family_models():
-    """Models with results on 2 or more radar kinds of work: the radar's pool."""
+    """Models with results on 2 or more radar task types: the radar's pool."""
     return {m for m, per in reference_shares().items() if len(per) >= 2}
 
 
 @needs_browser
 def test_profiles_table_lists_every_selected_model_and_follows_filters(tmp_path):
     """The table lists every selected model with results; the radar draws only models
-    with results on 2+ kinds of work (Fred, 2026-11-27), and filters still apply."""
+    with results on 2+ task types (Fred, 2026-11-27), and filters still apply."""
     build(DATA, tmp_path / "site")
     out = drive(tmp_path / "site", tmp_path, PROFILE_ROWS, "#v=1&view=explore")
     scored = set(reference_shares())  # every model is selected by default (2026-11-27)
@@ -904,9 +904,9 @@ f.onload = () => setTimeout(() => {
 
 @needs_browser
 def test_radar_says_what_it_shows_and_rows_can_be_put_on_it(tmp_path):
-    """Fred, 2026-11-27: the radar draws models with results on 2+ kinds of work, picked
-    in the table beside it (up to 8, colour + point shape); top 5 per kind of work below;
-    then every model, sorted on the first kind of work, best first."""
+    """Fred, 2026-11-27: the radar draws models with results on 2+ task types, picked
+    in the table beside it (up to 8, colour + point shape); top 5 per task type below;
+    then every model, sorted on the first task type, best first."""
     build(DATA, tmp_path / "site")
     out = drive(tmp_path / "site", tmp_path, RADAR_STATUS, "#v=1&view=explore&all=1")
     scored = {r.model_id for r in DATA["results"]}
@@ -923,7 +923,7 @@ def test_radar_says_what_it_shows_and_rows_can_be_put_on_it(tmp_path):
     for m in DATA["models"]:  # a model with no result is named, never silently dropped
         if m.id not in scored:
             assert m.name in out["status"]
-    # top 5: at most five per kind of work, best first, matching the Python reference
+    # top 5: at most five per task type, best first, matching the Python reference
     shares = reference_shares()
     for fam, items in out["top5"]:
         assert 1 <= len(items) <= 5
@@ -931,7 +931,7 @@ def test_radar_says_what_it_shows_and_rows_can_be_put_on_it(tmp_path):
         assert values == sorted(values, reverse=True)
         best = max(per[fam][0] for per in shares.values() if fam in per)
         assert values[0] == round(best * 100)
-    # every model table: sorted on its first kind of work column, best first
+    # every model table: sorted on its first task type column, best first
     col = [float(v) for v in out["firstCol"] if v]
     assert out["sorted"] == 1 and col == sorted(col, reverse=True)
     # ticking a fifth line adds it with its own shape and a dashed line; unticking removes it

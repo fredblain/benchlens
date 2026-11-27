@@ -38,20 +38,20 @@
   // D22: question-first. "start" is the question list; "explore" is the full page.
   const VIEWS = ["start", "smallest", "fit", "compare", "cost", "disagree", "explore"];
   const QUESTIONS = [
-    ["smallest", "Find", "What is the smallest model that is good enough for coding?", "Pick the kind of work and how good it must be; get the smallest model that clears the bar."],
+    ["smallest", "Find", "What is the smallest model that is good enough for coding?", "Pick the task type and how good it must be; get the smallest model that clears the bar."],
     ["fit", "Find", "Which models fit my setup and budget?", "Your own machine or a service, memory, monthly budget, licence and data region."],
-    ["compare", "Compare", "How do models compare on a kind of work?", "Bug fixing, feature work, building from a spec, terminal tasks, data and ML."],
+    ["compare", "Compare", "How do models compare on a task type?", "Bug fixing, feature work, building from a spec, terminal tasks, data and ML."],
     ["cost", "Compare", "What does it cost?", "Free to run yourself, a subscription you already have, or pay per use."],
     ["disagree", "Understand", "Why do the numbers disagree?", "The same model can score very differently. See who reported what, and why."],
   ];
   const defaultState = () => ({
     view: "start",
-    sm: "", // P7b.2: kind of work (family id); chosen by the user, never defaulted (D22)
+    sm: "", // P7b.2: task type (family id); chosen by the user, never defaulted (D22)
     bar: 80, // share of the best tracked score that counts as good enough (%)
     smOpen: true, // only models with open weights
     smSize: "total", // "total" or "active" parameters
     profSort: { key: "", dir: -1 }, // Profiles table: "" = the first family column with results, best first
-    cmpSort: { key: "", dir: -1 }, // P7b.4: "" = the kind of work with most models; "name", "size" or a family id
+    cmpSort: { key: "", dir: -1 }, // P7b.4: "" = the task type with most models; "name", "size" or a family id
     cmpWho: "results", // "results" = every model with results, "sel" = the selection
     cmpRadar: false, // also draw the radar (up to 4 rows)
     costTab: "tier", // P7b.5: the cost chart shown, "tier" (by access) or "task" (by cost per task)
@@ -271,7 +271,7 @@
     const notes = [];
     const n = dropped.model.length;
     if (n) notes.push(`This link named ${n} model${n === 1 ? "" : "s"} that ${n === 1 ? "is" : "are"} no longer tracked (${dropped.model.join(", ")}).`);
-    if (dropped.family.length) notes.push(`Unknown kinds of work were ignored (${dropped.family.join(", ")}).`);
+    if (dropped.family.length) notes.push(`Unknown task types were ignored (${dropped.family.join(", ")}).`);
     if (dropped.value.length) notes.push(`Unknown settings were ignored: ${dropped.value.join(", ")}.`);
     // P7b.3: "run on my own machine" and "open weights" are one setting
     if (["own", "service"].includes(q.get("run"))) s.req.run = q.get("run");
@@ -378,7 +378,7 @@
     return r.scaffold_id === "unspecified" ? "agent harness not stated" : scaffolds[r.scaffold_id].name;
   }
 
-  // Explore's rule (Fred, 2026-11-27): the Filters (kinds of work and benchmarks, models, your
+  // Explore's rule (Fred, 2026-11-27): the Filters (task types and benchmarks, models, your
   // setup) narrow every section below them. A model is in the pool when it is selected, passes
   // the open-weights filter and fails no requirement (one that could not be checked stays).
   let fitOut = null; // ids failing a requirement; recomputed on every render
@@ -442,14 +442,14 @@
     return [...subs, ...apis];
   }
   function rankOptions() {
-    // a kind of work without results stays in the menu but says so (Fred, 2026-11-27)
+    // a task type without results stays in the menu but says so (Fred, 2026-11-27)
     const hasResult = new Set(data.results.filter((r) => r.latest && eligible(benchmarks[r.benchmark_id])).map((r) => benchmarks[r.benchmark_id].family));
     const hasBench = new Set(data.benchmarks.filter(eligible).map((b) => b.family));
     const note = (f) => (hasResult.has(f.id) ? "" : hasBench.has(f.id) ? " (no results yet)" : " (no benchmark yet)");
     const fams = data.families.filter((f) => f.on_radar !== false).sort((a, b) => a.axis_order - b.axis_order)
-      .map((f) => ({ value: `family:${f.id}`, label: `Kind of work: ${f.name}${note(f)}` }));
+      .map((f) => ({ value: `family:${f.id}`, label: `Task type: ${f.name}${note(f)}` }));
     const benches = directoryOrder.filter(eligible).map((b) => ({ value: `benchmark:${b.id}`, label: `Benchmark: ${b.name}` }));
-    return [...fams, { value: "mean", label: "Average over all kinds of work" }, ...benches];
+    return [...fams, { value: "mean", label: "Average over all task types" }, ...benches];
   }
   function scaffoldOptions() {
     return [...new Set(data.results.filter((r) => r.latest).map((r) => r.scaffold_id))].sort();
@@ -773,7 +773,7 @@
       return { k, cov: p.reduce((a, x) => a + x.n, 0), mean: p.reduce((a, x) => a + x.value, 0) / (p.length || 1) };
     }).filter((x) => x.cov).sort((a, b) => b.cov - a.cov || b.mean - a.mean || keyText(a.k).localeCompare(keyText(b.k)));
   }
-  // The radar compares a model across kinds of work, so it draws only rows with results on
+  // The radar compares a model across task types, so it draws only rows with results on
   // at least 2 of its axes (Fred, 2026-11-27); one result is a dot, shown in the top 5 instead.
   // Ranked for the default pick: in the top 5 on more axes, then more axes, then higher mean.
   function radarPool() {
@@ -909,7 +909,7 @@
     if (summaryBox) summaryBox.replaceChildren(...(summary ? [summary] : [])); // beside the radar; the table goes below
     table.replaceChildren(...[summaryBox ? null : summary, rows.length
       ? el("table", { class: "profile", id: `${name}-profile` },
-        el("caption", {}, `Share of the best tracked score per kind of work (D5), with how many of its benchmarks each ${unit} has.`
+        el("caption", {}, `Share of the best tracked score per task type (D5), with how many of its benchmarks each ${unit} has.`
           + (sort ? " Click ⇅ in a column title to sort." : "")),
         el("thead", {}, el("tr", {},
           th("name", "", sort ? sortButton("name", unit === "model" ? "Model" : "System") : unit === "model" ? "Model" : "System"),
@@ -951,12 +951,12 @@
     $("radar-pick").replaceChildren(
       el("label", { class: "level" }, "Compare ", level),
       pool.length ? el("table", { class: "radar-pick", id: "radar-pick-table" },
-        el("caption", {}, `On the radar (up to ${RADAR_MAX}): every ${unit} with results on at least 2 of its kinds of work.`),
+        el("caption", {}, `On the radar (up to ${RADAR_MAX}): every ${unit} with results on at least 2 of its task types.`),
         el("thead", {}, el("tr", {},
           el("th", { scope: "col" }, el("span", { class: "sr-only" }, "On the radar")),
           el("th", { scope: "col" }, unit === "model" ? "Model" : "System"),
-          el("th", { scope: "col", title: "Kinds of work on the radar with a result" }, "Kinds"),
-          el("th", { scope: "col", title: "Kinds of work where it is in the top 5" }, "Top 5 in"))),
+          el("th", { scope: "col", title: "Task types on the radar with a result" }, "Kinds"),
+          el("th", { scope: "col", title: "Task types where it is in the top 5" }, "Top 5 in"))),
         el("tbody", {}, ...pool.map((x) => {
           const r = keys.indexOf(x.k);
           return el("tr", { class: r < 0 ? "" : "on-radar", "data-key": x.k },
@@ -965,10 +965,10 @@
             el("td", { class: "num" }, String(x.axes)),
             el("td", { class: "num" }, String(x.tops)));
         })))
-        : el("p", { class: "empty" }, `No selected ${unit} has results on 2 or more kinds of work yet, so the radar has nothing to compare. The top 5 and the table below show every result.`));
+        : el("p", { class: "empty" }, `No selected ${unit} has results on 2 or more task types yet, so the radar has nothing to compare. The top 5 and the table below show every result.`));
   }
 
-  // Top 5 per kind of work: one small bar chart per family with results (Fred, 2026-11-27).
+  // Top 5 per task type: one small bar chart per family with results (Fred, 2026-11-27).
   function renderTopFive(fams, rows, keys) {
     const per = rows.map((k) => ({ k, p: profile(k, fams) }));
     const lists = fams.map((x, i) => ({ x, top: per.filter((r) => r.p[i].value !== null).sort((a, b) => b.p[i].value - a.p[i].value
@@ -1015,9 +1015,9 @@
     const notListed = (list, why) => (list.length ? ` Not listed, ${why}: ${names(list)}.` : "");
     const plural = (n) => `${n} ${unit}${n === 1 ? "" : "s"}`;
     $("radar-status").replaceChildren(...(rows.length ? [
-      el("b", {}, `On the radar: ${keys.length} of ${plural(pool.length)} with results on 2 or more kinds of work.`),
+      el("b", {}, `On the radar: ${keys.length} of ${plural(pool.length)} with results on 2 or more task types.`),
       ` Tick up to ${RADAR_MAX} in the table beside it; each line has its own colour and point shape. `,
-      `Below: the five best per kind of work, then all ${plural(rows.length)} with results in one table.`,
+      `Below: the five best per task type, then all ${plural(rows.length)} with results in one table.`,
       notListed(none, "no accepted result yet"), notListed(hidden, "your filters leave no result")]
       : []));
     $("radar-level-note").replaceChildren(...(state.level === "model"
@@ -1034,13 +1034,13 @@
     const shownFams = axes.length + offList.length;
     $("radar-off").replaceChildren(...[
       axes.length < 3 ? el("p", { id: "radar-needs" }, axes.length
-        ? `The radar needs at least 3 kinds of work with a benchmark; your filters leave ${axes.length}, so only the table is shown.`
-        : "No ticked kind of work has a benchmark that passes your filters.") : null,
+        ? `The radar needs at least 3 task types with a benchmark; your filters leave ${axes.length}, so only the table is shown.`
+        : "No ticked task type has a benchmark that passes your filters.") : null,
       offList.length ? el("div", { id: "radar-not-yet" }, "Not yet on the radar:", el("ul", {}, ...offList)) : null,
       why.none.length ? el("p", { id: "radar-no-bench" }, `Ticked but no benchmark tracked yet, so no axis: ${why.none.join(", ")}.`) : null,
       why.tags.length ? el("p", { id: "radar-tags" }, `Ticked, but none of their benchmarks passes your other filters: ${why.tags.join(", ")}.`) : null,
       why.design.length ? el("p", {}, `Never drawn on the radar: ${why.design.join(", ")} (a baseline with no work inside a repository).`) : null,
-      shownFams && axes.length >= 3 ? el("p", { class: "muted" }, `The radar's axes are the ${axes.length} ticked kind${axes.length === 1 ? "" : "s"} of work with at least one benchmark (D3a).`) : null].filter(Boolean));
+      shownFams && axes.length >= 3 ? el("p", { class: "muted" }, `The radar's axes are the ${axes.length} ticked task type${axes.length === 1 ? "" : "s"} with at least one benchmark (D3a).`) : null].filter(Boolean));
     renderQualities();
     renderModelView();
     renderDrill();
@@ -1127,7 +1127,7 @@
   }
   // P7.6: every family view links to its section on the families page
   const aboutFamily = (f, text = "about") =>
-    el("a", { class: "about-fam", href: `families.html#${f.id}`, title: `About ${f.name}: what the agent must do and why it is a separate kind of work` }, text);
+    el("a", { class: "about-fam", href: `families.html#${f.id}`, title: `About ${f.name}: what the agent must do and why it is a separate task type` }, text);
   function familyButton(f) {
     const b = el("button", { type: "button", class: "link fam", title: `Show ${f.name}: its benchmarks and raw scores` }, f.name);
     b.addEventListener("click", () => openFamily(f.id));
@@ -1141,7 +1141,7 @@
 
   function renderDrill() {
     const box = $("drill");
-    fillOptions("drill-family", [{ value: "", label: "choose a kind of work" },
+    fillOptions("drill-family", [{ value: "", label: "choose a task type" },
       ...data.families.map((f) => ({ value: f.id, label: f.name }))], state.fd);
     if (!state.fd) { box.replaceChildren(); return; }
     const f = families[state.fd];
@@ -1172,20 +1172,20 @@
     const values = keys.map((k) => profile(k, [{ f, list: counted }])[0]);
     const foot = [
       el("tr", {}, el("th", { scope: "row" }, "Coverage"), ...values.map((v) => el("td", {}, `${v.n}/${v.m} benchmarks`)), el("td", {}, "")),
-      el("tr", { class: "value" }, el("th", { scope: "row" }, "Value for this kind of work (mean share of best, D5)"),
+      el("tr", { class: "value" }, el("th", { scope: "row" }, "Value for this task type (mean share of best, D5)"),
         ...values.map((v) => el("td", {}, v.value === null ? "—" : `${Math.round(v.value * 100)}% of best`)), el("td", {}, "")),
     ];
     const close = el("button", { type: "button" }, "Close");
     close.addEventListener("click", () => update((s) => (s.fd = "")));
     box.replaceChildren(...[
       el("div", { class: "drill-head" }, el("h4", {}, swatch(f.id), f.name), close),
-      el("p", { class: "lead" }, f.description, " ", aboutFamily(f, "About this kind of work")),
+      el("p", { class: "lead" }, f.description, " ", aboutFamily(f, "About this task type")),
       keys.length
         ? el("div", { class: "table-x" }, el("table", { class: "profile", id: "drill-table" },
           el("caption", {}, "Raw scores (share of the best tracked score); the value is the mean of the shares over the benchmarks each system has."),
           el("thead", {}, head), el("tbody", {}, ...rows), el("tfoot", {}, ...foot)))
         : el("p", { class: "empty" }, "No selected system has results here."),
-      all.length ? null : el("p", { class: "empty" }, "No benchmark for this kind of work yet.")].filter(Boolean));
+      all.length ? null : el("p", { class: "empty" }, "No benchmark for this task type yet.")].filter(Boolean));
   }
 
   // ---- same model, different harnesses (P5.2, D1) -----------------------
@@ -1540,12 +1540,12 @@
   function renderCost() {
     const basis = cqBasis();
     fillOptions("cq", [...data.families.filter((f) => f.on_radar !== false).map((f) => ({ value: f.id, label: f.name })),
-      { value: "mean", label: "Average over all kinds of work" }], basis);
+      { value: "mean", label: "Average over all task types" }], basis);
     const pool = data.models.filter((m) => inPool(m.id));
     const { missing, noScore } = costCharts("cq", pool, (m) => modelQuality(m, basis), ["task", "tier"]);
     $("cq-notes").replaceChildren(...[
       missing.length ? el("p", {}, `No access option recorded: ${missing.join(", ")}.`) : null,
-      noScore.length ? el("p", {}, `No result for this kind of work: ${noScore.join(", ")}.`) : null,
+      noScore.length ? el("p", {}, `No result for this task type: ${noScore.join(", ")}.`) : null,
       el("p", {}, "Tick tools under \"Find models that fit\", Tools I already have, to move their models to \"Already have\" (no extra cost, D14). Estimates use the model's API price and the tokens a source reports per task.")].filter(Boolean));
   }
 
@@ -1775,7 +1775,7 @@
     if (!state.showAll && !state.models.size) active.push("no model is selected");
     if (state.text.trim()) active.push(`text "${state.text.trim()}"`);
     if (state.canonicalOnly) active.push("one score per system and benchmark");
-    if (f.families.size) active.push("the kind-of-work filter");
+    if (f.families.size) active.push("the task-type filter");
     if (f.hideSelf) active.push("hiding self-reported results");
     if (f.openWeights) active.push("open weights only");
     if (f.contamination) active.push("contamination-resistant only");
@@ -1940,7 +1940,7 @@
     return el("article", { class: inRadar ? "entry" : "entry retired", id: `bench-${b.id}` },
       el("h3", {}, swatch(b.family), b.name, version, " ", here(b.id)),
       el("dl", { class: "spec" },
-        el("dt", {}, "Kind of work"), el("dd", {}, fam.name, " · ", aboutFamily(fam, "About this kind of work")),
+        el("dt", {}, "Task type"), el("dd", {}, fam.name, " · ", aboutFamily(fam, "About this task type")),
         ...explainerRows(b, fam),
         el("dt", {}, "Size"), el("dd", {}, size),
         el("dt", {}, "Graded by"), el("dd", {}, GRADING[b.grading] || b.grading),
@@ -1961,7 +1961,7 @@
     const x = b.explainer;
     if (!x) {
       return [el("dt", {}, "A task"), el("dd", {},
-        fam.description, el("span", { class: "muted" }, " (description of the kind of work; benchmark explainer to come)"))];
+        fam.description, el("span", { class: "muted" }, " (description of the task type; benchmark explainer to come)"))];
     }
     return [
       el("dt", {}, "What it asks"), el("dd", {}, x.summary),
@@ -2111,10 +2111,10 @@
     return { rows, pool, sized, pass, unsized: pool.filter((x) => !sizeOfModel(x.m, by)), closed: rows.length - pool.length };
   }
 
-  // Kind-of-work chips and the quality bar: one choice (state.sm, state.bar) shared by the
+  // Task-type chips and the quality bar: one choice (state.sm, state.bar) shared by the
   // smallest-model and cost views, so "good enough" means the same in both.
   function famChips(id) {
-    // every kind of work is listed; one with no results yet is shown, disabled, with the reason (Fred, 2026-11-27)
+    // every task type is listed; one with no results yet is shown, disabled, with the reason (Fred, 2026-11-27)
     const withResults = familyBenchmarks();
     const fams = [...withResults.axes, ...withResults.off].sort((a, b) => a.f.axis_order - b.f.axis_order);
     $(id).replaceChildren(...fams.map(({ f, list }) => {
@@ -2122,7 +2122,7 @@
       const why = !list.length ? "no benchmark yet" : !n ? "no results yet" : "";
       const b = el("button", { type: "button", class: "chip chip-d", "aria-pressed": String(state.sm === f.id), "data-fam": f.id, ...(why ? { disabled: "" } : {}) },
         el("span", { class: "chip-name" }, f.name, el("small", {}, why ? ` ${why}` : ` ${n} model${n === 1 ? "" : "s"}`)),
-        el("span", { class: "chip-desc" }, f.description)); // P7b.8: what the kind of work means, before picking it
+        el("span", { class: "chip-desc" }, f.description)); // P7b.8: what the task type means, before picking it
       b.addEventListener("click", () => update((s) => (s.sm = f.id)));
       return b;
     }));
@@ -2284,8 +2284,8 @@
       list("Do not fit", "fit-excluded", groups.excluded)].filter(Boolean));
   }
 
-  // ---- P7b.4: how models compare on a kind of work -------------------------
-  // One row per model (or system), one column per kind of work with results; each
+  // ---- P7b.4: how models compare on a task type -------------------------
+  // One row per model (or system), one column per task type with results; each
   // cell is profile() at that level, the same value as the radar and its table.
   function compareData() {
     const { axes, off } = familyBenchmarks();
@@ -2344,20 +2344,20 @@
       return b;
     };
     const onRadar = state.radar.filter((k) => isModelKey(k) === (unit === "model") && rows.some((x) => x.k === k));
-    // default radar: the rows covering the most kinds of work, then in table order
+    // default radar: the rows covering the most task types, then in table order
     const covered = (x) => x.p.filter((v) => v.value !== null).length;
     const radarKeys = onRadar.length ? onRadar : rows.map((x, i) => [x, i]).sort((a, b) => covered(b[0]) - covered(a[0]) || a[1] - b[1]).slice(0, 4).map(([x]) => x.k);
     const sorted = sortKey === "name" ? "name" : sortKey === "size" ? "size" : families[sortKey].name.toLowerCase();
     const top = rows[0];
     $("cmp-summary").replaceChildren(...(rows.length ? [
-      el("p", {}, `${rows.length} ${unit}s with results on ${cols.filter((c) => c.results).length} of ${cols.length + noBench.length} kinds of work, sorted by ${sorted}. `,
+      el("p", {}, `${rows.length} ${unit}s with results on ${cols.filter((c) => c.results).length} of ${cols.length + noBench.length} task types, sorted by ${sorted}. `,
         families[sortKey] && top && top.p[cols.findIndex((c) => c.f.id === sortKey)].value !== null
           ? [el("b", {}, top.label), ` leads on ${sorted} at ${Math.round(top.p[cols.findIndex((c) => c.f.id === sortKey)].value * 100)}% of the best tracked score.`] : ""),
       el("p", { class: "sub" }, "Each cell: share of the best tracked score (100% = the best result we track), then how many of that kind's benchmarks the row has results on. A dash means no result, not a zero.")] : [
       el("p", {}, state.cmpWho === "sel" ? "No model in your selection has results. Show every model with results instead." : "No results yet.")]));
 
     $("cmp-table").replaceChildren(...(rows.length ? [el("table", { class: "profile", id: "cmp-rows" },
-      el("caption", { class: "sr-only" }, `Share of the best tracked score per kind of work, one row per ${unit}`),
+      el("caption", { class: "sr-only" }, `Share of the best tracked score per task type, one row per ${unit}`),
       el("thead", {}, el("tr", {},
         state.cmpRadar ? el("th", { scope: "col" }, el("span", { class: "sr-only" }, "On the radar")) : null,
         th("name", sortButton("name", unit === "model" ? "Model" : "System")),
@@ -2388,18 +2388,18 @@
       el("p", { class: "note" }, "* includes a score the model's maker reported about itself."),
       noBench.length ? el("p", { class: "note", id: "cmp-no-bench" }, `No benchmark tracked yet for: ${noBench.map((f) => f.name).join(", ")}.`) : null].filter(Boolean) : []));
 
-    // optional radar: up to 4 rows, on the kinds of work that qualify as axes (D3a)
+    // optional radar: up to 4 rows, on the task types that qualify as axes (D3a)
     if (charts.cmp) { charts.cmp.destroy(); delete charts.cmp; }
     const box = $("cmp-radar-box");
     if (!state.cmpRadar || !window.Chart) { box.replaceChildren(); $("cmp-radar-note").textContent = ""; }
-    else if (axes.length < 3) { box.replaceChildren(); $("cmp-radar-note").textContent = "A radar needs at least 3 kinds of work with results; the table shows the same numbers."; }
+    else if (axes.length < 3) { box.replaceChildren(); $("cmp-radar-note").textContent = "A radar needs at least 3 task types with results; the table shows the same numbers."; }
     else {
       const keys = radarKeys.filter((k) => profile(k, axes).some((v) => v.value !== null));
       radarChart("cmp", box, axes.map((x) => x.f.name), radarSeries(keys, axes, keyText), "cmp-radar-note", (i) => update((s) => (s.fd = axes[i].f.id)));
       $("cmp-radar-note").textContent = `On the radar: ${keys.map(keyText).join(", ")}. Tick rows in the table to change them (up to 4).`;
     }
 
-    // the scores behind one kind of work (the drill-down, as a row per model)
+    // the scores behind one task type (the drill-down, as a row per model)
     const fam = state.fd && cols.find((c) => c.f.id === state.fd);
     if (!fam) { $("cmp-drill").replaceChildren(); return; }
     const mine = rows.filter((x) => x.p[cols.indexOf(fam)].value !== null);
@@ -2408,7 +2408,7 @@
     const notCounted = directoryOrder.filter((b) => b.family === fam.f.id && !eligible(b));
     $("cmp-drill").replaceChildren(
       el("div", { class: "drill-head" }, el("h3", {}, swatch(fam.f.id), `${fam.f.name}: the scores behind the column`), close),
-      el("p", { class: "lead" }, fam.f.description, " ", aboutFamily(fam.f, "About this kind of work")),
+      el("p", { class: "lead" }, fam.f.description, " ", aboutFamily(fam.f, "About this task type")),
       el("div", { class: "table-x" }, el("table", { class: "profile", id: "cmp-drill-table" },
         el("caption", {}, "Raw scores, with the share of the best tracked score in brackets; the column value is the mean of the shares."),
         el("thead", {}, el("tr", {}, el("th", { scope: "col" }, unit === "model" ? "Model" : "System"),

@@ -190,7 +190,7 @@ def test_conflict_note_and_reliability_column(tmp_path):
 
 
 LABELS = [
-    "Kind of work", "What it asks", "Example", "A score means", "Caveats", "Checked against",
+    "Task type", "What it asks", "Example", "A score means", "Caveats", "Checked against",
     "Size", "Graded by", "Built as", "Primary metric",
     "Status", "Lineage", "Top systems", "Results", "Homepage",
 ]  # fmt: skip
@@ -373,7 +373,7 @@ def test_unknown_ids_in_a_link_are_dropped_with_a_note(tmp_path):
     out = drive(tmp_path / "site", tmp_path, VIEW, hash)
     assert out["start"]["models"] == ["claude-opus-4-5"]
     assert "1 model that is no longer tracked (no-such-model)" in out["start"]["note"]
-    assert "Unknown kinds of work were ignored (nope)" in out["start"]["note"]
+    assert "Unknown task types were ignored (nope)" in out["start"]["note"]
     assert "no-such-model" not in out["hash"]  # the page rewrites the hash without them
 
 
