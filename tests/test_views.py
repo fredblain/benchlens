@@ -536,8 +536,8 @@ f.onload = () => {
   out.jumps = {};
   for (const id of out.links) {
     d.querySelector(`#explore-index a[data-section="${id}"]`).click();
-    const top = d.getElementById(id).getBoundingClientRect().top;
-    out.jumps[id] = { near: Math.abs(top) < 20 || w.scrollY + w.innerHeight >= d.documentElement.scrollHeight - 2,
+    const top = d.getElementById(id).getBoundingClientRect().top - d.querySelector("header.top").getBoundingClientRect().bottom;
+    out.jumps[id] = { near: (top >= -1 && top < 30) || w.scrollY + w.innerHeight >= d.documentElement.scrollHeight - 2,
       hashKept: w.location.hash === before, shown: !d.getElementById("view-explore").hidden };
   }
   document.getElementById("out").textContent = JSON.stringify(out);
@@ -806,3 +806,29 @@ def test_theme_button_saves_the_choice_for_every_page(tmp_path):
     assert out["redrawn"]  # charts take the new colours
     assert not out["oldButton"]
     assert out["guide"] == "dark" and out["guideButton"]
+
+
+STICKY = """
+const f = document.getElementById("f");
+f.onload = async () => {
+  const d = f.contentDocument, w = f.contentWindow, out = {};
+  const wait = () => new Promise((r) => setTimeout(r, 150));
+  w.location.hash = "#v=1&view=explore"; await wait();
+  w.scrollTo(0, 3000); await wait();
+  const h = d.querySelector("header.top").getBoundingClientRect();
+  out.top = h.top; out.height = h.height;
+  out.summaryInHeader = !!d.querySelector("header.top #summary");
+  out.pad = getComputedStyle(d.documentElement).scrollPaddingTop;
+  document.getElementById("out").textContent = JSON.stringify(out);
+};
+"""
+
+
+@needs_browser
+def test_header_stays_on_screen_while_the_page_scrolls(tmp_path):
+    """Fred, 2026-11-27: the header is always shown; jumps inside the page stop below it."""
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, STICKY)
+    assert abs(out["top"]) < 1 and out["height"] > 40
+    assert not out["summaryInHeader"]  # the description line scrolls away
+    assert float(out["pad"].replace("px", "")) >= out["height"]

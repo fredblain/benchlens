@@ -435,3 +435,18 @@ header.top .actions { align-self: center; }
   header.top .actions { order: 2; }
   .hash-note, nav.site { order: 3; }
 }
+/* The header stays on screen; the page scrolls under it (Fred, 2026-11-27). The description
+   lines sit just below it and scroll away. Jumps inside the page stop below the header. */
+html { scroll-padding-top: calc(var(--header-h, 0px) + 0.75rem); }
+header.top { position: sticky; top: 0; z-index: 20; background: var(--bg); padding-top: 0.75rem;
+  box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }   /* background across the full width */
+.intro { padding-top: 0.6rem; }
+.intro .run { margin: 0; }
+.intro .hash-note { margin-top: 0.5rem; }
+@media (max-width: 45rem) {
+  h1 { font-size: 1.2rem; }
+  header.top { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  nav.site { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }   /* one line on a phone */
+  nav.site::-webkit-scrollbar { display: none; }
+}
+h2[tabindex="-1"]:focus { outline: none; }   /* a heading reached by an index jump: focus moves there for screen readers, no box */

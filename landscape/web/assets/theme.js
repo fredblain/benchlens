@@ -29,6 +29,13 @@
   // the main page calls this when a link sets or clears the theme
   window.siteTheme = { saved: saved, paint: paint, isDark: isDark };
   document.addEventListener("DOMContentLoaded", function () {
+    // the header stays on screen: tell the CSS its height, so jumps inside the page stop below it
+    var header = document.querySelector("header.top");
+    if (header) {
+      var setH = function () { root.style.setProperty("--header-h", header.offsetHeight + "px"); };
+      setH();
+      try { new ResizeObserver(setH).observe(header); } catch (e) { window.addEventListener("resize", setH); }
+    }
     var btn = document.getElementById("themeBtn");
     if (!btn) return;
     btn.addEventListener("click", function () {
