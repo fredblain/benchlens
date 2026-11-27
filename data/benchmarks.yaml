@@ -306,7 +306,7 @@
   status: active
   homepage: https://www.cybergym.io/
   lineage: cybergym
-  primary_metric: resolve_rate
+  primary_metric: pass@1
   contamination_resistant: false
   horizon: multi-step
   interaction: autonomous
