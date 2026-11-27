@@ -59,7 +59,16 @@ def validate(args) -> int:
     print(
         f"conflicts: {len(find_conflicts(data['results']))} (see `landscape conflicts`)"
     )
+    if idle := models_without_results(data):
+        # every model comes from a benchmark, so one with no result is waiting for review
+        # (CHANGES.md) or for a held harness name (unresolved.yaml); a warning, not an error
+        print(f"models without results: {len(idle)} ({', '.join(idle)})")
     return 0
+
+
+def models_without_results(data: dict) -> list[str]:
+    scored = {r.model_id for r in data["results"]}
+    return sorted(m.id for m in data["models"] if m.id not in scored)
 
 
 def _row(r) -> str:

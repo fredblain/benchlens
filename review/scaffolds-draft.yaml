@@ -1,0 +1,22 @@
+# Proposed harness (scaffold) entries (drafted 2026-11-27 for Fred's review; nothing here is in data/ yet).
+# Each unblocks the only result of a model already in data/, so every model has a result:
+# - R2E-Gym: DeepSWE-Preview on SWE-bench Verified, 42.2 (swebench.com, row "DeepSWE-Preview",
+#   agent "R2E-Gym", agent_org "Agentica").
+# - GitHub Copilot: Copilot Fusion on Terminal-Bench 4.1 (tbench.ai, agent_display "GitHub Copilot",
+#   linking https://github.com/github/copilot-cli, agent_org "GitHub").
+# Facts from each repository through the GitHub API (2026-11-27).
+# Left held: "DeepSWE-Preview + TTS(Bo16)" (the board puts the model name in the agent field and
+# "TTS(Bo16)" as the model; best-of-16 sampling, not a model).
+
+- id: r2e-gym
+  name: R2E-Gym
+  vendor: Agentica
+  open_source: true          # repository licence Apache-2.0
+  docs_url: https://github.com/R2E-Gym/R2E-Gym
+
+- id: github-copilot-cli
+  name: GitHub Copilot CLI
+  vendor: GitHub
+  open_source: false         # CHECK: the repository states no licence (NOASSERTION); it holds docs and releases
+  docs_url: https://github.com/github/copilot-cli
+  aliases: [GitHub Copilot]

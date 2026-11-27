@@ -454,3 +454,13 @@ h2[tabindex="-1"]:focus { outline: none; }   /* a heading reached by an index ju
 button.chip:disabled { opacity: 0.55; cursor: not-allowed; border-style: dashed; }
 #cmp-rows th.off { color: var(--muted); font-weight: 500; }
 #cmp-rows .small-note { display: block; font-size: 0.75rem; }
+/* How Explore works; what the radar shows out of the selection */
+details.howto { max-width: 58rem; margin: 0 0 1rem; padding: 0.6rem 0.9rem; border: 1px solid var(--grid); border-radius: 8px; background: var(--card-surface, var(--bg)); }
+details.howto summary { cursor: pointer; }
+details.howto ul { margin: 0.5rem 0 0.2rem; padding-left: 1.1rem; font-size: 0.9rem; }
+details.howto li { margin: 0.2rem 0; }
+p.radar-status { margin: 0.25rem 0 0.6rem; font-size: 0.9rem; }
+button.radar-toggle { font: inherit; font-size: 0.75rem; margin-left: 0.4rem; padding: 0 0.45rem; border: 1px solid var(--grid); border-radius: 999px; background: var(--bg); color: var(--ink); cursor: pointer; white-space: nowrap; }
+button.radar-toggle[aria-pressed="true"] { background: var(--bar); border-color: var(--bar); color: var(--bg); }
+button.radar-toggle:disabled { cursor: default; opacity: 0.7; }
+button.radar-toggle:focus-visible { outline: 3px solid var(--bar); outline-offset: 2px; }

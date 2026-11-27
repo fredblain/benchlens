@@ -823,7 +823,8 @@
   // Shared by the system radar (P5.1) and the same-model radar (P5.2).
   const charts = {};
   // keys: on the radar (up to 4, coloured); rows: every row of the table (default: keys).
-  function drawProfiles({ name, box, table, summaryBox = null, keys, rows = keys, labelOf, empty }) {
+  // toggle (optional): a per-row button that puts the row on the radar or takes it off.
+  function drawProfiles({ name, box, table, summaryBox = null, keys, rows = keys, labelOf, empty, toggle = null }) {
     const { axes, off } = familyBenchmarks(true);
     const withBench = [...axes, ...off.filter((x) => x.list.length)];
     const key = (i) => el("span", { class: "key", style: `--c: var(${SERIES[i]})`, "aria-hidden": "true" });
@@ -849,7 +850,8 @@
         el("tbody", {}, ...rows.map((k, i) => {
           const r = keys.indexOf(k);
           return el("tr", { class: r < 0 ? "" : "on-radar", "data-key": k },
-            el("th", { scope: "row" }, r < 0 ? el("span", { class: "key none", "aria-hidden": "true" }) : key(r), " ", labelOf(k)),
+            el("th", { scope: "row" }, r < 0 ? el("span", { class: "key none", "aria-hidden": "true" }) : key(r), " ", labelOf(k),
+              toggle ? radarToggle(k, r >= 0, keys.length, toggle) : null),
             ...rowProfiles[i].map(cell));
         })))
       : el("p", { class: "empty" }, empty)].filter(Boolean));
@@ -858,6 +860,15 @@
     if (axes.length < 3 || !keys.length || !window.Chart) { box.replaceChildren(); return axes; }
     radarChart(name, box, axes.map((x) => x.f.name), radarSeries(keys, axes, labelOf), summaryId, (i) => openFamily(axes[i].f.id));
     return axes;
+  }
+
+  function radarToggle(k, on, count, toggle) {
+    const b = el("button", { type: "button", class: "radar-toggle", "aria-pressed": String(on),
+      title: on ? (count > 1 ? "Take off the radar" : "The radar needs at least one line")
+        : count >= 4 ? "Add to the radar (replaces the fourth line)" : "Add to the radar" }, on ? "On radar" : "Add to radar");
+    if (on && count <= 1) b.disabled = true;
+    b.addEventListener("click", () => toggle(k));
+    return b;
   }
 
   function renderProfiles() {
@@ -885,8 +896,25 @@
     level.value = state.level;
     level.addEventListener("change", () => update((s) => { s.level = level.value; s.radar = []; }));
     $("radar-pick").prepend(el("label", { class: "level" }, "Compare ", level));
+    const toggle = (k) => update((s) => {
+      s.radar = keys.includes(k) ? keys.filter((x) => x !== k) : [...keys.slice(0, 3), k];
+    });
     drawProfiles({ name: "main", box: $("radar-box"), table: $("profile-table"), summaryBox: $("profile-summary"), keys, rows,
-      labelOf: keyText, empty: "No selected model has results on an active benchmark." });
+      labelOf: keyText, empty: "No selected model has results on an active benchmark.", toggle });
+    // what the radar shows out of what is selected, and which selected models have nothing to draw
+    const unit = state.level === "model" ? "model" : "system";
+    const withRows = new Set(rows.map(modelOfKey));
+    const scored = new Set(data.results.map((r) => r.model_id));
+    const missing = data.models.filter((m) => inPool(m.id) && !withRows.has(m.id));
+    const names = (list) => (list.length <= 6 ? list.join(", ") : `${list.slice(0, 5).join(", ")} and ${list.length - 5} more`);
+    const none = missing.filter((m) => !scored.has(m.id)).map((m) => m.name);
+    const hidden = missing.filter((m) => scored.has(m.id)).map((m) => m.name);
+    const notListed = (list, why) => (list.length ? ` Not listed, ${why}: ${names(list)}.` : "");
+    $("radar-status").replaceChildren(...(rows.length ? [
+      el("b", {}, `On the radar: ${keys.length} of ${rows.length} ${unit}${rows.length === 1 ? "" : "s"}.`),
+      ` The radar draws at most 4 lines; every ${unit} is in the table below. Choose which with the menus here or “Add to radar” in the table.`,
+      notListed(none, "no accepted result yet"), notListed(hidden, "your filters leave no result")]
+      : []));
     $("radar-level-note").replaceChildren(...(state.level === "model"
       ? [el("p", { class: "note" }, "Model level: each benchmark uses the model's best system, so the harness and effort setting can differ from one axis to the next (", el("a", { href: "why.html#scaffold" }, "why that matters"), "). Switch to systems to compare like with like.")]
       : []));
@@ -1557,7 +1585,9 @@
     const needle = modelFind.trim().toLowerCase();
     const list = [...first, ...rest].filter((id) => !needle || `${models[id].name} ${models[id].provider || ""} ${id}`.toLowerCase().includes(needle));
     const picked = state.showAll ? data.models.length : data.models.filter((m) => state.models.has(m.id)).length;
-    $("models-count").textContent = `${state.showAll ? "all" : picked} of ${data.models.length} selected${needle ? `; ${list.length} match “${modelFind.trim()}”` : ""}`;
+    const scored = new Set(data.results.map((r) => r.model_id));
+    const pickedScored = data.models.filter((m) => (state.showAll || state.models.has(m.id)) && scored.has(m.id)).length;
+    $("models-count").textContent = `${state.showAll ? "all" : picked} of ${data.models.length} selected, ${pickedScored} with results${needle ? `; ${list.length} match “${modelFind.trim()}”` : ""}`;
     $("models").replaceChildren(...(list.length ? [] : [el("p", { class: "empty" }, "No model matches.")]),
       ...list.map((id) => {
         const box = el("input", { type: "checkbox", value: id });

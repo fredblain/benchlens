@@ -854,3 +854,50 @@ def test_header_stays_on_screen_while_the_page_scrolls(tmp_path):
     assert abs(out["top"]) < 1 and out["height"] > 40
     assert not out["summaryInHeader"]  # the description line scrolls away
     assert float(out["pad"].replace("px", "")) >= out["height"]
+
+
+RADAR_STATUS = """
+const f = document.getElementById("f");
+const keys = (d) => JSON.parse(d.querySelector("#radar-box canvas").dataset.series).series.map((s) => s.key);
+f.onload = () => setTimeout(() => {
+  const d = f.contentDocument, out = {};
+  out.status = d.getElementById("radar-status").textContent;
+  out.count = d.getElementById("models-count").textContent;
+  out.rows = d.querySelectorAll("#profile-table tbody tr").length;
+  out.howto = !!d.querySelector("#explore-howto summary");
+  out.before = keys(d);
+  const add = d.querySelector("#profile-table button.radar-toggle[aria-pressed=false]");
+  out.added = add.closest("tr").dataset.key;
+  add.click();
+  setTimeout(() => {
+    out.after = keys(d);
+    const on = d.querySelector("#profile-table button.radar-toggle[aria-pressed=true]");
+    out.removed = on.closest("tr").dataset.key;
+    on.click();
+    setTimeout(() => { out.after2 = keys(d); document.getElementById("out").textContent = JSON.stringify(out); }, 300);
+  }, 300);
+}, 1500);
+"""
+
+
+@needs_browser
+def test_radar_says_what_it_shows_and_rows_can_be_put_on_it(tmp_path):
+    """The radar draws at most 4 of the listed models and says so; the table can swap them."""
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, RADAR_STATUS, "#v=1&view=explore&all=1")
+    scored = {r.model_id for r in DATA["results"]}
+    assert out["howto"]
+    assert (
+        out["count"]
+        == f"all of {len(DATA['models'])} selected, {len(scored)} with results"
+    )
+    assert out["status"].startswith(f"On the radar: 4 of {out['rows']} models.")
+    for m in DATA["models"]:  # a model with no result is named, never silently dropped
+        if m.id not in scored:
+            assert m.name in out["status"]
+    assert len(out["before"]) == 4 and out["added"] not in out["before"]
+    assert out["after"] == out["before"][:3] + [
+        out["added"]
+    ]  # replaces the fourth line
+    assert out["removed"] in out["after"] and out["removed"] not in out["after2"]
+    assert len(out["after2"]) == 3

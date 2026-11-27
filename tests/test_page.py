@@ -1031,7 +1031,14 @@ def test_access_tier_frontier_and_already_have(tmp_path):
     tier = {r[0]: r for r in out["tierRows"]}
     assert tier["Claude Opus 5.5"][2] == "USD 20 / month"
     assert tier["GPT-6.2 Astra"][2] == "API (pay per use)"
-    assert [p["model"] for p in out["tier"] if p["frontier"]] == ["claude-opus-5-5"]
+    # the frontier follows the data: Opus 5.5 (cheapest tier) is on it, and no frontier
+    # point is both cheaper and better than another
+    front = [p for p in out["tier"] if p["frontier"]]
+    for p in front:
+        assert not any(
+            q is not p and q["x"] < p["x"] and q["y"] > p["y"] for q in front
+        )
+    assert "claude-opus-5-5" in {p["model"] for p in front}
     after = {r[0]: r for r in out["tierRowsAfter"]}
     assert after["Claude Opus 5.5"][2] == "Already have"  # moved to zero extra cost
     moved = next(p for p in out["tierAfter"] if p["model"] == "claude-opus-5-5")

@@ -164,6 +164,17 @@
 <div class="view" id="view-explore" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>
   <h2 class="view-h">Explore everything</h2>
+  <details class="howto" id="explore-howto">
+    <summary>How this page works: <b>Filters</b> and <b>Systems</b> at the top decide what every score section shows</summary>
+    <ul>
+      <li><b>Filters</b> choose which benchmarks and results count (kinds of work, open weights, self-reported, benchmark properties).</li>
+      <li><b>Systems</b> choose which models are shown: a preset, ticked models, or “Show all systems”.</li>
+      <li><b>Follow both</b>: Profiles, Results, Trends, Cost and quality, Benchmarks; Next steps follows Systems and the open-weights filter. Each says so under its title.</li>
+      <li><b>Profiles</b>: the table lists every selected model with a result; the radar draws at most 4 of them, because more lines cannot be told apart. Choose which with the menus above the radar or “Add to radar” in the table.</li>
+      <li><b>Independent</b>: Find models that fit searches every model (“Use as selection” sends its answer to Systems); Who reported what uses the model and benchmark you pick there; Sources and Changelog describe the data as a whole.</li>
+      <li>The question cards on the first screen are separate: each uses only its own controls.</li>
+    </ul>
+  </details>
   <nav class="toc" id="explore-index" aria-label="On this page">
     <p class="lead">Every view of the data on one page. Jump to a section:</p>
     <ul>
@@ -217,6 +228,7 @@
   <h2 id="profiles-h">Profiles</h2>
     <p class="follows">Follows your systems and filters.</p>
   <p class="lead">Each model's (or system's) score per task family, as a share of the best score any tracked system reached on that family's benchmarks. A family is drawn on the radar once it has at least one active benchmark.</p>
+  <p class="radar-status" id="radar-status" aria-live="polite"></p>
   <div class="row" id="radar-pick"></div>
   <div id="radar-level-note"></div>
   <div class="profiles">

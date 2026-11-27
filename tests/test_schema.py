@@ -200,3 +200,13 @@ def test_glossary_checks_references_and_spellings(tmp_path):
     errors = load_and_validate(data_dir)[1]
     assert any("see_also: unknown term 'nope'" in e for e in errors)
     assert any("is also used by" in e for e in errors)
+
+
+def test_validate_names_models_without_results():
+    from landscape.cli import models_without_results
+
+    data = load_and_validate(Path("data"))[0]
+    scored = {r.model_id for r in data["results"]}
+    assert models_without_results(data) == sorted(
+        m.id for m in data["models"] if m.id not in scored
+    )
