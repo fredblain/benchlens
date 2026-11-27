@@ -59,3 +59,10 @@
     on the radar, because it involves no work inside a repository, which every other family does.
   axis_order: 10
   on_radar: false
+- id: security
+  name: Security
+  description: Reproduce or fix security vulnerabilities in real code.
+  why: The agent works on a known security flaw in a real codebase, for example writing an input that makes the vulnerable
+    version crash but not the patched one. It needs reasoning about how code can be made to fail, which is a different task
+    from fixing an ordinary reported bug or writing tests for new code.
+  axis_order: 11

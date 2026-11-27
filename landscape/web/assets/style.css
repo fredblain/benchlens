@@ -5,7 +5,7 @@
   --bg: #FFFFFF; --surface: #F2F4F7; --card: #F4F6F9; --card-surface: #E8ECF1; --ink: #15191F; --muted: #586170; --grid: #DCE1E7; --bar: #2D5BBF;
   --f-issue-resolution: #A23B5A; --f-feature-evolution: #3D6B4F; --f-build-from-spec: #5B4B9A;
   --f-terminal-environment: #2F6C8F; --f-codebase-understanding: #7D6418; --f-testing: #1F7A72;
-  --f-performance: #8B4A2B; --f-frontend-apps: #8E4A8C; --f-data-ml-science: #556230; --f-function-level: #6B7378;
+  --f-performance: #8B4A2B; --f-frontend-apps: #8E4A8C; --f-data-ml-science: #556230; --f-function-level: #6B7378; --f-security: #B23A2E;
   --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; /* radar series (P5.1) */
   color-scheme: light;
 }
@@ -14,7 +14,7 @@
     --bg: #1C2128; --surface: #252C35; --card: #21272F; --card-surface: #2B333D; --ink: #E6EAF0; --muted: #9AA4B2; --grid: #333C47; --bar: #7FA4F0;
     --f-issue-resolution: #E38AA6; --f-feature-evolution: #8FC4A2; --f-build-from-spec: #AFA3E6;
     --f-terminal-environment: #86BEDF; --f-codebase-understanding: #D8BC6B; --f-testing: #7CCFC6;
-    --f-performance: #E0A584; --f-frontend-apps: #DB9AD8; --f-data-ml-science: #B9C98A; --f-function-level: #AEB6BA;
+    --f-performance: #E0A584; --f-frontend-apps: #DB9AD8; --f-data-ml-science: #B9C98A; --f-function-level: #AEB6BA; --f-security: #F08A7E;
     --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
     color-scheme: dark;
   }
@@ -23,7 +23,7 @@
   --bg: #1C2128; --surface: #252C35; --card: #21272F; --card-surface: #2B333D; --ink: #E6EAF0; --muted: #9AA4B2; --grid: #333C47; --bar: #7FA4F0;
   --f-issue-resolution: #E38AA6; --f-feature-evolution: #8FC4A2; --f-build-from-spec: #AFA3E6;
   --f-terminal-environment: #86BEDF; --f-codebase-understanding: #D8BC6B; --f-testing: #7CCFC6;
-  --f-performance: #E0A584; --f-frontend-apps: #DB9AD8; --f-data-ml-science: #B9C98A; --f-function-level: #AEB6BA;
+  --f-performance: #E0A584; --f-frontend-apps: #DB9AD8; --f-data-ml-science: #B9C98A; --f-function-level: #AEB6BA; --f-security: #F08A7E;
   --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
   color-scheme: dark;
 }

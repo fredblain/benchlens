@@ -296,7 +296,7 @@
     checked: '2026-11-27'
 - id: cybergym
   name: CyberGym
-  family: testing
+  family: security
   version: unversioned
   task_count: 1507
   languages:
