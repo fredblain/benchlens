@@ -1,4 +1,4 @@
-# Agentic Coding Landscape — Build Plan
+# BenchLens (Agentic Coding Landscape) — Build Plan
 
 Nov 25, 2026 · Fred Blain
 

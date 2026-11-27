@@ -1,4 +1,6 @@
-# Agentic Coding Landscape
+# BenchLens
+
+*A model compass for software work.* (Repository and Python package: `agentic-landscape`, `landscape`.)
 
 A tracker of agentic coding benchmarks and how systems (model + effort setting + scaffold) score on them, for research and teaching.
 

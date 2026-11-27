@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- BenchLens: a lens over the benchmarks, holding a compass needle that points to a model -->
+  <style>
+    .ink { stroke: #15191F; } .ink-fill { fill: #15191F; } .accent { fill: #2D5BBF; } .hole { fill: #FFFFFF; }
+    @media (prefers-color-scheme: dark) {
+      .ink { stroke: #E6EAF0; } .ink-fill { fill: #E6EAF0; } .accent { fill: #7FA4F0; } .hole { fill: #1C2128; }
+    }
+  </style>
+  <path class="ink" d="M22 22 28.6 28.6" stroke-width="4" stroke-linecap="round"/>
+  <circle class="ink" cx="13.5" cy="13.5" r="10.4" fill="none" stroke-width="3"/>
+  <g transform="rotate(40 13.5 13.5)">
+    <path class="accent" d="M13.5 4.9 17.1 13.5H9.9Z"/>
+    <path class="ink-fill" d="M13.5 22.1 17.1 13.5H9.9Z" opacity="0.45"/>
+  </g>
+  <circle class="hole" cx="13.5" cy="13.5" r="1.5"/>
+</svg>

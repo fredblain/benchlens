@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Why rankings disagree</title>
+<title>Why rankings disagree · BenchLens</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/theme.js"></script>
 </head>
@@ -11,11 +12,12 @@
 <div class="wrap guide">
 <header class="top">
   <div class="brand">
+    <a class="logo small" href="index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 22 28.6 28.6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="13.5" cy="13.5" r="10.4" fill="none" stroke="currentColor" stroke-width="3"/><g transform="rotate(40 13.5 13.5)"><path d="M13.5 4.9 17.1 13.5H9.9Z" style="fill: var(--bar)"/><path d="M13.5 22.1 17.1 13.5H9.9Z" fill="currentColor" opacity="0.45"/></g><circle cx="13.5" cy="13.5" r="1.5" style="fill: var(--bg)"/></svg>BenchLens</a>
     <h1>Why rankings disagree</h1>
   </div>
   <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch theme"></button>
   <nav class="site" aria-label="Pages">
-    <a href="index.html">Landscape</a>
+    <a href="index.html">Home</a>
     <a href="why.html" aria-current="page">Why rankings disagree</a>
     <a href="glossary.html">Glossary</a>
     <a href="choose.html">How to choose</a>
@@ -31,7 +33,7 @@
 
 <section id="scaffold" aria-labelledby="scaffold-h">
   <h2 id="scaffold-h">1. Scaffold or harness</h2>
-  <p>A model does not solve a task alone. The scaffold (or harness) around it decides which tools it can call, how many steps it may take, how its context is managed and when it stops. Two scaffolds can give the same model very different scores, which is why the landscape treats model + effort + scaffold as one system.</p>
+  <p>A model does not solve a task alone. The scaffold (or harness) around it decides which tools it can call, how many steps it may take, how its context is managed and when it stops. Two scaffolds can give the same model very different scores, which is why BenchLens treats model + effort + scaffold as one system.</p>
   <div id="ex-scaffold" aria-live="polite"></div>
 </section>
 
@@ -49,7 +51,7 @@
 
 <section id="who" aria-labelledby="who-h">
   <h2 id="who-h">4. Who reported it</h2>
-  <p>Vendors often publish scores for their own models, run with their own setup. Benchmark maintainers and independent groups run models under their own, usually fixed, setup. Both are useful; they are often not the same experiment. Self-reported numbers are marked throughout the landscape and can be hidden.</p>
+  <p>Vendors often publish scores for their own models, run with their own setup. Benchmark maintainers and independent groups run models under their own, usually fixed, setup. Both are useful; they are often not the same experiment. Self-reported numbers are marked throughout BenchLens and can be hidden.</p>
   <div id="ex-who" aria-live="polite"></div>
 </section>
 

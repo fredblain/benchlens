@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How to choose</title>
+<title>How to choose · BenchLens</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/theme.js"></script>
 </head>
@@ -11,11 +12,12 @@
 <div class="wrap guide">
 <header class="top">
   <div class="brand">
+    <a class="logo small" href="index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 22 28.6 28.6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="13.5" cy="13.5" r="10.4" fill="none" stroke="currentColor" stroke-width="3"/><g transform="rotate(40 13.5 13.5)"><path d="M13.5 4.9 17.1 13.5H9.9Z" style="fill: var(--bar)"/><path d="M13.5 22.1 17.1 13.5H9.9Z" fill="currentColor" opacity="0.45"/></g><circle cx="13.5" cy="13.5" r="1.5" style="fill: var(--bg)"/></svg>BenchLens</a>
     <h1>How to choose</h1>
   </div>
   <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch theme"></button>
   <nav class="site" aria-label="Pages">
-    <a href="index.html">Landscape</a>
+    <a href="index.html">Home</a>
     <a href="why.html">Why rankings disagree</a>
     <a href="glossary.html">Glossary</a>
     <a href="choose.html" aria-current="page">How to choose</a>
@@ -24,7 +26,7 @@
   </nav>
 </header>
 <div class="intro">
-  <p class="run">How to read the requirements panel, coverage, the cost and quality charts and self-reported numbers. The landscape shows data; the choice stays yours.</p>
+  <p class="run">How to read the requirements panel, coverage, the cost and quality charts and self-reported numbers. BenchLens shows data; the choice stays yours.</p>
 </div>
 <main>
 <section id="panel" aria-labelledby="panel-h">
@@ -40,7 +42,7 @@
 
 <section id="memory" aria-labelledby="memory-h">
   <h2 id="memory-h">The memory estimate</h2>
-  <p>To run an open-weights model on your own machine it has to fit in memory. If a source states the memory a model needs at a given quantisation, that number is used as is. Otherwise the landscape estimates it: the weights (parameters × bits per weight ÷ 8, with 16, 8.5 or 4.5 bits per weight for 16-, 8- and 4-bit), plus the context memory (the KV cache, which grows with the context length), plus 10% overhead. When the model's architecture numbers are not known, only the weights can be computed, and the panel shows that figure as a lower bound.</p>
+  <p>To run an open-weights model on your own machine it has to fit in memory. If a source states the memory a model needs at a given quantisation, that number is used as is. Otherwise BenchLens estimates it: the weights (parameters × bits per weight ÷ 8, with 16, 8.5 or 4.5 bits per weight for 16-, 8- and 4-bit), plus the context memory (the KV cache, which grows with the context length), plus 10% overhead. When the model's architecture numbers are not known, only the weights can be computed, and the panel shows that figure as a lower bound.</p>
   <div id="memory-example" aria-live="polite"></div>
 </section>
 

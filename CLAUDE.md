@@ -1,4 +1,4 @@
-# Agentic Coding Landscape
+# BenchLens (repository: agentic-landscape)
 
 A tracker of agentic coding benchmarks and system results, built as a local Python pipeline plus a static page. The plan is in `docs/plan.md`. `docs/decisions.md` is authoritative: if it conflicts with the plan or with this file, it wins.
 
