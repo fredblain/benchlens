@@ -430,7 +430,12 @@
     return [...subs, ...apis];
   }
   function rankOptions() {
-    const fams = data.families.filter((f) => f.on_radar !== false).map((f) => ({ value: `family:${f.id}`, label: `Kind of work: ${f.name}` }));
+    // a kind of work without results stays in the menu but says so (Fred, 2026-11-27)
+    const hasResult = new Set(data.results.filter((r) => r.latest && eligible(benchmarks[r.benchmark_id])).map((r) => benchmarks[r.benchmark_id].family));
+    const hasBench = new Set(data.benchmarks.filter(eligible).map((b) => b.family));
+    const note = (f) => (hasResult.has(f.id) ? "" : hasBench.has(f.id) ? " (no results yet)" : " (no benchmark yet)");
+    const fams = data.families.filter((f) => f.on_radar !== false).sort((a, b) => a.axis_order - b.axis_order)
+      .map((f) => ({ value: `family:${f.id}`, label: `Kind of work: ${f.name}${note(f)}` }));
     const benches = directoryOrder.filter(eligible).map((b) => ({ value: `benchmark:${b.id}`, label: `Benchmark: ${b.name}` }));
     return [...fams, { value: "mean", label: "Average over all kinds of work" }, ...benches];
   }
