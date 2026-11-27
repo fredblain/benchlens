@@ -52,7 +52,7 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 ## Other systems: accept in bulk
 
-- [ ] `all-others` accept every line in this section
+- [x] `all-others` accept every line in this section
 
 ### claude-fable-5
 
