@@ -679,3 +679,38 @@ def test_systems_lists_every_model_and_search_only_narrows_the_list(tmp_path):
     assert out["hashAfter"] == out["hash"]  # a display aid, not state
     assert out["count"].startswith(f"{len(watch)} of {len(DATA['models'])} selected")
     assert out["numbered"] in ("none", "normal", "")
+
+
+PROFILE_ROWS = """
+const f = document.getElementById("f");
+f.onload = async () => {
+  const d = f.contentDocument, w = f.contentWindow, out = {};
+  const wait = () => new Promise((r) => setTimeout(r, 120));
+  const read = () => ({
+    rows: [...d.querySelectorAll("#main-profile tbody tr")].map((tr) => tr.dataset.key),
+    radar: [...d.querySelectorAll("#main-profile tbody tr.on-radar")].map((tr) => tr.dataset.key) });
+  out.base = read();
+  const s0 = d.querySelector("#radar-pick select:not(#radar-level)");
+  s0.value = "model:claude-opus-4-6"; s0.dispatchEvent(new Event("change")); await wait();
+  const ow = d.getElementById("open-weights"); ow.checked = true; ow.dispatchEvent(new Event("change")); await wait();
+  out.openWeights = read();
+  document.getElementById("out").textContent = JSON.stringify(out);
+};
+"""
+
+
+@needs_browser
+def test_profiles_table_lists_every_selected_model_and_follows_filters(tmp_path):
+    """The table lists every selected model with results (the radar draws up to 4 of
+    them); after a radar pick, a filter still applies and freed radar slots refill."""
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, PROFILE_ROWS, "#v=1&view=explore")
+    watch = DATA["watchlist"].presets[DATA["watchlist"].default_preset].models
+    assert {k[6:] for k in out["base"]["rows"]} == set(watch)
+    assert len(out["base"]["radar"]) == 4 and set(out["base"]["radar"]) <= set(
+        out["base"]["rows"]
+    )
+    open_ids = {m.id for m in DATA["models"] if m.open_weights}
+    rows = {k[6:] for k in out["openWeights"]["rows"]}
+    assert rows and rows <= open_ids
+    assert set(out["openWeights"]["radar"]) == set(out["openWeights"]["rows"])

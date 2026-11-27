@@ -720,22 +720,27 @@
     return [...new Set(data.results.filter(allowed).map(keyOf))];
   }
 
-  function radarSystems(fams) {
-    const sameLevel = (k) => isModelKey(k) === (state.level === "model");
-    if (state.radar.length && state.radar.every(sameLevel)) return state.radar.filter(validKey);
-    const score = (k) => {
+  // Every selected model (or system) that passes the filters and has a result in these
+  // families: most benchmarks covered first, then the higher mean share, then by name.
+  function profileRows(fams) {
+    return radarCandidates().map((k) => {
       const p = profile(k, fams).filter((x) => x.value !== null);
-      return [p.reduce((a, x) => a + x.n, 0), p.reduce((a, x) => a + x.value, 0) / (p.length || 1)];
-    };
-    const byModel = {};
-    for (const k of radarCandidates()) {
-      const [cov, mean] = score(k);
-      if (!cov) continue;
-      const model = modelOfKey(k);
-      const cur = byModel[model];
-      if (!cur || cov > cur.cov || (cov === cur.cov && mean > cur.mean)) byModel[model] = { k, cov, mean };
-    }
-    return Object.values(byModel).sort((a, b) => b.cov - a.cov || b.mean - a.mean).slice(0, 4).map((x) => x.k);
+      return { k, cov: p.reduce((a, x) => a + x.n, 0), mean: p.reduce((a, x) => a + x.value, 0) / (p.length || 1) };
+    }).filter((x) => x.cov).sort((a, b) => b.cov - a.cov || b.mean - a.mean || keyText(a.k).localeCompare(keyText(b.k)));
+  }
+  // Up to 4 of those rows for the radar: the user's picks while they are still in the rows
+  // (a filter or the selection can rule them out), else the best-covered row per model.
+  function radarSystems(fams) {
+    const rows = profileRows(fams);
+    const inRows = new Set(rows.map((x) => x.k));
+    const picked = state.radar.filter((k) => inRows.has(k));
+    const byModel = new Map();
+    for (const x of rows) if (!byModel.has(modelOfKey(x.k))) byModel.set(modelOfKey(x.k), x.k);
+    const auto = [...byModel.values()];
+    if (!state.radar.length || !picked.length) return auto.slice(0, 4);
+    // picks ruled out by a filter or the selection free their slot for the next row
+    const slots = Math.min(4, state.radar.length);
+    return [...picked, ...auto.filter((k) => !picked.includes(k))].slice(0, Math.max(picked.length, slots));
   }
 
   if (window.Chart) window.Chart.defaults.font.family = '"Public Sans", system-ui, sans-serif';
@@ -809,13 +814,15 @@
 
   // Shared by the system radar (P5.1) and the same-model radar (P5.2).
   const charts = {};
-  function drawProfiles({ name, box, table, keys, labelOf, empty }) {
+  // keys: on the radar (up to 4, coloured); rows: every row of the table (default: keys).
+  function drawProfiles({ name, box, table, keys, rows = keys, labelOf, empty }) {
     const { axes, off } = familyBenchmarks(true);
     const withBench = [...axes, ...off.filter((x) => x.list.length)];
     const key = (i) => el("span", { class: "key", style: `--c: var(${SERIES[i]})`, "aria-hidden": "true" });
 
     // table: always shown; radar axes first, then families not yet on the radar
     const profiles = keys.map((k) => profile(k, withBench).map((p) => ({ ...p, byModel: isModelKey(k) })));
+    const rowProfiles = rows.map((k) => profile(k, withBench).map((p) => ({ ...p, byModel: isModelKey(k) })));
     const cell = (p) => profileCell(p, p.byModel);
     const summaryId = `${name}-summary`;
     const strongest = keys.map((k, i) => {
@@ -823,14 +830,19 @@
       return best ? `${labelOf(k)} is strongest on ${best.family.name.toLowerCase()} (${Math.round(best.value * 100)}% of best, ${best.n}/${best.m} benchmarks)` : null;
     }).filter(Boolean);
     const summary = axes.length >= 3 && strongest.length ? el("p", { class: "summary", id: summaryId }, `${strongest.join("; ")}.`) : null;
-    table.replaceChildren(...[summary, keys.length
+    const unit = rows.length && isModelKey(rows[0]) ? "model" : "system";
+    table.replaceChildren(...[summary, rows.length
       ? el("table", { class: "profile", id: `${name}-profile` },
-        el("caption", {}, `Share of the best tracked score per family (D5), with how many of the family's benchmarks each ${keys.length && isModelKey(keys[0]) ? "model" : "system"} has.`),
-        el("thead", {}, el("tr", {}, el("th", { scope: "col" }, keys.length && isModelKey(keys[0]) ? "Model" : "System"),
+        el("caption", {}, `Share of the best tracked score per family (D5), with how many of the family's benchmarks each ${unit} has.`
+          + (rows.length > keys.length ? ` Every selected ${unit} is listed; the ${keys.length} with a colour key are on the radar.` : "")),
+        el("thead", {}, el("tr", {}, el("th", { scope: "col" }, unit === "model" ? "Model" : "System"),
           ...withBench.map((x, i) => el("th", { scope: "col", class: i < axes.length ? "" : "off" }, swatch(x.f.id), familyButton(x.f), " ", aboutFamily(x.f), i < axes.length ? "" : " (not on the radar)")))),
-        el("tbody", {}, ...keys.map((k, i) => el("tr", {},
-          el("th", { scope: "row" }, key(i), " ", labelOf(k)),
-          ...profiles[i].map(cell)))))
+        el("tbody", {}, ...rows.map((k, i) => {
+          const r = keys.indexOf(k);
+          return el("tr", { class: r < 0 ? "" : "on-radar", "data-key": k },
+            el("th", { scope: "row" }, r < 0 ? el("span", { class: "key none", "aria-hidden": "true" }) : key(r), " ", labelOf(k)),
+            ...rowProfiles[i].map(cell));
+        })))
       : el("p", { class: "empty" }, empty)].filter(Boolean));
 
     if (charts[name]) { charts[name].destroy(); delete charts[name]; }
@@ -841,7 +853,9 @@
 
   function renderProfiles() {
     const { axes, off } = familyBenchmarks(true);
-    const keys = radarSystems([...axes, ...off.filter((x) => x.list.length)]);
+    const fams = [...axes, ...off.filter((x) => x.list.length)];
+    const keys = radarSystems(fams);
+    const rows = profileRows(fams).map((x) => x.k);
 
     // system menus
     const options = radarCandidates().sort((a, b) => keyText(a).localeCompare(keyText(b)));
@@ -862,7 +876,7 @@
     level.value = state.level;
     level.addEventListener("change", () => update((s) => { s.level = level.value; s.radar = []; }));
     $("radar-pick").prepend(el("label", { class: "level" }, "Compare ", level));
-    drawProfiles({ name: "main", box: $("radar-box"), table: $("profile-table"), keys,
+    drawProfiles({ name: "main", box: $("radar-box"), table: $("profile-table"), keys, rows,
       labelOf: keyText, empty: "No selected model has results on an active benchmark." });
     $("radar-level-note").replaceChildren(...(state.level === "model"
       ? [el("p", { class: "note" }, "Model level: each benchmark uses the model's best system, so the harness and effort setting can differ from one axis to the next (", el("a", { href: "why.html#scaffold" }, "why that matters"), "). Switch to systems to compare like with like.")]

@@ -408,3 +408,6 @@ p.follows::before { content: "↳ "; color: var(--bar); }
 #models label input { margin: 0 0.4rem 0 0; vertical-align: -0.1em; }
 .models-tools { align-items: center; gap: 0.5rem 1.25rem; }
 #model-find { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--grid); border-radius: 3px; padding: 0.2rem 0.4rem; width: 14rem; max-width: 100%; }
+/* Profiles: the colour key marks the rows drawn on the radar; the rest keep the space */
+table.profile th .key { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 2px; background: var(--c); vertical-align: -0.05em; }
+table.profile th .key.none { background: none; border: 1px solid var(--grid); }
