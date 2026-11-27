@@ -472,3 +472,32 @@ a.logo:focus-visible { outline: 3px solid var(--bar); outline-offset: 3px; borde
 h1.home { margin-bottom: 0; }
 p.tagline { margin: 0.1rem 0 0; color: var(--muted); font-size: 0.9rem; }
 a.logo.small { font-size: 0.85rem; font-weight: 700; gap: 0.35rem; margin-bottom: 0.15rem; }
+/* Profiles: radar + its selection table, top 5 per kind of work, every model (Fred, 2026-11-27) */
+.radar-side { min-width: 0; }
+#radar-pick .level { display: block; margin-bottom: 0.5rem; }
+table.radar-pick { border-collapse: collapse; font-size: 0.875rem; }
+table.radar-pick caption { text-align: left; color: var(--muted); font-size: 0.8rem; padding-bottom: 0.3rem; caption-side: top; }
+table.radar-pick th, table.radar-pick td { padding: 0.2rem 0.5rem; border-bottom: 1px solid var(--grid); text-align: left; }
+table.radar-pick td.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.radar-pick tr.on-radar th { font-weight: 600; }
+.line-icon { display: inline-block; width: 24px; height: 16px; vertical-align: -3px; margin-right: 0.3rem; }
+.line-icon.none { width: 24px; }
+.line-icon svg { display: block; }
+.top5-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem 2rem; margin-bottom: 1.25rem; }
+figure.top5 { margin: 0; padding: 0.6rem 0.8rem; border: 1px solid var(--grid); border-radius: 8px; background: var(--bg); }
+figure.top5 figcaption { font-weight: 600; margin-bottom: 0.35rem; font-size: 0.9rem; }
+figure.top5 figcaption .muted { font-weight: 400; font-size: 0.8rem; }
+figure.top5 ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+figure.top5 li { display: grid; grid-template-columns: minmax(0, 1fr) 3.5rem auto; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+.t5-name { display: flex; align-items: center; min-width: 0; gap: 0.3rem; }
+.t5-name .line-icon { margin-right: 0; flex: none; }
+.t5-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.t5-also { flex: none; color: var(--muted); font-size: 0.72rem; border: 1px solid var(--grid); border-radius: 999px; padding: 0 0.3rem; }
+.t5-bar { height: 8px; background: var(--grid); border-radius: 4px; overflow: hidden; }
+.t5-bar > span { display: block; height: 100%; background: var(--bar); border-radius: 0 4px 4px 0; }
+.t5-val { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+table.profile th button.sort { font: inherit; font-size: 0.8rem; background: none; border: 0; padding: 0 0.15rem; color: var(--muted); cursor: pointer; }
+table.profile th[aria-sort] button.sort { color: var(--bar); }
+table.radar-pick tbody th { background: none; font-weight: 400; white-space: nowrap; }
+table.radar-pick thead th { font-weight: 600; font-size: 0.8rem; color: var(--muted); }
+table.profile th button.sort .unsorted { opacity: 0.6; }

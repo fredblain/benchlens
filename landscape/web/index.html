@@ -172,7 +172,7 @@
       <li><b>Filters</b> choose which benchmarks and results count (kinds of work, open weights, self-reported, benchmark properties).</li>
       <li><b>Systems</b> choose which models are shown: a preset, ticked models, or “Show all systems”.</li>
       <li><b>Follow both</b>: Profiles, Results, Trends, Cost and quality, Benchmarks; Next steps follows Systems and the open-weights filter. Each says so under its title.</li>
-      <li><b>Profiles</b>: the table lists every selected model with a result; the radar draws at most 4 of them, because more lines cannot be told apart. Choose which with the menus above the radar or “Add to radar” in the table.</li>
+      <li><b>Profiles</b>: the radar compares models with results on 2 or more kinds of work (tick up to 8 in the table beside it); below it, the top 5 per kind of work, then every selected model in a sortable table.</li>
       <li><b>Independent</b>: Find models that fit searches every model (“Use as selection” sends its answer to Systems); Who reported what uses the model and benchmark you pick there; Sources and Changelog describe the data as a whole.</li>
       <li>The question cards on the first screen are separate: each uses only its own controls.</li>
     </ul>
@@ -231,14 +231,23 @@
     <p class="follows">Follows your systems and filters.</p>
   <p class="lead">Each model's (or system's) score per task family, as a share of the best score any tracked system reached on that family's benchmarks. A family is drawn on the radar once it has at least one active benchmark.</p>
   <p class="radar-status" id="radar-status" aria-live="polite"></p>
-  <div class="row" id="radar-pick"></div>
   <div id="radar-level-note"></div>
   <div class="profiles">
     <div class="radar-box" id="radar-box"></div>
-    <div id="profile-summary"></div>
+    <div class="radar-side">
+      <div class="table-x" id="radar-pick"></div>
+      <div id="profile-summary"></div>
+    </div>
   </div>
-  <div class="table-x" id="profile-table"></div>
   <div class="note" id="radar-off"></div>
+
+  <h3 id="top5-h">Top 5 per kind of work</h3>
+  <p class="lead">The five best selected models on each kind of work, as a share of the best tracked score, with how many of its benchmarks each has. “+1” means the model is also in the top 5 of another kind of work.</p>
+  <div class="top5-grid" id="top5"></div>
+
+  <h3 id="all-profiles-h">Every selected model</h3>
+  <p class="lead">One row per model with results, sorted on the first kind of work, best first. Click ⇅ in a column title to sort by that column; click again to reverse.</p>
+  <div class="table-x" id="profile-table"></div>
 
   <h3 id="qual-h">How it behaves</h3>
   <p class="lead">The same systems on qualities measured across tasks (D3f): reliability, code quality, integrity and efficiency, each as a share of the best tracked value.</p>

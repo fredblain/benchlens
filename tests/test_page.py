@@ -995,11 +995,12 @@ def test_radar_axis_click_and_saturating_benchmark(tmp_path):
     issue = out["opened"]["Issue resolution"]
     old_row = next(r for r in issue["rows"] if r["bench"].startswith("Old Bench"))
     assert old_row["greyed"] and "saturating" in old_row["bench"]
-    # the footer value equals the profile table's value for each system
+    # the footer values are the profile table's values for the same systems (the table
+    # is sorted on its own, so compare them as sets of values)
     col = next(i for i, h in enumerate(out["head"]) if h.startswith("Issue resolution"))
     table_values = [row[col].split(" · ")[0] for row in out["table"]]
     foot_values = [c.replace(" of best", "") for c in issue["foot"][1][1:-1]]
-    assert foot_values == table_values
+    assert sorted(foot_values) == sorted(table_values)
 
 
 # P5.7: cost and quality (D14).

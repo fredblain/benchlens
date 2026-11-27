@@ -710,10 +710,9 @@ f.onload = async () => {
   const wait = () => new Promise((r) => setTimeout(r, 120));
   const read = () => ({
     rows: [...d.querySelectorAll("#main-profile tbody tr")].map((tr) => tr.dataset.key),
+    pool: [...d.querySelectorAll("#radar-pick-table tbody tr")].map((tr) => tr.dataset.key),
     radar: [...d.querySelectorAll("#main-profile tbody tr.on-radar")].map((tr) => tr.dataset.key) });
   out.base = read();
-  const s0 = d.querySelector("#radar-pick select:not(#radar-level)");
-  s0.value = "model:claude-opus-4-6"; s0.dispatchEvent(new Event("change")); await wait();
   const ow = d.getElementById("open-weights"); ow.checked = true; ow.dispatchEvent(new Event("change")); await wait();
   out.openWeights = read();
   document.getElementById("out").textContent = JSON.stringify(out);
@@ -721,21 +720,27 @@ f.onload = async () => {
 """
 
 
+def multi_family_models():
+    """Models with results on 2 or more radar kinds of work: the radar's pool."""
+    return {m for m, per in reference_shares().items() if len(per) >= 2}
+
+
 @needs_browser
 def test_profiles_table_lists_every_selected_model_and_follows_filters(tmp_path):
-    """The table lists every selected model with results (the radar draws up to 4 of
-    them); after a radar pick, a filter still applies and freed radar slots refill."""
+    """The table lists every selected model with results; the radar draws only models
+    with results on 2+ kinds of work (Fred, 2026-11-27), and filters still apply."""
     build(DATA, tmp_path / "site")
     out = drive(tmp_path / "site", tmp_path, PROFILE_ROWS, "#v=1&view=explore")
     watch = DATA["watchlist"].presets[DATA["watchlist"].default_preset].models
+    multi = multi_family_models()
     assert {k[6:] for k in out["base"]["rows"]} == set(watch)
-    assert len(out["base"]["radar"]) == 4 and set(out["base"]["radar"]) <= set(
-        out["base"]["rows"]
-    )
+    assert {k[6:] for k in out["base"]["pool"]} == set(watch) & multi
+    assert set(out["base"]["radar"]) <= set(out["base"]["pool"])
+    assert len(out["base"]["radar"]) == min(4, len(out["base"]["pool"]))
     open_ids = {m.id for m in DATA["models"] if m.open_weights}
     rows = {k[6:] for k in out["openWeights"]["rows"]}
     assert rows and rows <= open_ids
-    assert set(out["openWeights"]["radar"]) == set(out["openWeights"]["rows"])
+    assert {k[6:] for k in out["openWeights"]["radar"]} <= open_ids & multi
 
 
 FAMS = """
@@ -858,23 +863,26 @@ def test_header_stays_on_screen_while_the_page_scrolls(tmp_path):
 
 RADAR_STATUS = """
 const f = document.getElementById("f");
-const keys = (d) => JSON.parse(d.querySelector("#radar-box canvas").dataset.series).series.map((s) => s.key);
+const series = (d) => JSON.parse(d.querySelector("#radar-box canvas").dataset.series).series;
 f.onload = () => setTimeout(() => {
   const d = f.contentDocument, out = {};
   out.status = d.getElementById("radar-status").textContent;
   out.count = d.getElementById("models-count").textContent;
-  out.rows = d.querySelectorAll("#profile-table tbody tr").length;
+  out.rows = d.querySelectorAll("#main-profile tbody tr").length;
+  out.pool = [...d.querySelectorAll("#radar-pick-table tbody tr")].map((tr) => tr.dataset.key);
   out.howto = !!d.querySelector("#explore-howto summary");
-  out.before = keys(d);
-  const add = d.querySelector("#profile-table button.radar-toggle[aria-pressed=false]");
-  out.added = add.closest("tr").dataset.key;
+  out.top5 = [...d.querySelectorAll("#top5 figure")].map((fg) => [fg.dataset.fam,
+    [...fg.querySelectorAll("li")].map((li) => [li.dataset.key, parseInt(li.querySelector(".t5-val").textContent, 10)])]);
+  out.sorted = [...d.querySelectorAll("#main-profile thead th")].findIndex((th) => th.getAttribute("aria-sort") === "descending");
+  out.firstCol = [...d.querySelectorAll("#main-profile tbody tr")].map((tr) => (tr.children[out.sorted] || {}).dataset ? tr.children[out.sorted].dataset.v || "" : "");
+  out.before = series(d).map((s) => s.key);
+  const add = d.querySelector("#radar-pick-table input:not(:checked)");
+  out.added = add.value;
   add.click();
   setTimeout(() => {
-    out.after = keys(d);
-    const on = d.querySelector("#profile-table button.radar-toggle[aria-pressed=true]");
-    out.removed = on.closest("tr").dataset.key;
-    on.click();
-    setTimeout(() => { out.after2 = keys(d); document.getElementById("out").textContent = JSON.stringify(out); }, 300);
+    out.after = series(d).map((s) => [s.key, s.shape, s.dash]);
+    d.querySelector(`#radar-pick-table input[value="${out.added}"]`).click();
+    setTimeout(() => { out.after2 = series(d).map((s) => s.key); document.getElementById("out").textContent = JSON.stringify(out); }, 300);
   }, 300);
 }, 1500);
 """
@@ -882,22 +890,39 @@ f.onload = () => setTimeout(() => {
 
 @needs_browser
 def test_radar_says_what_it_shows_and_rows_can_be_put_on_it(tmp_path):
-    """The radar draws at most 4 of the listed models and says so; the table can swap them."""
+    """Fred, 2026-11-27: the radar draws models with results on 2+ kinds of work, picked
+    in the table beside it (up to 8, colour + point shape); top 5 per kind of work below;
+    then every model, sorted on the first kind of work, best first."""
     build(DATA, tmp_path / "site")
     out = drive(tmp_path / "site", tmp_path, RADAR_STATUS, "#v=1&view=explore&all=1")
     scored = {r.model_id for r in DATA["results"]}
+    multi = multi_family_models()
     assert out["howto"]
     assert (
         out["count"]
         == f"all of {len(DATA['models'])} selected, {len(scored)} with results"
     )
-    assert out["status"].startswith(f"On the radar: 4 of {out['rows']} models.")
+    assert {k[6:] for k in out["pool"]} == multi
+    assert out["status"].startswith(
+        f"On the radar: 4 of {len(multi)} models with results on 2 or more"
+    )
     for m in DATA["models"]:  # a model with no result is named, never silently dropped
         if m.id not in scored:
             assert m.name in out["status"]
+    # top 5: at most five per kind of work, best first, matching the Python reference
+    shares = reference_shares()
+    for fam, items in out["top5"]:
+        assert 1 <= len(items) <= 5
+        values = [v for _, v in items]
+        assert values == sorted(values, reverse=True)
+        best = max(per[fam][0] for per in shares.values() if fam in per)
+        assert values[0] == round(best * 100)
+    # every model table: sorted on its first kind of work column, best first
+    col = [float(v) for v in out["firstCol"] if v]
+    assert out["sorted"] == 1 and col == sorted(col, reverse=True)
+    # ticking a fifth line adds it with its own shape and a dashed line; unticking removes it
     assert len(out["before"]) == 4 and out["added"] not in out["before"]
-    assert out["after"] == out["before"][:3] + [
-        out["added"]
-    ]  # replaces the fourth line
-    assert out["removed"] in out["after"] and out["removed"] not in out["after2"]
-    assert len(out["after2"]) == 3
+    assert [k for k, _, _ in out["after"]] == out["before"] + [out["added"]]
+    shapes = [s for _, s, _ in out["after"]]
+    assert len(set(shapes)) == 5 and out["after"][4][2] is True
+    assert out["after2"] == out["before"]
