@@ -191,3 +191,22 @@ def test_rejection_survives_a_new_date_but_not_a_new_score():
     rescored = changed(new, score=new.score - 1)
     lines, _, _ = collect(DATA, {"b": [redated, rescored]}, [], {line.id})
     assert [x.payload["result"].score for x in lines if x.key] == [new.score - 1]
+
+
+def test_older_submissions_of_one_system_are_not_changes():
+    """A board lists one system once per dated submission: each is its own row (D4)."""
+    from datetime import date
+
+    new = changed(OTHER, score=62.8, date_reported=date(2025, 2, 28))
+    old = changed(OTHER, score=55.4, date_reported=date(2024, 12, 12))
+    older = changed(OTHER, score=39.6, date_reported=date(2024, 10, 29))
+    data = {**DATA, "results": [new, old]}
+    text, counts = build_report(
+        data, {"board": [new, old, older]}, [], [], Path("x"), "2026-11-26"
+    )
+    assert "changed_score" not in counts  # 55.4 is held already: unchanged
+    assert counts["new_result"] == 1  # 39.6, an older submission we lack
+    assert "62.8 → " not in text and ": 39.6" in text
+    later = changed(OTHER, score=70.0, date_reported=date(2025, 2, 28))
+    _, counts = build_report(data, {"board": [later]}, [], [], Path("x"), "2026-11-26")
+    assert counts["changed_score"] == 1  # same date, new score: a real change

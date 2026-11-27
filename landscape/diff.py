@@ -107,11 +107,23 @@ def result_lines(data: dict, candidates: dict[str, list[Result]], rejected=()):
         k = (comparison_key(r), str(r.source_url))
         if k not in latest or r.date_reported > latest[k].date_reported:
             latest[k] = r
+    # a board can list one system several times, once per dated submission (D4: a new
+    # date is a new row): a candidate is compared with the row of its own date when we
+    # have one; an older submission we do not have yet is a new row, not a change
+    dated = {
+        (comparison_key(r), str(r.source_url), r.date_reported): r
+        for r in data["results"]
+    }
     systems = {(r.model_id, r.effort, r.scaffold_id) for r in data["results"]}
     lines, proposed, unchanged = [], [], Counter()
     for source_id, rows in candidates.items():
         for r in rows:
-            old = latest.get((comparison_key(r), str(r.source_url)))
+            k = (comparison_key(r), str(r.source_url))
+            old = dated.get((*k, r.date_reported))
+            if old is None:
+                old = latest.get(k)
+                if old is not None and r.date_reported < old.date_reported:
+                    old = None
             if old is not None and old.score == r.score:
                 unchanged[source_id] += 1
                 continue
