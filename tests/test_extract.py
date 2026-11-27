@@ -221,3 +221,18 @@ def test_unconfirmed_date_takes_the_date_data_holds_for_the_page(tmp_path, monke
         }
     )
     assert date_of(data | {"results": [old, other]}) == "2025-11-25"
+
+
+def test_pass_at_1_with_k_is_kept_as_plain_pass_at_1(tmp_path, monkeypatch):
+    """A row read as metric pass@1 with k=1 (Opus 4.5 card, CyberGym) used to fail
+    validation ("k: only allowed with pass@k, ..."); k belongs only to the k-metrics."""
+    answer = {"published": "2026-11-17", "published_quote": "Launch"}
+    answer["rows"] = [row(metric="pass@1", k=1), row(metric="pass@k", k=5)]
+    monkeypatch.setattr(llm_extract, "cached_extract", lambda *a: answer)
+    data, source = launch_world()
+    raws, _, invalid = llm_extract.parse(
+        PAGE.encode(), source, "2026-11-25", data, "claude", tmp_path
+    )
+    got = sorted((c.metric, c.k) for c in resolve(raws, data).candidates)
+    assert got == [("pass@1", None), ("pass@k", 5)]
+    assert not invalid

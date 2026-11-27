@@ -6,7 +6,7 @@ from typing import get_args
 from landscape.extract import _norm, cached_extract, quote_check
 from landscape.fetch import visible_text
 from landscape.identity import Resolver, UnknownName
-from landscape.schema import Metric
+from landscape.schema import K_METRICS, Metric
 
 SOURCE_TYPE = {
     "model-card": "model-card",
@@ -52,7 +52,10 @@ def parse(content: bytes, source, fetched: str, data: dict, engine: str, cache: 
             "benchmark_version": bench.version,
             "split": row.get("split"),
             "metric": metric or bench.primary_metric,
-            "k": row.get("k"),
+            # k belongs only to the k-metrics; "pass@1" with k=1 is plain pass@1 (CyberGym, 2026-11-27)
+            "k": row.get("k")
+            if (metric or bench.primary_metric) in K_METRICS
+            else None,
             "score": row["score"],
             "effort": row.get("effort"),
             "reported_by": "self",  # a vendor's own page (D2)
