@@ -46,6 +46,7 @@ def parse(content: bytes, source, fetched: str) -> list:
                 "source_type": "leaderboard",
                 "date_reported": r["date"][:10],
                 "date_fetched": fetched,
+                "locator": f'"{board["name"]}" board, entry "{r["name"]}"',
             }
             if harness in HARNESS_IDS:
                 raws.append(Raw(model, fields, scaffold_id=HARNESS_IDS[harness]))

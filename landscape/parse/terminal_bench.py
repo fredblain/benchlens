@@ -62,6 +62,7 @@ def parse(content: bytes, source, fetched: str) -> list:
             # the page's date column is the model's release date, not the result's
             "date_reported": fetched,
             "date_fetched": fetched,
+            "locator": f'leaderboard table, row "{row[1]}" with agent "{row[2]}"',
         }
         raws.append(Raw(name, fields, scaffold=row[2]))
     return raws

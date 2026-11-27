@@ -50,6 +50,7 @@ def parse(content: bytes, source, fetched: str) -> list:
                 "source_type": "leaderboard",
                 "date_reported": (r.get("Started at") or fetched)[:10],
                 "date_fetched": fetched,
+                "locator": f'{name}, run {r.get("id") or r["Model version"]} ("{r["Model version"]}")',
             }
             if r.get(
                 "stderr"

@@ -45,6 +45,7 @@ def parse(content: bytes, source, fetched: str) -> list:
                 "source_type": "leaderboard",
                 "date_reported": day,
                 "date_fetched": fetched,
+                "locator": f'README "Leaderboard" table, row "{agent}" / "{llm}", column {split}',
             }
             raws.append(Raw(model, fields, scaffold=agent))
     return raws

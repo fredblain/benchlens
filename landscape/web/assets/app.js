@@ -1753,9 +1753,31 @@
       range = `${r.ci_low}–${r.ci_high}`;
       track.append(el("div", { class: "whisker", style: `--lo: ${r.ci_low}; --hi: ${r.ci_high}`, "aria-hidden": "true" }));
     }
-    const value = el("span", { class: "val" }, String(r.score));
+    const value = el("button", { type: "button", class: "val evidence-btn", "data-type": r.source_type, "aria-label": `${r.score}: where this number comes from` }, String(r.score));
     if (range) value.append(el("span", { class: "sr-only" }, ` (confidence interval ${range})`));
+    value.addEventListener("click", () => openEvidence(r));
     return el("td", { class: "score", title: range ? `confidence interval ${range}` : "" }, el("div", { class: "bar" }, track, value));
+  }
+
+  // P7c.2: where a number comes from. The page links to the source; it never shows a copy of it.
+  function openEvidence(r) {
+    const b = benchmarks[r.benchmark_id];
+    const setting = [b.name, r.benchmark_version !== "unversioned" ? r.benchmark_version : null, r.split, metricName(r.metric) + (r.k ? ` (k=${r.k})` : "")]
+      .filter(Boolean).join(" · ");
+    const row = (label, ...value) => [el("dt", {}, label), el("dd", {}, ...value)];
+    const dialog = $("evidence");
+    $("evidence-body").replaceChildren(
+      el("p", { class: "ev-score" }, el("b", {}, String(r.score)), r.ci_low !== undefined ? el("span", { class: "muted" }, ` (interval ${r.ci_low}–${r.ci_high})`) : null),
+      el("dl", { class: "spec" },
+        ...row("Benchmark", setting),
+        ...row("System", models[r.model_id].name, r.effort ? `, ${r.effort}` : "", `, ${scaffoldName(r)}`),
+        ...row("Reported by", whoText(r)),
+        ...row("Source", el("a", { href: r.source_url, rel: "noopener" }, r.source_url)),
+        ...row("What was read", r.locator ? el("span", { class: "locator" }, r.locator) : el("span", { class: "muted" }, "not recorded")),
+        ...row("Reported", r.date_reported),
+        ...row("Fetched", r.date_fetched)),
+      el("p", { class: "note" }, "BenchLens keeps a dated copy of each source for review but publishes only the link: open the source to check the number."));
+    if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
   }
 
   function conflictNote(r) {

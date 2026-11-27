@@ -89,7 +89,7 @@ def _who(r) -> str:
     return f"{who} · {r.date_reported}"
 
 
-CLAIM_IGNORES = {"date_reported", "date_fetched", "source_quote"}
+CLAIM_IGNORES = {"date_reported", "date_fetched", "source_quote", "locator"}
 
 
 def claim_key(r: Result) -> str:

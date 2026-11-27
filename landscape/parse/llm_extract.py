@@ -62,6 +62,7 @@ def parse(content: bytes, source, fetched: str, data: dict, engine: str, cache: 
             "source_url": str(source.url),
             "source_type": SOURCE_TYPE.get(source.kind, "blog"),  # ranks rows (D17)
             "source_quote": row["source_quote"],
+            "locator": f'"{row["source_quote"]}"',
             "date_reported": published,
             "date_fetched": fetched,
         }

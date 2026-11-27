@@ -940,3 +940,59 @@ def test_radar_says_what_it_shows_and_rows_can_be_put_on_it(tmp_path):
     shapes = [s for _, s, _ in out["after"]]
     assert len(set(shapes)) == 5 and out["after"][4][2] is True
     assert out["after2"] == out["before"]
+
+
+EVIDENCE = """
+const f = document.getElementById("f");
+f.onload = () => setTimeout(() => {
+  const d = f.contentDocument, out = {};
+  for (const type of ["leaderboard", "model-card", "paper"]) {
+    const b = d.querySelector(`#results-body button.evidence-btn[data-type="${type}"]`);
+    if (!b) { out[type] = null; continue; }
+    b.click();
+    const dlg = d.getElementById("evidence");
+    out[type] = { open: dlg.open, score: b.textContent.trim(), text: dlg.textContent,
+      href: dlg.querySelector("dd a") && dlg.querySelector("dd a").href,
+      locator: dlg.querySelector(".locator") && dlg.querySelector(".locator").textContent };
+    dlg.close();
+  }
+  document.getElementById("out").textContent = JSON.stringify(out);
+}, 1200);
+"""
+
+
+@needs_browser
+def test_a_score_opens_its_evidence_for_each_source_type(tmp_path):
+    """P7c.2: every row carries a locator; a score opens the panel with the source link,
+    what was read, who reported it and both dates."""
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, EVIDENCE, "#v=1&view=explore&all=1")
+    for type in ("leaderboard", "model-card", "paper"):
+        ev = out[type]
+        assert ev and ev["open"], type
+        rows = [
+            r
+            for r in DATA["results"]
+            if r.source_type == type and str(r.source_url) == ev["href"]
+        ]
+        assert rows, type
+        assert ev["locator"] in {r.locator for r in rows}, type
+        assert "Reported by" in ev["text"] and "Fetched" in ev["text"], type
+
+
+def test_every_result_row_has_a_locator(tmp_path):
+    """P7c.2: validation fails for a row without one."""
+    import json
+    import shutil
+
+    from landscape.schema import load_and_validate
+
+    assert all(r.locator for r in DATA["results"])
+    data = tmp_path / "data"
+    shutil.copytree("data", data)
+    lines = (data / "results.jsonl").read_text().splitlines()
+    row = json.loads(lines[0])
+    row.pop("locator")
+    (data / "results.jsonl").write_text("\n".join([json.dumps(row), *lines[1:]]) + "\n")
+    errors = load_and_validate(data)[1]
+    assert any("line 1: locator: missing" in e for e in errors)

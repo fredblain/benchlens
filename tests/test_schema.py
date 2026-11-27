@@ -86,6 +86,7 @@ RESULT = {
     "source_type": "leaderboard",
     "date_reported": "2026-11-01",
     "date_fetched": "2026-11-25",
+    "locator": "leaderboard table, row 'example-model'",  # P7c.2: required in data/
 }
 SAMPLE["results"] = [RESULT]
 

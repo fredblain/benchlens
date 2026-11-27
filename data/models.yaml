@@ -173,6 +173,7 @@
   open_weights: false
   aliases:
   - o3
+  - o3-2025-04-16
 - id: claude-3-7-sonnet-20250219
   name: Claude 3.7 Sonnet
   provider: Anthropic

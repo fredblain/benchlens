@@ -33,6 +33,8 @@ def parse(content: bytes, source, fetched: str) -> list:
             "source_type": "leaderboard",
             "date_reported": r["date"][:10],
             "date_fetched": fetched,
+            "locator": f'"Verified" board, entry "{r["name"]}"'
+            + (f" (folder {r['folder']})" if r.get("folder") else ""),
         }
         if version:  # 1.x and 2.x are "not necessarily comparable": separate scaffolds
             raws.append(

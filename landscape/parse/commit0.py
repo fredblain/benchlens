@@ -86,6 +86,7 @@ def parse(content: bytes, source, fetched: str) -> list:
                 "source_type": "leaderboard",
                 "date_reported": f"{yyyy}-{mm}-{dd}",
                 "date_fetched": fetched,
+                "locator": f'table "{heading}", row "{name}", column "{head[tests]}"',
             }
             if " - " in name:
                 model, setting = (x.strip() for x in name.split(" - ", 1))

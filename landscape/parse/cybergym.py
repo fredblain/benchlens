@@ -55,6 +55,10 @@ def parse(content: bytes, source, fetched: str) -> list:
                     "source_type": "leaderboard",
                     "date_reported": (row.get("date") or r["date"])[:10],
                     "date_fetched": fetched,
+                    "locator": f'level1 entry agent "{_plain(r["agent"])}", model "{r["model"]}"'
+                    + (
+                        "" if row is r else f', earlier run with model "{row["model"]}"'
+                    ),
                 }
                 raws.append(
                     Raw(_model(row["model"]), fields, scaffold=_plain(r["agent"]))
@@ -74,6 +78,8 @@ def parse(content: bytes, source, fetched: str) -> list:
             "source_type": "leaderboard",
             "date_reported": (r.get("date") or fetched)[:10],
             "date_fetched": fetched,
+            "locator": f'results entry model "{r["model"]}", harness "{r["harness"]}", '
+            f'budget "{r.get("budget")}", column s4',
         }
         raws.append(Raw(_model(r["model"]), fields, scaffold=_plain(r["harness"])))
     return raws

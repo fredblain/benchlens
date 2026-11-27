@@ -323,3 +323,8 @@
   open_source: true
   aliases:
   - Probe-SWE-Agent
+- id: epoch-swe-bench-scaffold
+  name: Epoch AI SWE-bench harness
+  vendor: Epoch AI
+  open_source: true
+  docs_url: https://epoch.ai/benchmarks/swe-bench-verified

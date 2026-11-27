@@ -548,6 +548,26 @@ def _size(content: bytes) -> str:
     return f"{n / 1e6:.1f} MB" if n >= 1e6 else f"{n / 1e3:.0f} KB"
 
 
+def locate_rows(args) -> int:
+    from landscape.locate import locate, write
+
+    data, errors = load_and_validate(args.data, args.sources)
+    other = [e for e in errors if "locator: missing" not in e]
+    if other:
+        print("\n".join(other), file=sys.stderr)
+        return 1
+    filled, missing = locate(data, args.snapshots)
+    print(f"{len(filled)} rows located, {len(missing)} without a match")
+    for r in missing:
+        print(
+            f"  no match: {r.model_id} · {r.benchmark_id} {r.split or ''} · {r.score} · {r.source_url}"
+        )
+    if args.write and filled:
+        write(args.data, data, filled)
+        print(f"wrote {args.data / 'results.jsonl'}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="landscape")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -630,6 +650,16 @@ def main(argv: list[str] | None = None) -> int:
     li.add_argument("--data", type=Path, default=Path("data"))
     li.add_argument("--sources", type=Path, default=Path("sources.yaml"))
     li.set_defaults(run=links)
+
+    lo = commands.add_parser(
+        "locate",
+        help="give every result row a locator from the saved snapshots (P7c.2)",
+    )
+    lo.add_argument("--write", action="store_true", help="write data/results.jsonl")
+    lo.add_argument("--data", type=Path, default=Path("data"))
+    lo.add_argument("--sources", type=Path, default=Path("sources.yaml"))
+    lo.add_argument("--snapshots", type=Path, default=Path("snapshots"))
+    lo.set_defaults(run=locate_rows)
 
     ac = commands.add_parser("accept", help="merge ticked CHANGES.md lines into data/")
     ac.add_argument("--dry-run", action="store_true", help="show, write nothing")

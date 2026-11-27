@@ -186,6 +186,9 @@ class Result(Strict):
     date_reported: date  # D4
     date_fetched: date
     source_quote: str | None = None  # exact sentence or cell, for extracted rows (P3.2)
+    # P7c.2: where in the source the number was read: the quoted sentence for extracted rows,
+    # the board record or table row for parsed ones; required for every row in data/
+    locator: str | None = Field(default=None, min_length=1)
 
     @model_validator(mode="after")
     def _consistent(self):
@@ -403,6 +406,10 @@ def _check_results(
         ):
             if value not in known[key]:
                 errors.append(f"results.jsonl: line {n}: {field}: unknown '{value}'")
+        if not r.locator:
+            errors.append(
+                f"results.jsonl: line {n}: locator: missing (where the number was read, P7c.2)"
+            )
         if r.key() in first_line:
             errors.append(
                 f"results.jsonl: line {n}: duplicate of line {first_line[r.key()]}"

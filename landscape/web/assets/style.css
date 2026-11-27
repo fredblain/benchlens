@@ -501,3 +501,14 @@ table.profile th[aria-sort] button.sort { color: var(--bar); }
 table.radar-pick tbody th { background: none; font-weight: 400; white-space: nowrap; }
 table.radar-pick thead th { font-weight: 600; font-size: 0.8rem; color: var(--muted); }
 table.profile th button.sort .unsorted { opacity: 0.6; }
+/* P7c.2: a score opens its evidence */
+button.evidence-btn { font: inherit; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+button.evidence-btn:focus-visible { outline: 3px solid var(--bar); outline-offset: 2px; }
+dialog.evidence { max-width: min(36rem, calc(100vw - 2rem)); border: 1px solid var(--grid); border-radius: 10px; background: var(--bg); color: var(--ink); padding: 1rem 1.25rem; }
+dialog.evidence::backdrop { background: rgba(0, 0, 0, 0.35); }
+dialog.evidence .ev-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+dialog.evidence .ev-head h2 { font-size: 1.05rem; margin: 0; }
+dialog.evidence .ev-head button { font: inherit; font-size: 1.2rem; background: none; border: 0; color: var(--muted); cursor: pointer; }
+dialog.evidence .ev-score { font-size: 1.4rem; margin: 0.5rem 0; }
+dialog.evidence dd { overflow-wrap: anywhere; }
+dialog.evidence .locator { font-family: ui-monospace, monospace; font-size: 0.85rem; }
