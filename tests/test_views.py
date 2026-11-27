@@ -760,3 +760,49 @@ def test_families_ticked_by_default_and_radar_axes_follow_them(tmp_path):
     mine = {r.benchmark_id for r in DATA["results"] if r.model_id in watch}
     assert set(out["dir"]) == mine
     assert set(out["dirOthers"]) == {b.id for b in DATA["benchmarks"]} - mine
+
+
+THEME = """
+const f = document.getElementById("f");
+f.onload = async () => {
+  const d = f.contentDocument, w = f.contentWindow, out = {};
+  const wait = (ms = 150) => new Promise((r) => setTimeout(r, ms));
+  try { w.localStorage.removeItem("theme"); } catch (e) {}
+  w.location.hash = "#v=1&view=explore&theme=light"; await wait();
+  out.linked = d.documentElement.dataset.theme;
+  const btn = d.getElementById("themeBtn");
+  out.label0 = btn.getAttribute("aria-label"); out.icon0 = btn.innerHTML.includes("<path fill");
+  const radar0 = d.querySelector("#radar-box canvas");
+  btn.click(); await wait();
+  out.after = d.documentElement.dataset.theme;
+  out.saved = w.localStorage.getItem("theme");
+  out.hash = w.location.hash;
+  out.label1 = btn.getAttribute("aria-label");
+  out.redrawn = d.querySelector("#radar-box canvas") !== radar0;
+  out.oldButton = !!d.getElementById("theme");
+  f.onload = async () => {
+    await wait();
+    out.guide = f.contentDocument.documentElement.dataset.theme;
+    out.guideButton = !!f.contentDocument.getElementById("themeBtn");
+    try { f.contentWindow.localStorage.removeItem("theme"); } catch (e) {}
+    document.getElementById("out").textContent = JSON.stringify(out);
+  };
+  f.src = f.src.split("index.html")[0] + "why.html";
+};
+"""
+
+
+@needs_browser
+def test_theme_button_saves_the_choice_for_every_page(tmp_path):
+    """Fred, 2026-11-27: the theme switch works as in LoopLab and AlgoLab: an icon button,
+    the choice saved in the browser (not the link) and shared with the guide pages."""
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, THEME)
+    assert out["linked"] == "light"  # a theme in an older link still applies
+    assert out["label0"] == "Switch to dark theme" and out["icon0"]  # the moon
+    assert out["after"] == "dark" and out["saved"] == "dark"
+    assert "theme=" not in out["hash"]
+    assert out["label1"] == "Switch to light theme"
+    assert out["redrawn"]  # charts take the new colours
+    assert not out["oldButton"]
+    assert out["guide"] == "dark" and out["guideButton"]

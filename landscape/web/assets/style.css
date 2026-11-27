@@ -421,3 +421,17 @@ table.profile th .key.none { background: none; border: 1px solid var(--grid); }
 details.more-bench { margin-top: 1rem; border-top: 1px solid var(--grid); padding-top: 0.75rem; }
 details.more-bench > summary { cursor: pointer; font-weight: 600; color: var(--muted); }
 details.more-bench .dir-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 0 2rem; }
+/* Light / dark switch, as on LoopLab and AlgoLab: a square icon button ending the title row (theme.js) */
+header.top .brand { flex: 1 1 20rem; min-width: 0; }
+header.top .actions { align-self: center; }
+.theme-btn { width: 40px; height: 40px; flex: none; display: inline-grid; place-items: center; align-self: center; padding: 0;
+  border: 1px solid var(--grid); border-radius: 10px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.theme-btn:hover { border-color: var(--bar); color: var(--bar); }
+.theme-btn:focus-visible { outline: 3px solid var(--bar); outline-offset: 2px; }
+.theme-btn svg { width: 18px; height: 18px; }
+@media (max-width: 45rem) {
+  header.top .brand { order: 0; flex-basis: calc(100% - 40px - 2rem); }
+  .theme-btn { order: 1; align-self: flex-start; }   /* phone: the switch stays next to the name */
+  header.top .actions { order: 2; }
+  .hash-note, nav.site { order: 3; }
+}

@@ -280,8 +280,11 @@
   function applyHash() {
     const [s, notes] = fromHash(location.hash);
     state = s;
-    if (state.theme) document.documentElement.dataset.theme = state.theme;
+    // a theme in the link wins on this visit; otherwise the saved choice (theme.js), else the system
+    const saved = window.siteTheme ? window.siteTheme.saved() : "";
+    if (state.theme || saved) document.documentElement.dataset.theme = state.theme || saved;
     else delete document.documentElement.dataset.theme;
+    if (window.siteTheme) window.siteTheme.paint();
     const note = $("hash-note");
     note.textContent = notes.join(" ");
     note.hidden = !notes.length;
@@ -2480,12 +2483,9 @@
   for (const key of ["horizon", "interaction", "language"]) {
     $(key).addEventListener("change", (e) => update((s) => (s.filters[key] = e.target.value)));
   }
-  $("theme").addEventListener("click", () => {
-    const root = document.documentElement;
-    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    root.dataset.theme = dark ? "light" : "dark";
-    update((s) => (s.theme = root.dataset.theme));
-  });
+  // the theme button lives in theme.js (shared with the guide pages); the choice is saved in the
+  // browser, so it is dropped from the link, and the charts redraw with the new colours
+  document.addEventListener("themechange", () => update((s) => (s.theme = "")));
   $("charts").addEventListener("click", () => update((s) => (s.noCharts = !s.noCharts)));
   $("copy-link").addEventListener("click", () => {
     const button = $("copy-link");
