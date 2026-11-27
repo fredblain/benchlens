@@ -411,3 +411,8 @@ p.follows::before { content: "↳ "; color: var(--bar); }
 /* Profiles: the colour key marks the rows drawn on the radar; the rest keep the space */
 table.profile th .key { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 2px; background: var(--c); vertical-align: -0.05em; }
 table.profile th .key.none { background: none; border: 1px solid var(--grid); }
+/* Profiles: radar and its summary side by side, the table below at full width (Fred, 2026-11-27) */
+#profile-summary .summary { margin-top: 0.5rem; }
+#profile-table { margin-top: 1rem; }
+#main-profile thead th { white-space: normal; min-width: 7rem; vertical-align: bottom; }
+#main-profile thead th:first-child { min-width: 0; }

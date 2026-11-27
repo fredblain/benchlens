@@ -815,7 +815,7 @@
   // Shared by the system radar (P5.1) and the same-model radar (P5.2).
   const charts = {};
   // keys: on the radar (up to 4, coloured); rows: every row of the table (default: keys).
-  function drawProfiles({ name, box, table, keys, rows = keys, labelOf, empty }) {
+  function drawProfiles({ name, box, table, summaryBox = null, keys, rows = keys, labelOf, empty }) {
     const { axes, off } = familyBenchmarks(true);
     const withBench = [...axes, ...off.filter((x) => x.list.length)];
     const key = (i) => el("span", { class: "key", style: `--c: var(${SERIES[i]})`, "aria-hidden": "true" });
@@ -831,7 +831,8 @@
     }).filter(Boolean);
     const summary = axes.length >= 3 && strongest.length ? el("p", { class: "summary", id: summaryId }, `${strongest.join("; ")}.`) : null;
     const unit = rows.length && isModelKey(rows[0]) ? "model" : "system";
-    table.replaceChildren(...[summary, rows.length
+    if (summaryBox) summaryBox.replaceChildren(...(summary ? [summary] : [])); // beside the radar; the table goes below
+    table.replaceChildren(...[summaryBox ? null : summary, rows.length
       ? el("table", { class: "profile", id: `${name}-profile` },
         el("caption", {}, `Share of the best tracked score per family (D5), with how many of the family's benchmarks each ${unit} has.`
           + (rows.length > keys.length ? ` Every selected ${unit} is listed; the ${keys.length} with a colour key are on the radar.` : "")),
@@ -876,7 +877,7 @@
     level.value = state.level;
     level.addEventListener("change", () => update((s) => { s.level = level.value; s.radar = []; }));
     $("radar-pick").prepend(el("label", { class: "level" }, "Compare ", level));
-    drawProfiles({ name: "main", box: $("radar-box"), table: $("profile-table"), keys, rows,
+    drawProfiles({ name: "main", box: $("radar-box"), table: $("profile-table"), summaryBox: $("profile-summary"), keys, rows,
       labelOf: keyText, empty: "No selected model has results on an active benchmark." });
     $("radar-level-note").replaceChildren(...(state.level === "model"
       ? [el("p", { class: "note" }, "Model level: each benchmark uses the model's best system, so the harness and effort setting can differ from one axis to the next (", el("a", { href: "why.html#scaffold" }, "why that matters"), "). Switch to systems to compare like with like.")]
