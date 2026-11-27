@@ -34,7 +34,7 @@
 
   const COLS = {
     model: ["Model", (r) => modelName(r.model_id)],
-    scaffold: ["Scaffold", (r) => scaffoldName(r.scaffold_id)],
+    scaffold: ["Agent harness", (r) => scaffoldName(r.scaffold_id)],
     effort: ["Effort / budget", (r) => r.effort || "not stated"],
     split: ["Version · split", (r) => [r.benchmark_version, r.split].filter((x) => x && x !== "unversioned").join(" · ") || "–"],
     who: ["Reported by", (r) => WHO[r.reported_by] || r.reported_by],

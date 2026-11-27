@@ -23,11 +23,11 @@
   <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch theme"></button>
   <nav class="site" aria-label="Pages">
     <a href="index.html" aria-current="page">Home</a>
-    <a href="why.html">Why rankings disagree</a>
-    <a href="glossary.html">Glossary</a>
+    <a href="families.html">Kinds of work</a>
     <a href="choose.html">How to choose</a>
     <a href="run-locally.html">Run locally</a>
-    <a href="families.html">Families</a>
+    <a href="why.html">Why rankings disagree</a>
+    <a href="glossary.html">Glossary</a>
   </nav>
 </header>
 <div class="intro">
@@ -68,7 +68,7 @@
     <div class="table-x" id="sm-table"></div>
   </div>
   <p class="note" id="sm-left"></p>
-  <p class="note">Each model's score uses its best reported setup on each benchmark, so the harness can differ from model to model (<a href="why.html#scaffold">why that matters</a>). Self-reported scores are marked.</p>
+  <p class="note">Each model's score uses its best reported setup on each benchmark, so the agent harness can differ from model to model (<a href="why.html#scaffold">why that matters</a>). Self-reported scores are marked.</p>
 </div>
 <div class="view" id="view-fit" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>
@@ -114,7 +114,7 @@
   <h2 class="view-h">How do models compare on a kind of work?</h2>
   <p class="lead">One row per model, one column per kind of coding work. Click a column name to sort by it; “scores” shows the benchmarks behind a column.</p>
   <div class="row cmp-controls">
-    <label>Compare <select id="cmp-level"><option value="model">models (each at its best setup per benchmark)</option><option value="system">systems (model + harness + effort, like with like)</option></select></label>
+    <label>Compare <select id="cmp-level"><option value="model">models (each at its best setup per benchmark)</option><option value="system">systems (model + agent harness + effort, like with like)</option></select></label>
     <label>Show <select id="cmp-who"><option value="results">every model with results</option><option value="sel">only my selection (from Explore)</option></select></label>
     <label><input type="checkbox" id="cmp-radar"> Also show as a radar (up to 4)</label>
   </div>
@@ -123,7 +123,7 @@
   <div class="radar-box" id="cmp-radar-box"></div>
   <p class="note" id="cmp-radar-note"></p>
   <div id="cmp-drill" aria-live="polite"></div>
-  <p class="note">At model level each benchmark uses the model's best reported setup, so the harness and effort can differ from one column to the next (<a href="why.html#scaffold">why that matters</a>). Compare systems to see like with like.</p>
+  <p class="note">At model level each benchmark uses the model's best reported setup, so the agent harness and effort can differ from one column to the next (<a href="why.html#scaffold">why that matters</a>). Compare systems to see like with like.</p>
 </div>
 <div class="view" id="view-cost" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>
@@ -180,7 +180,7 @@
     <p class="lead">Every view of the data on one page. Jump to a section:</p>
     <ul>
       <li><a href="#filters" data-section="filters">Filters</a>: kinds of work and benchmarks, models, and your setup; they narrow everything below</li>
-      <li><a href="#profiles" data-section="profiles">Profiles</a>: how each model does on each kind of work, the top 5 per kind, and the same model with different harnesses</li>
+      <li><a href="#profiles" data-section="profiles">Profiles</a>: how each model does on each kind of work, the top 5 per kind, and the same model with different agent harnesses</li>
       <li><a href="#results" data-section="results">Results</a>: every score, newest first, sortable and searchable</li>
       <li><a href="#trends-s" data-section="trends-s">Trends</a>: the best score so far on each benchmark, over time</li>
       <li><a href="#cost" data-section="cost">Cost and quality</a>: what you get for what you pay</li>
@@ -196,7 +196,7 @@
   <p class="follows">Everything below follows these three parts: which kinds of work and benchmarks count, which models, and what your setup requires. Sources and Changelog describe the data as a whole.</p>
   <div class="filter-step" id="step-work">
   <h3 id="work-h">Kinds of work and benchmarks</h3>
-  <fieldset><legend class="muted">Family</legend><div class="choices" id="families"></div></fieldset>
+  <fieldset><legend class="muted">Kind of work</legend><div class="choices" id="families"></div></fieldset>
   <div class="row" style="margin-top: 0.75rem">
     <label><input type="checkbox" id="hide-self"> Hide self-reported</label>
     <label><input type="checkbox" id="contamination"> Contamination-resistant only</label>
@@ -253,7 +253,7 @@
     <fieldset>
       <legend>Rank by <span class="muted small">(the ranked list below)</span></legend>
       <label><select id="r-rank"></select></label>
-      <label>Harness <select id="r-scaf"></select></label>
+      <label>Agent harness <select id="r-scaf"></select></label>
       <details class="how">
         <summary>How memory is estimated</summary>
         <p id="r-formula"></p>
@@ -267,7 +267,7 @@
 <section id="profiles" aria-labelledby="profiles-h">
   <h2 id="profiles-h">Profiles</h2>
     <p class="follows">Follows your filters.</p>
-  <p class="lead">Each model's (or system's) score per task family, as a share of the best score any tracked system reached on that family's benchmarks. A family is drawn on the radar once it has at least one active benchmark.</p>
+  <p class="lead">Each model's (or system's) score per kind of work, as a share of the best score any tracked system reached on that kind of work's benchmarks. A kind of work is drawn on the radar once it has at least one active benchmark.</p>
   <p class="radar-status" id="radar-status" aria-live="polite"></p>
   <div id="radar-level-note"></div>
   <div class="profiles">
@@ -296,12 +296,12 @@
   </div>
   </div>
 
-  <h3 id="drill-h">Family details</h3>
-  <div class="row"><label>Family <select id="drill-family"></select></label></div>
+  <h3 id="drill-h">One kind of work in detail</h3>
+  <div class="row"><label>Kind of work <select id="drill-family"></select></label></div>
   <div id="drill" aria-live="polite"></div>
 
-  <h3 id="model-view-h">Same model, different harnesses</h3>
-  <p class="lead">One model, each of its systems drawn separately. Same model, so the differences come from the harness and effort (D1), and from who reported each score.</p>
+  <h3 id="model-view-h">Same model, different agent harnesses</h3>
+  <p class="lead">One model, each of its systems drawn separately. Same model, so the differences come from the agent harness and effort (D1), and from who reported each score.</p>
   <div class="row">
     <label>Model <select id="hm"></select></label>
   </div>
@@ -343,7 +343,7 @@
 <section id="cost" aria-labelledby="cost-h">
   <h2 id="cost-h">Cost and quality</h2>
     <p class="follows">Follows your filters.</p>
-  <p class="lead">Which models give the most for what they cost. Quality is each model's best system on the chosen family, as a share of the best tracked score; ringed points are on the frontier, where nothing is both cheaper and better.</p>
+  <p class="lead">Which models give the most for what they cost. Quality is each model's best system on the chosen kind of work, as a share of the best tracked score; ringed points are on the frontier, where nothing is both cheaper and better.</p>
   <div class="row"><label>Quality on <select id="cq"></select></label></div>
   <h3 class="sub">By access</h3>
   <div class="profiles"><div class="radar-box cq-box" id="cq-tier-box"></div><div id="cq-tier-side"></div></div>

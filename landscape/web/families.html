@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Task families · BenchLens</title>
+<title>Kinds of work · BenchLens</title>
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/theme.js"></script>
@@ -13,29 +13,29 @@
 <header class="top">
   <div class="brand">
     <a class="logo small" href="index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 22 28.6 28.6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="13.5" cy="13.5" r="10.4" fill="none" stroke="currentColor" stroke-width="3"/><g transform="rotate(40 13.5 13.5)"><path d="M13.5 4.9 17.1 13.5H9.9Z" style="fill: var(--bar)"/><path d="M13.5 22.1 17.1 13.5H9.9Z" fill="currentColor" opacity="0.45"/></g><circle cx="13.5" cy="13.5" r="1.5" style="fill: var(--bg)"/></svg>BenchLens</a>
-    <h1>Task families</h1>
+    <h1>Kinds of work</h1>
   </div>
   <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch theme"></button>
   <nav class="site" aria-label="Pages">
     <a href="index.html">Home</a>
-    <a href="why.html">Why rankings disagree</a>
-    <a href="glossary.html">Glossary</a>
+    <a href="families.html" aria-current="page">Kinds of work</a>
     <a href="choose.html">How to choose</a>
     <a href="run-locally.html">Run locally</a>
-    <a href="families.html" aria-current="page">Families</a>
+    <a href="why.html">Why rankings disagree</a>
+    <a href="glossary.html">Glossary</a>
   </nav>
 </header>
 <div class="intro">
-  <p class="run">BenchLens groups benchmarks by the kind of task an agent must complete to succeed. Each family is one axis of the profile radar.</p>
+  <p class="run">BenchLens groups benchmarks by the kind of task an agent must complete to succeed. Each kind of work is one axis of the profile radar.</p>
 </div>
 <main>
-<p class="lead">A family is defined by the task, not by how it is graded, which language it uses or who maintains the benchmark. Every benchmark belongs to exactly one family. A family is drawn on the radar once it has at least one active benchmark.</p>
+<p class="lead">A kind of work is defined by the task, not by how it is graded, which language it uses or who maintains the benchmark. Every benchmark belongs to exactly one kind of work. A kind of work is drawn on the radar once it has at least one active benchmark.</p>
 <div id="family-list" aria-live="polite"></div>
 
 <section id="not-families" aria-labelledby="not-families-h">
-  <h2 id="not-families-h">What isn't a family</h2>
-  <p><b>Benchmark properties</b> describe how a benchmark is built, not what the agent must do: whether it resists contamination, its horizon (single-step, multi-step or long-horizon), its interaction (autonomous or with a simulated user) and its languages. They are filters and tags; a hard, long-horizon bug fix is still issue resolution. Making them families would put one benchmark on several axes and count it twice.</p>
-  <p><b>Qualities</b> are measured across tasks: reliability (does the agent succeed every time, not just once), code quality, integrity (does it game the tests) and efficiency (cost and time per task). Any family's benchmarks can report them, so they get their own radar, "How it behaves", next to the families radar instead of being axes on it.</p>
+  <h2 id="not-families-h">What isn't a kind of work</h2>
+  <p><b>Benchmark properties</b> describe how a benchmark is built, not what the agent must do: whether it resists contamination, its horizon (single-step, multi-step or long-horizon), its interaction (autonomous or with a simulated user) and its languages. They are filters and tags; a hard, long-horizon bug fix is still issue resolution. Making them kinds of work would put one benchmark on several axes and count it twice.</p>
+  <p><b>Qualities</b> are measured across tasks: reliability (does the agent succeed every time, not just once), code quality, integrity (does it game the tests) and efficiency (cost and time per task). Any kind of work's benchmarks can report them, so they get their own radar, "How it behaves", next to the main radar instead of being axes on it.</p>
 </section>
 </main>
 </div>

@@ -190,7 +190,7 @@ def test_conflict_note_and_reliability_column(tmp_path):
 
 
 LABELS = [
-    "Family", "What it asks", "Example", "A score means", "Caveats", "Checked against",
+    "Kind of work", "What it asks", "Example", "A score means", "Caveats", "Checked against",
     "Size", "Graded by", "Built as", "Primary metric",
     "Status", "Lineage", "Top systems", "Results", "Homepage",
 ]  # fmt: skip
@@ -373,7 +373,7 @@ def test_unknown_ids_in_a_link_are_dropped_with_a_note(tmp_path):
     out = drive(tmp_path / "site", tmp_path, VIEW, hash)
     assert out["start"]["models"] == ["claude-opus-4-5"]
     assert "1 model that is no longer tracked (no-such-model)" in out["start"]["note"]
-    assert "Unknown families were ignored (nope)" in out["start"]["note"]
+    assert "Unknown kinds of work were ignored (nope)" in out["start"]["note"]
     assert "no-such-model" not in out["hash"]  # the page rewrites the hash without them
 
 
@@ -687,7 +687,7 @@ def test_same_model_view_shows_the_harness_effect(tmp_path):
     assert by_label["mini-SWE-agent 2.x, high"] == "76.8"
     assert by_label["mini-SWE-agent 1.x, medium"] == "74.4"
     assert (
-        by_label["harness not stated, no thinking"] == "80.9"
+        by_label["agent harness not stated, no thinking"] == "80.9"
     )  # the vendor's own number (P5.3)
     assert by_label["Spread (points)"] == "6.5"
 

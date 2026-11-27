@@ -271,7 +271,7 @@
     const notes = [];
     const n = dropped.model.length;
     if (n) notes.push(`This link named ${n} model${n === 1 ? "" : "s"} that ${n === 1 ? "is" : "are"} no longer tracked (${dropped.model.join(", ")}).`);
-    if (dropped.family.length) notes.push(`Unknown families were ignored (${dropped.family.join(", ")}).`);
+    if (dropped.family.length) notes.push(`Unknown kinds of work were ignored (${dropped.family.join(", ")}).`);
     if (dropped.value.length) notes.push(`Unknown settings were ignored: ${dropped.value.join(", ")}.`);
     // P7b.3: "run on my own machine" and "open weights" are one setting
     if (["own", "service"].includes(q.get("run"))) s.req.run = q.get("run");
@@ -375,7 +375,7 @@
   const matches = (r, k) => (isModelKey(k) ? r.model_id === k.slice(6) : systemKey(r) === k);
   const keyText = (k) => (isModelKey(k) ? models[k.slice(6)].name : systemText(systemIndex[k]));
   function scaffoldName(r) {
-    return r.scaffold_id === "unspecified" ? "harness not stated" : scaffolds[r.scaffold_id].name;
+    return r.scaffold_id === "unspecified" ? "agent harness not stated" : scaffolds[r.scaffold_id].name;
   }
 
   // Explore's rule (Fred, 2026-11-27): the Filters (kinds of work and benchmarks, models, your
@@ -624,7 +624,7 @@
     }
     fillOptions("r-quant", Object.keys(MEM.bits).map((k) => ({ value: k, label: `${k} (${MEM.bits[k]} bits per weight)` })), r.quant);
     fillOptions("r-rank", rankOptions(), r.rank);
-    fillOptions("r-scaf", [{ value: "", label: "best reported" }, ...scaffoldOptions().map((id) => ({ value: id, label: id === "unspecified" ? "harness not stated" : scaffolds[id].name }))], r.scaffold);
+    fillOptions("r-scaf", [{ value: "", label: "best reported" }, ...scaffoldOptions().map((id) => ({ value: id, label: id === "unspecified" ? "agent harness not stated" : scaffolds[id].name }))], r.scaffold);
     $("r-have").replaceChildren(...haveOptions().map((o) => {
       const box = el("input", { type: "checkbox", value: o.value });
       box.checked = r.have.has(o.value);
@@ -909,7 +909,7 @@
     if (summaryBox) summaryBox.replaceChildren(...(summary ? [summary] : [])); // beside the radar; the table goes below
     table.replaceChildren(...[summaryBox ? null : summary, rows.length
       ? el("table", { class: "profile", id: `${name}-profile` },
-        el("caption", {}, `Share of the best tracked score per family (D5), with how many of the family's benchmarks each ${unit} has.`
+        el("caption", {}, `Share of the best tracked score per kind of work (D5), with how many of its benchmarks each ${unit} has.`
           + (sort ? " Click ⇅ in a column title to sort." : "")),
         el("thead", {}, el("tr", {},
           th("name", "", sort ? sortButton("name", unit === "model" ? "Model" : "System") : unit === "model" ? "Model" : "System"),
@@ -934,7 +934,7 @@
     const unit = state.level === "model" ? "model" : "system";
     const level = el("select", { id: "radar-level", "aria-label": "Compare" },
       el("option", { value: "model" }, "models (best system per benchmark)"),
-      el("option", { value: "system" }, "systems (model + effort + harness)"));
+      el("option", { value: "system" }, "systems (model + effort + agent harness)"));
     level.value = state.level;
     level.addEventListener("change", () => update((s) => { s.level = level.value; s.radar = []; }));
     const box = (x) => {
@@ -1021,7 +1021,7 @@
       notListed(none, "no accepted result yet"), notListed(hidden, "your filters leave no result")]
       : []));
     $("radar-level-note").replaceChildren(...(state.level === "model"
-      ? [el("p", { class: "note" }, "Model level: each benchmark uses the model's best system, so the harness and effort setting can differ from one axis to the next (", el("a", { href: "why.html#scaffold" }, "why that matters"), "). Switch to systems to compare like with like.")]
+      ? [el("p", { class: "note" }, "Model level: each benchmark uses the model's best system, so the agent harness and effort setting can differ from one axis to the next (", el("a", { href: "why.html#scaffold" }, "why that matters"), "). Switch to systems to compare like with like.")]
       : []));
 
     const offList = off.filter((x) => x.list.length).map((x) => el("li", {}, `${x.f.name} (${x.list.length} active benchmark${x.list.length === 1 ? "" : "s"})`));
@@ -1034,13 +1034,13 @@
     const shownFams = axes.length + offList.length;
     $("radar-off").replaceChildren(...[
       axes.length < 3 ? el("p", { id: "radar-needs" }, axes.length
-        ? `The radar needs at least 3 families with a benchmark; your filters leave ${axes.length}, so only the table is shown.`
-        : "No ticked family has a benchmark that passes your filters.") : null,
+        ? `The radar needs at least 3 kinds of work with a benchmark; your filters leave ${axes.length}, so only the table is shown.`
+        : "No ticked kind of work has a benchmark that passes your filters.") : null,
       offList.length ? el("div", { id: "radar-not-yet" }, "Not yet on the radar:", el("ul", {}, ...offList)) : null,
       why.none.length ? el("p", { id: "radar-no-bench" }, `Ticked but no benchmark tracked yet, so no axis: ${why.none.join(", ")}.`) : null,
       why.tags.length ? el("p", { id: "radar-tags" }, `Ticked, but none of their benchmarks passes your other filters: ${why.tags.join(", ")}.`) : null,
       why.design.length ? el("p", {}, `Never drawn on the radar: ${why.design.join(", ")} (a baseline with no work inside a repository).`) : null,
-      shownFams && axes.length >= 3 ? el("p", { class: "muted" }, `The radar's axes are the ${axes.length} ticked famil${axes.length === 1 ? "y" : "ies"} with at least one benchmark (D3a).`) : null].filter(Boolean));
+      shownFams && axes.length >= 3 ? el("p", { class: "muted" }, `The radar's axes are the ${axes.length} ticked kind${axes.length === 1 ? "" : "s"} of work with at least one benchmark (D3a).`) : null].filter(Boolean));
     renderQualities();
     renderModelView();
     renderDrill();
@@ -1127,7 +1127,7 @@
   }
   // P7.6: every family view links to its section on the families page
   const aboutFamily = (f, text = "about") =>
-    el("a", { class: "about-fam", href: `families.html#${f.id}`, title: `About ${f.name}: what the agent must do and why it is a family` }, text);
+    el("a", { class: "about-fam", href: `families.html#${f.id}`, title: `About ${f.name}: what the agent must do and why it is a separate kind of work` }, text);
   function familyButton(f) {
     const b = el("button", { type: "button", class: "link fam", title: `Show ${f.name}: its benchmarks and raw scores` }, f.name);
     b.addEventListener("click", () => openFamily(f.id));
@@ -1141,7 +1141,7 @@
 
   function renderDrill() {
     const box = $("drill");
-    fillOptions("drill-family", [{ value: "", label: "choose a family" },
+    fillOptions("drill-family", [{ value: "", label: "choose a kind of work" },
       ...data.families.map((f) => ({ value: f.id, label: f.name }))], state.fd);
     if (!state.fd) { box.replaceChildren(); return; }
     const f = families[state.fd];
@@ -1158,7 +1158,7 @@
       const top = eligible(b) ? best(b) : null;
       return el("tr", { class: why ? "greyed" : "" },
         el("th", { scope: "row" }, b.name, el("span", { class: "muted" }, ` ${b.version !== "unversioned" ? b.version + ", " : ""}${metricName(b.primary_metric)}`),
-          why ? el("span", { class: "why" }, ` (${why}; not in the family value)`) : null),
+          why ? el("span", { class: "why" }, ` (${why}; not counted in its value)`) : null),
         ...keys.map((k) => {
           const r = cellRow(k, b);
           if (!r) return el("td", {}, el("span", { class: "muted" }, "—"));
@@ -1172,20 +1172,20 @@
     const values = keys.map((k) => profile(k, [{ f, list: counted }])[0]);
     const foot = [
       el("tr", {}, el("th", { scope: "row" }, "Coverage"), ...values.map((v) => el("td", {}, `${v.n}/${v.m} benchmarks`)), el("td", {}, "")),
-      el("tr", { class: "value" }, el("th", { scope: "row" }, "Family value (mean share of best, D5)"),
+      el("tr", { class: "value" }, el("th", { scope: "row" }, "Value for this kind of work (mean share of best, D5)"),
         ...values.map((v) => el("td", {}, v.value === null ? "—" : `${Math.round(v.value * 100)}% of best`)), el("td", {}, "")),
     ];
     const close = el("button", { type: "button" }, "Close");
     close.addEventListener("click", () => update((s) => (s.fd = "")));
     box.replaceChildren(...[
       el("div", { class: "drill-head" }, el("h4", {}, swatch(f.id), f.name), close),
-      el("p", { class: "lead" }, f.description, " ", aboutFamily(f, "About this family")),
+      el("p", { class: "lead" }, f.description, " ", aboutFamily(f, "About this kind of work")),
       keys.length
         ? el("div", { class: "table-x" }, el("table", { class: "profile", id: "drill-table" },
-          el("caption", {}, "Raw scores (share of the best tracked score); the family value is the mean of the shares over the benchmarks each system has."),
+          el("caption", {}, "Raw scores (share of the best tracked score); the value is the mean of the shares over the benchmarks each system has."),
           el("thead", {}, head), el("tbody", {}, ...rows), el("tfoot", {}, ...foot)))
         : el("p", { class: "empty" }, "No selected system has results here."),
-      all.length ? null : el("p", { class: "empty" }, "No benchmark in this family yet.")].filter(Boolean));
+      all.length ? null : el("p", { class: "empty" }, "No benchmark for this kind of work yet.")].filter(Boolean));
   }
 
   // ---- same model, different harnesses (P5.2, D1) -----------------------
@@ -1328,13 +1328,13 @@
         el("td", { class: "nowrap", "data-label": "Reported by" }, whoText(r),
           g && r.canonical ? el("span", { class: "canon" }, " canonical") : null),
         el("td", { class: "nowrap", "data-label": "Source type" }, SOURCE_TYPE_LABEL[r.source_type] || r.source_type),
-        el("td", { "data-label": "Harness" }, scaffoldName(r)),
+        el("td", { "data-label": "Agent harness" }, scaffoldName(r)),
         el("td", { "data-label": "Effort" }, r.effort || el("span", { class: "muted" }, "not stated")),
         el("td", { "data-label": "Split" }, r.split || el("span", { class: "muted" }, "—")),
         el("td", { class: "nowrap", "data-label": "Date" }, r.date_reported),
         el("td", { "data-label": "Source" }, el("a", { href: r.source_url }, host(r.source_url))));
     };
-    const head = el("tr", {}, ...["", "Score (%)", "Reported by", "Source type", "Harness", "Effort", "Split", "Date", "Source"]
+    const head = el("tr", {}, ...["", "Score (%)", "Reported by", "Source type", "Agent harness", "Effort", "Split", "Date", "Source"]
       .map((h) => el("th", { scope: "col" }, h)));
     const notes = multi.map((g) => {
       const gap = Math.round((Math.max(...g.map((r) => r.score)) - Math.min(...g.map((r) => r.score))) * 100) / 100;
@@ -1353,7 +1353,7 @@
         el("tbody", {}, ...latest.map((r) => row(r, false)),
           ...(earlier.length ? [el("tr", { class: "earlier-h" }, el("td", { colspan: "9" }, "Earlier results (history, D4)")), ...earlier.map((r) => row(r, true))] : [])))),
       notes.length ? el("ul", { class: "plain", id: "who-groups" }, ...notes) : null,
-      el("p", { class: "note" }, "Rows with different harnesses or effort are different systems (D1); their gap is not a disagreement but a different setup.")].filter(Boolean));
+      el("p", { class: "note" }, "Rows with a different agent harness or effort are different systems (D1); their gap is not a disagreement but a different setup.")].filter(Boolean));
   }
 
   // ---- trends (P5.4, D4): best score so far, by report date ------------
@@ -1545,7 +1545,7 @@
     const { missing, noScore } = costCharts("cq", pool, (m) => modelQuality(m, basis), ["task", "tier"]);
     $("cq-notes").replaceChildren(...[
       missing.length ? el("p", {}, `No access option recorded: ${missing.join(", ")}.`) : null,
-      noScore.length ? el("p", {}, `No result in this family: ${noScore.join(", ")}.`) : null,
+      noScore.length ? el("p", {}, `No result for this kind of work: ${noScore.join(", ")}.`) : null,
       el("p", {}, "Tick tools under \"Find models that fit\", Tools I already have, to move their models to \"Already have\" (no extra cost, D14). Estimates use the model's API price and the tokens a source reports per task.")].filter(Boolean));
   }
 
@@ -1775,7 +1775,7 @@
     if (!state.showAll && !state.models.size) active.push("no model is selected");
     if (state.text.trim()) active.push(`text "${state.text.trim()}"`);
     if (state.canonicalOnly) active.push("one score per system and benchmark");
-    if (f.families.size) active.push("the family filter");
+    if (f.families.size) active.push("the kind-of-work filter");
     if (f.hideSelf) active.push("hiding self-reported results");
     if (f.openWeights) active.push("open weights only");
     if (f.contamination) active.push("contamination-resistant only");
@@ -1940,7 +1940,7 @@
     return el("article", { class: inRadar ? "entry" : "entry retired", id: `bench-${b.id}` },
       el("h3", {}, swatch(b.family), b.name, version, " ", here(b.id)),
       el("dl", { class: "spec" },
-        el("dt", {}, "Family"), el("dd", {}, fam.name, " · ", aboutFamily(fam, "About this family")),
+        el("dt", {}, "Kind of work"), el("dd", {}, fam.name, " · ", aboutFamily(fam, "About this kind of work")),
         ...explainerRows(b, fam),
         el("dt", {}, "Size"), el("dd", {}, size),
         el("dt", {}, "Graded by"), el("dd", {}, GRADING[b.grading] || b.grading),
@@ -1961,7 +1961,7 @@
     const x = b.explainer;
     if (!x) {
       return [el("dt", {}, "A task"), el("dd", {},
-        fam.description, el("span", { class: "muted" }, " (family description; benchmark explainer to come)"))];
+        fam.description, el("span", { class: "muted" }, " (description of the kind of work; benchmark explainer to come)"))];
     }
     return [
       el("dt", {}, "What it asks"), el("dd", {}, x.summary),
@@ -2511,7 +2511,7 @@
   // Every latest score for one model and benchmark; each is compared with the highest and
   // labelled with what differs, by the rules of the why page (P7.2). Describes, never judges.
   const CAUSES = {
-    harness: ["harness", "scaffold", "the harness (the agent program around the model) differs"],
+    harness: ["agent harness", "scaffold", "the agent harness (the program that drives the model, such as Claude Code) differs"],
     effort: ["effort", "budget", "the effort or budget setting differs"],
     split: ["version or split", "split", "the benchmark version, split or metric differs"],
     reporter: ["reporter", "who", "someone else reported it"],
@@ -2572,7 +2572,7 @@
           Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([c, n]) => `${CAUSES[c][0]} in ${n} of ${rows.length - 1}`).join("; "), ".")),
       el("div", { class: "table-x" }, el("table", { class: "profile", id: "why-table" },
         el("caption", {}, "Every latest score, newest first; each labelled with what differs from the highest."),
-        el("thead", {}, el("tr", {}, ...["Score", "What differs from the highest", "Reported by", "Harness", "Effort", "Version · split", "Date", "Source"]
+        el("thead", {}, el("tr", {}, ...["Score", "What differs from the highest", "Reported by", "Agent harness", "Effort", "Version · split", "Date", "Source"]
           .map((x) => el("th", { scope: "col" }, x)))),
         el("tbody", {}, ...rows.map((r) => el("tr", { class: r === top ? "top" : "", "data-causes": r === top ? "" : causesOf(r, top).join(",") },
           el("td", { class: "nowrap" }, String(r.score)),

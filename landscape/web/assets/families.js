@@ -22,7 +22,7 @@
       el("h2", { id: `${f.id}-h` }, el("span", { class: "swatch", style: `--c: var(--f-${f.id})`, "aria-hidden": "true" }), f.name),
       el("dl", { class: "spec family-spec" },
         el("dt", {}, "The agent must"), el("dd", {}, f.description),
-        el("dt", {}, "Why it is a family"), el("dd", {}, f.why),
+        el("dt", {}, "Why it is a separate kind of work"), el("dd", {}, f.why),
         el("dt", {}, "Benchmarks"), el("dd", {}, list.length
           ? list.flatMap((b, i) => [i ? ", " : null, el("a", { href: `index.html#at=${encodeURIComponent(b.id)}` }, benchName(b.id))]).filter(Boolean)
           : el("span", { class: "muted" }, "none tracked yet")),
