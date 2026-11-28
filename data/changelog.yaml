@@ -1,3 +1,66 @@
+- date: '2026-11-28'
+  kind: results
+  models:
+  - claude-3-7-sonnet-20250219
+  benchmarks:
+  - swe-bench-verified
+  text: 'Claude 3.7 Sonnet: 1 new result on SWE-bench Verified'
+- date: '2026-11-28'
+  kind: results
+  models:
+  - claude-opus-4
+  benchmarks:
+  - swe-bench-verified
+  text: 'Claude Opus 4: 1 new result on SWE-bench Verified'
+- date: '2026-11-28'
+  kind: results
+  models:
+  - claude-sonnet-4-5
+  benchmarks:
+  - swe-bench-verified
+  text: 'Claude Sonnet 4.5: 1 new result on SWE-bench Verified'
+- date: '2026-11-28'
+  kind: results
+  models:
+  - gpt-5
+  benchmarks:
+  - swe-bench-verified
+  text: 'GPT-5: 2 new results on SWE-bench Verified'
+- date: '2026-11-28'
+  kind: results
+  models:
+  - gpt-5-mini
+  benchmarks:
+  - swe-bench-verified
+  text: 'GPT-5 mini: 1 new result on SWE-bench Verified'
+- date: '2026-11-28'
+  kind: results
+  models:
+  - gpt-5-2
+  benchmarks:
+  - swe-bench-verified
+  text: 'GPT-5.2: 1 new result on SWE-bench Verified'
+- date: '2026-11-28'
+  kind: results
+  models:
+  - gemini-2-5-pro
+  benchmarks:
+  - swe-bench-verified
+  text: 'Gemini 2.5 Pro: 1 new result on SWE-bench Verified'
+- date: '2026-11-28'
+  kind: results
+  models:
+  - gemini-3-flash
+  benchmarks:
+  - swe-bench-verified
+  text: 'Gemini 3 Flash: 1 new result on SWE-bench Verified'
+- date: '2026-11-28'
+  kind: results
+  models:
+  - o3
+  benchmarks:
+  - swe-bench-verified
+  text: 'o3: 1 new result on SWE-bench Verified'
 - date: '2026-11-27'
   kind: results
   models:
