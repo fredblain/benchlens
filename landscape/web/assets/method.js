@@ -68,6 +68,13 @@
   put("ex-axes", ax && box(el("p", {}, "Radar axes today: ", ax.drawn.join(", ") || "none", ".",
     ax.not_yet.length ? ` Not yet an axis (no active benchmark): ${ax.not_yet.join(", ")}.` : "")));
 
+  // P7c.5: how the confidence words fall today
+  const ce = ex.certainty;
+  put("ex-uncertainty", ce && box(el("p", {}, "Today, of ", num("certainty.values", ce.values), " model-level task-type values, ",
+    num("certainty.high", ce.high), " read high, ", num("certainty.medium", ce.medium), " medium and ",
+    num("certainty.low", ce.low), " low; ", num("certainty.ranges", ce.ranges),
+    ` ${ce.ranges === 1 ? "shows" : "show"} a range, because sources rarely report exactly the same setup.`)));
+
   // D1: one model, several systems on one benchmark
   const sy = ex.systems;
   put("ex-systems", sy && box(

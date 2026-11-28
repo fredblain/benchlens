@@ -1,5 +1,6 @@
 """Phase 7b: the question-first views (D22)."""
 
+import pytest
 from test_page import DATA, drive, needs_browser
 
 from landscape.build import build
@@ -1060,3 +1061,144 @@ def test_disagreement_marker_wherever_a_pair_has_several_scores(tmp_path):
             and p.startswith(key[6:] + "|")
             for p in marks
         )
+
+
+def reference_certainty(data=DATA):
+    """Python reference for P7c.5: per model and family, the range (lowest and highest
+    value from each benchmark's latest scores for the same system and setting, D17) and the
+    confidence word (high: 2+ benchmarks and a maintainer or independent score; low: a
+    single self-reported score; medium otherwise)."""
+    from landscape.build import site_data
+
+    site = site_data(data)
+    fams = {f["id"] for f in site["families"] if f.get("on_radar") is not False}
+    benches = {
+        b["id"]: b
+        for b in site["benchmarks"]
+        if b["family"] in fams and b["status"] == "active" and not b["succeeded_by"]
+    }
+    latest = [r for r in site["results"] if r["latest"]]
+    main = [
+        r
+        for r in latest
+        if r["canonical"]
+        and r["benchmark_id"] in benches
+        and r["metric"] == benches[r["benchmark_id"]]["primary_metric"]
+    ]
+    best = {}
+    for r in main:
+        best[r["benchmark_id"]] = max(best.get(r["benchmark_id"], 0), r["score"])
+    setting = ("benchmark_id", "benchmark_version", "split", "model_id", "effort",
+               "scaffold_id", "metric", "k")  # fmt: skip
+    key = lambda r: tuple(r.get(f) for f in setting)
+    out = {}
+    for m in data["models"]:
+        top = {}
+        for r in main:
+            if r["model_id"] == m.id and (
+                r["benchmark_id"] not in top
+                or r["score"] > top[r["benchmark_id"]]["score"]
+            ):
+                top[r["benchmark_id"]] = r
+        per_fam = {}
+        for b, r in top.items():
+            same = [x for x in latest if key(x) == key(r)]
+            per_fam.setdefault(benches[b]["family"], []).append(
+                (
+                    min(x["score"] for x in same) / best[b],
+                    max(x["score"] for x in same) / best[b],
+                    any(x["reported_by"] != "self" for x in same),
+                )
+            )
+        for fam, parts in per_fam.items():
+            n = len(parts)
+            vouched = any(p[2] for p in parts)
+            conf = (
+                "high"
+                if n >= 2 and vouched
+                else "low"
+                if n == 1 and not vouched
+                else "medium"
+            )
+            lo = sum(p[0] for p in parts) / n
+            hi = sum(p[1] for p in parts) / n
+            out.setdefault(m.id, {})[fam] = (lo, hi, conf)
+    return out
+
+
+SURE = """
+const f = document.getElementById("f");
+f.onload = () => {
+  const d = f.contentDocument;
+  const cols = [...d.querySelectorAll("#cmp-rows thead th")]
+    .map((th) => th.dataset.empty || (th.querySelector("button.sort") || { dataset: {} }).dataset.sort).filter(Boolean).slice(2);
+  const rows = [...d.querySelectorAll("#cmp-rows tbody tr")].map((tr) => ({ key: tr.dataset.key,
+    cells: [...tr.querySelectorAll("td[data-v]")].map((td) => td.dataset.v ? [+td.dataset.lo, +td.dataset.hi, td.dataset.conf, td.textContent] : null) }));
+  document.getElementById("out").textContent = JSON.stringify({ cols, rows });
+};
+"""
+
+
+@needs_browser
+def test_every_value_carries_the_reference_range_and_confidence(tmp_path):
+    """P7c.5 on real data: every compare cell (the same cell as Profiles) has the range and
+    confidence word of the Python reference, and shows the word."""
+    build(DATA, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, SURE, "#v=1&view=compare")
+    ref = reference_certainty()
+    checked = 0
+    for row in out["rows"]:
+        mine = ref[row["key"][6:]]
+        for fam, cell in zip(out["cols"], row["cells"], strict=True):
+            if cell is None:
+                assert fam not in mine
+                continue
+            lo, hi, conf, text = cell
+            assert lo == pytest.approx(mine[fam][0]) and hi == pytest.approx(
+                mine[fam][1]
+            ), (row["key"], fam)
+            assert conf == mine[fam][2] and conf in text, (row["key"], fam)
+            checked += 1
+    assert checked == sum(len(v) for v in ref.values())
+    assert {c for v in ref.values() for (_, _, c) in v.values()} >= {"low", "medium"}
+
+
+@needs_browser
+def test_confidence_words_and_range_on_synthetic_rows(tmp_path):
+    """One self-reported score reads "low"; several independent scores on 2 benchmarks read
+    "high"; two sources disagreeing on the same setup give a range, never an adjusted value."""
+    from test_page import Model, Result
+
+    board = next(r for r in DATA["results"] if r.benchmark_id == "swe-bench-verified")
+    base = {**board.model_dump(mode="json", exclude_none=True), "effort": "high"}
+    new = [Model.model_validate({"id": i, "name": i.upper(), "provider": "x", "open_weights": False})
+           for i in ("conf-low", "conf-high")]  # fmt: skip
+    row = lambda **kw: Result.model_validate({**base, **kw})
+    rows = [
+        row(model_id="conf-low", score=40.0, reported_by="self", source_type="blog",
+            source_url="https://example.org/low"),
+        row(model_id="conf-high", score=50.0, reported_by="independent",
+            source_url="https://example.org/a"),
+        row(model_id="conf-high", score=60.0, reported_by="independent",
+            source_url="https://example.org/b"),
+        row(model_id="conf-high", benchmark_id="swe-bench-pro", score=30.0,
+            reported_by="independent", source_url="https://example.org/c"),
+    ]  # fmt: skip
+    data = {
+        **DATA,
+        "models": [*DATA["models"], *new],
+        "results": [*DATA["results"], *rows],
+    }
+    build(data, tmp_path / "site")
+    out = drive(tmp_path / "site", tmp_path, SURE, "#v=1&view=compare")
+    ref = reference_certainty(data)
+    fam = next(b.family for b in DATA["benchmarks"] if b.id == "swe-bench-verified")
+    cells = {
+        r["key"]: dict(zip(out["cols"], r["cells"], strict=True)) for r in out["rows"]
+    }
+    low, high = cells["model:conf-low"][fam], cells["model:conf-high"][fam]
+    assert low[2] == "low" == ref["conf-low"][fam][2] and low[0] == low[1]
+    assert high[2] == "high" == ref["conf-high"][fam][2]
+    assert high[0] < high[1]  # the 50 and 60 sources
+    assert "–" in high[3]  # shown as a range
+    assert high[0] == pytest.approx(ref["conf-high"][fam][0])

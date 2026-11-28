@@ -753,12 +753,40 @@
         const mine = rows.filter((r) => r.benchmark_id === b.id && r.metric === b.primary_metric);
         if (!mine.length) continue;
         const x = mine.reduce((a, r) => (r.score > a.score ? r : a));
-        parts.push({ b, score: x.score, best: best(b), r: x });
+        // P7c.5: every source's latest score for this same system and setting (D17)
+        const same = data.results.filter((r) => r.latest && sameSystemSetting(r, x) && !(state.filters.hideSelf && r.reported_by === "self"));
+        const scores = same.map((r) => r.score);
+        parts.push({ b, score: x.score, best: best(b), r: x, lo: Math.min(...scores), hi: Math.max(...scores),
+          vouched: same.some((r) => r.reported_by !== "self") });
       }
-      const value = parts.length ? parts.reduce((a, p) => a + p.score / p.best, 0) / parts.length : null;
-      return { family: f, value, n: parts.length, m: list.length, parts };
+      const mean = (pick) => parts.reduce((a, p) => a + pick(p) / p.best, 0) / parts.length;
+      const value = parts.length ? mean((p) => p.score) : null;
+      return { family: f, value, n: parts.length, m: list.length, parts,
+        lo: parts.length ? mean((p) => p.lo) : null, hi: parts.length ? mean((p) => p.hi) : null, conf: confidence(parts) };
     });
   }
+  // P7c.5 (decisions.md): the range recomputes the value with each benchmark's lowest and
+  // highest latest score for the same system and setting across sources; never an adjustment.
+  const sameSystemSetting = (r, x) => ["benchmark_id", "benchmark_version", "split", "model_id", "effort", "scaffold_id", "metric", "k"]
+    .every((f) => (r[f] ?? null) === (x[f] ?? null));
+  // high: 2+ benchmarks and at least one maintainer or independent score; low: a single
+  // self-reported score; medium otherwise.
+  function confidence(parts) {
+    if (!parts.length) return null;
+    if (parts.length >= 2 && parts.some((p) => p.vouched)) return "high";
+    if (parts.length === 1 && !parts[0].vouched) return "low";
+    return "medium";
+  }
+  const pctText = (p) => {
+    const [a, b] = [Math.round(p.lo * 100), Math.round(p.hi * 100)];
+    return a === b ? `${Math.round(p.value * 100)}%` : `${a}–${b}%`;
+  };
+  const CONF_TIP = {
+    high: "2 or more benchmarks, at least one score from a benchmark maintainer or independent group",
+    medium: "neither high nor low: one benchmark with a maintainer or independent score, or several self-reported only",
+    low: "a single self-reported score",
+  };
+  const confWord = (p) => el("span", { class: `conf conf-${p.conf}`, title: `Confidence ${p.conf}: ${CONF_TIP[p.conf]}` }, p.conf);
 
   function radarCandidates() {
     const flag = state.filters.hideSelf ? "canonical_no_self" : "canonical";
@@ -844,7 +872,9 @@
           legend: { position: "bottom", labels: { color: color("--ink"), boxWidth: 12, usePointStyle: true } },
           tooltip: { callbacks: { label: (c) => {
             const [n, m] = series[c.datasetIndex].coverage[c.dataIndex];
-            return `${c.dataset.label}: ${c.raw}% of best · ${n}/${m} benchmarks`;
+            const sure = (series[c.datasetIndex].sure || [])[c.dataIndex];
+            return sure ? `${c.dataset.label}: ${sure.text} of best · ${n}/${m} benchmarks · ${sure.conf} confidence`
+              : `${c.dataset.label}: ${c.raw}% of best · ${n}/${m} benchmarks`;
           } } },
         },
       },
@@ -870,8 +900,9 @@
     const raw = p.parts.map((x) => `${x.b.name}: ${x.score}${via(x)} (best tracked ${x.best})`).join("; ");
     const mark = disagreeMark(p.parts[0].r.model_id, p.parts.map((x) => x.b.id));
     const harness = p.harnessNote ? el("span", { class: "harness-note", title: "This row's cells come from different agent harnesses, so they do not compare like with like" }, ` via ${p.harnessNote}`) : null;
-    return el("td", { class: "nowrap", title: raw, "data-v": String(p.value), "data-n": `${p.n}/${p.m}` },
-      `${Math.round(p.value * 100)}% · ${p.n}/${p.m}`, harness, mark ? [" ", mark] : null, el("span", { class: "sr-only" }, ` (${raw})`));
+    return el("td", { class: "nowrap", title: raw, "data-v": String(p.value), "data-n": `${p.n}/${p.m}`,
+      "data-lo": String(p.lo), "data-hi": String(p.hi), "data-conf": p.conf },
+      `${pctText(p)} · ${p.n}/${p.m} · `, confWord(p), harness, mark ? [" ", mark] : null, el("span", { class: "sr-only" }, ` (${raw})`));
   }
   function radarSeries(keys, axes, labelOf) {
     const css = getComputedStyle(document.documentElement);
@@ -879,7 +910,8 @@
       const p = profile(k, axes);
       const st = lineStyle(i);
       return { key: k, label: labelOf(k), color: css.getPropertyValue(st.color).trim(), shape: st.shape, dash: st.dash,
-        data: p.map((x) => (x.value === null ? null : Math.round(x.value * 1000) / 10)), coverage: p.map((x) => [x.n, x.m]) };
+        data: p.map((x) => (x.value === null ? null : Math.round(x.value * 1000) / 10)), coverage: p.map((x) => [x.n, x.m]),
+        sure: p.map((x) => (x.value === null ? null : { text: pctText(x), conf: x.conf })) };
     });
   }
 
@@ -999,11 +1031,12 @@
         const pct = Math.round(r.v.value * 100);
         const others = also(r.k, l.x);
         const ri = keys.indexOf(r.k);
-        return el("li", { "data-key": r.k, title: `${keyText(r.k)}: ${pct}% of the best tracked score, ${r.v.n}/${r.v.m} benchmarks` },
+        return el("li", { "data-key": r.k, "data-lo": String(r.v.lo), "data-hi": String(r.v.hi), "data-conf": r.v.conf,
+          title: `${keyText(r.k)}: ${pctText(r.v)} of the best tracked score, ${r.v.n}/${r.v.m} benchmarks, ${r.v.conf} confidence` },
           el("span", { class: "t5-name" }, ri < 0 ? "" : lineIcon(ri), el("span", { class: "t5-label" }, keyText(r.k)),
             others.length ? el("span", { class: "t5-also", title: `Also in the top 5 for ${others.join(", ")}` }, `+${others.length}`) : ""),
           el("span", { class: "t5-bar", "aria-hidden": "true" }, el("span", { style: `width: ${Math.max(pct, 1)}%` })),
-          el("span", { class: "t5-val" }, `${pct}%`, el("span", { class: "muted" }, ` · ${r.v.n}/${r.v.m}`)),
+          el("span", { class: "t5-val" }, pctText(r.v), el("span", { class: "muted" }, ` · ${r.v.n}/${r.v.m} · `), confWord(r.v)),
           disagreeMark(modelOfKey(r.k), r.v.parts.map((x) => x.b.id)));
       })))) : [el("p", { class: "empty" }, "No selected model has results that pass your filters.")]));
     return count;
@@ -2406,7 +2439,7 @@
       el("p", {}, `${rows.length} ${unit}s with results on ${cols.filter((c) => c.results).length} of ${cols.length + noBench.length} task types, sorted by ${sorted}. `,
         families[sortKey] && top && top.p[cols.findIndex((c) => c.f.id === sortKey)].value !== null
           ? [el("b", {}, top.label), ` leads on ${sorted} at ${Math.round(top.p[cols.findIndex((c) => c.f.id === sortKey)].value * 100)}% of the best tracked score.`] : ""),
-      el("p", { class: "sub" }, "Each cell: share of the best tracked score (100% = the best result we track), then how many of that kind's benchmarks the row has results on. A dash means no result, not a zero.")] : [
+      el("p", { class: "sub" }, "Each cell: share of the best tracked score (100% = the best result we track), then how many of that kind's benchmarks the row has results on, then how sure the value is (high, medium or low; a range like 72–81% when sources differ). A dash means no result, not a zero. ", el("a", { href: "method.html#uncertainty" }, "How sure a value is"))] : [
       el("p", {}, state.cmpWho === "sel" ? "No model in your selection has results. Show every model with results instead." : "No results yet.")]));
 
     $("cmp-table").replaceChildren(...(rows.length ? [el("table", { class: "profile", id: "cmp-rows" },

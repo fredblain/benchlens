@@ -170,6 +170,35 @@ def examples(site: dict) -> dict:
             "n": len(scores),
             "m": len(per_family[fam_id]),
         }
+    # P7c.5: the confidence word of every model's task-type value, counted; ranges that differ
+    top = {}  # (model, family) -> {benchmark: the row behind the value}
+    for r in main:
+        fam = bench[r["benchmark_id"]]["family"]
+        if r["benchmark_id"] in eligible and fam in per_family:
+            d = top.setdefault((r["model_id"], fam), {})
+            if r["benchmark_id"] not in d or r["score"] > d[r["benchmark_id"]]["score"]:
+                d[r["benchmark_id"]] = r
+    by_setting = defaultdict(list)
+    for r in latest:
+        by_setting[_setting(r)].append(r)
+    words = Counter()
+    ranges = 0
+    for rows in top.values():
+        same = [by_setting[_setting(r)] for r in rows.values()]
+        vouched = any(x["reported_by"] != "self" for g in same for x in g)
+        n = len(rows)
+        words[
+            "high"
+            if n >= 2 and vouched
+            else "low"
+            if n == 1 and not vouched
+            else "medium"
+        ] += 1
+        ranges += any(len({x["score"] for x in g}) > 1 for g in same)
+    if top:
+        out["certainty"] = {"values": len(top), "ranges": ranges,
+                            **{w: words.get(w, 0) for w in ("high", "medium", "low")}}  # fmt: skip
+
     lineages = defaultdict(set)
     for b in site["benchmarks"]:
         if b["id"] in eligible:

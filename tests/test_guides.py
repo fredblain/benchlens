@@ -242,7 +242,7 @@ def test_method_examples_equal_the_python_computation(tmp_path):
     shown = re.findall(r'data-ex="([^"]+)"[^>]*>([^<]*)<', dom)
     paths = {p for p, _ in shown}
     for need in ("sources.latest", "share.value", "share.n", "share.m", "systems.model_level",
-                 "replaced.rows"):  # fmt: skip
+                 "replaced.rows", "certainty.low"):  # fmt: skip
         assert need in paths, need
     assert "canonical.gap" in paths or "not_conflict.gap" in paths
     for path, text in shown:
@@ -258,6 +258,20 @@ def test_method_examples_equal_the_python_computation(tmp_path):
     share, cov = reference_shares()[by_name[ex["share"]["model"]]][fam]
     assert ex["share"]["value"] == round(share * 100)
     assert cov == f"{ex['share']['n']}/{ex['share']['m']}"
+    from collections import Counter
+
+    from test_views import reference_certainty
+
+    words = Counter(
+        c for v in reference_certainty().values() for (_, _, c) in v.values()
+    )
+    ce = ex["certainty"]
+    assert (ce["high"], ce["medium"], ce["low"]) == (
+        words["high"],
+        words["medium"],
+        words["low"],
+    )
+    assert ce["values"] == sum(words.values())
     sy = ex["systems"]
     assert sy["model_level"] == max(r["score"] for r in sy["rows"])
     assert (

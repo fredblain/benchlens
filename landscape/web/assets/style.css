@@ -527,3 +527,10 @@ button.disagree-mark:focus-visible { outline: 3px solid var(--bar); outline-offs
 figure.top5 li > button.disagree-mark { grid-column: 1 / -1; justify-self: start; margin: -0.15rem 0 0.1rem 0; }
 ol.top li > button.disagree-mark { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
 button.disagree-mark { max-width: 100%; white-space: normal; text-align: left; }
+/* P7c.5: confidence word beside every task-type value; text carries it, never colour alone */
+span.conf { font-size: 0.75rem; color: var(--muted); }
+span.conf-high { color: var(--ink); font-weight: 600; }
+span.conf-low { font-style: italic; }
+/* P7c.5: compare cells carry value, coverage, confidence, harness and marker; let them wrap */
+#cmp-rows tbody td.nowrap { white-space: normal; min-width: 11rem; }
+#cmp-rows tbody td.nowrap .disagree-mark { white-space: nowrap; }
