@@ -1027,17 +1027,22 @@
     const also = (k, here) => lists.filter((l) => l.x !== here && l.top.some((r) => r.k === k)).map((l) => l.x.f.name);
     $("top5").replaceChildren(...(lists.length ? lists.map((l) => el("figure", { class: "top5", "data-fam": l.x.f.id },
       el("figcaption", {}, swatch(l.x.f.id), familyButton(l.x.f), el("span", { class: "muted" }, ` ${l.n} ${l.n === 1 ? "result" : "with results"}`)),
-      el("ol", {}, ...l.top.map((r) => {
+      el("ol", {}, ...l.top.map((r, rank) => {
         const pct = Math.round(r.v.value * 100);
         const others = also(r.k, l.x);
         const ri = keys.indexOf(r.k);
+        const mark = disagreeMark(modelOfKey(r.k), r.v.parts.map((x) => x.b.id));
+        // Fred, 2026-11-28: readable at a glance: rank, full name, value; bar; then the details
         return el("li", { "data-key": r.k, "data-lo": String(r.v.lo), "data-hi": String(r.v.hi), "data-conf": r.v.conf,
           title: `${keyText(r.k)}: ${pctText(r.v)} of the best tracked score, ${r.v.n}/${r.v.m} benchmarks, ${r.v.conf} confidence` },
-          el("span", { class: "t5-name" }, ri < 0 ? "" : lineIcon(ri), el("span", { class: "t5-label" }, keyText(r.k)),
-            others.length ? el("span", { class: "t5-also", title: `Also in the top 5 for ${others.join(", ")}` }, `+${others.length}`) : ""),
+          el("span", { class: "t5-rank", "aria-hidden": "true" }, String(rank + 1)),
+          el("span", { class: "t5-name" }, ri < 0 ? "" : lineIcon(ri), el("span", { class: "t5-label" }, keyText(r.k))),
+          el("span", { class: "t5-val" }, pctText(r.v)),
           el("span", { class: "t5-bar", "aria-hidden": "true" }, el("span", { style: `width: ${Math.max(pct, 1)}%` })),
-          el("span", { class: "t5-val" }, pctText(r.v), el("span", { class: "muted" }, ` · ${r.v.n}/${r.v.m} · `), confWord(r.v)),
-          disagreeMark(modelOfKey(r.k), r.v.parts.map((x) => x.b.id)));
+          el("span", { class: "t5-meta" },
+            `${r.v.n} of ${r.v.m} benchmark${r.v.m === 1 ? "" : "s"} · `, confWord(r.v), " confidence",
+            others.length ? el("span", { class: "t5-also", title: `Also in the top 5 for ${others.join(", ")}` }, ` · also top 5 in ${others.join(", ")}`) : "",
+            mark ? [" ", mark] : null));
       })))) : [el("p", { class: "empty" }, "No selected model has results that pass your filters.")]));
     return count;
   }
