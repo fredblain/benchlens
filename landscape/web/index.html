@@ -27,6 +27,7 @@
     <a href="choose.html">How to choose</a>
     <a href="run-locally.html">Run locally</a>
     <a href="why.html">Why rankings disagree</a>
+    <a href="method.html">How the numbers are made</a>
     <a href="glossary.html">Glossary</a>
   </nav>
 </header>
@@ -68,7 +69,7 @@
     <div class="table-x" id="sm-table"></div>
   </div>
   <p class="note" id="sm-left"></p>
-  <p class="note">Each model's score uses its best reported setup on each benchmark, so the agent harness can differ from model to model (<a href="why.html#scaffold">why that matters</a>). Self-reported scores are marked.</p>
+  <p class="note">Each model's score uses its best reported setup on each benchmark, so the agent harness can differ from model to model (<a href="why.html#scaffold">why that matters</a>). Self-reported scores are marked. <a class="how-read" href="method.html#share">How these values are made</a></p>
 </div>
 <div class="view" id="view-fit" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>
@@ -123,7 +124,7 @@
   <div class="radar-box" id="cmp-radar-box"></div>
   <p class="note" id="cmp-radar-note"></p>
   <div id="cmp-drill" aria-live="polite"></div>
-  <p class="note">At model level each benchmark uses the model's best reported setup, so the agent harness and effort can differ from one column to the next (<a href="why.html#scaffold">why that matters</a>). Compare systems to see like with like.</p>
+  <p class="note">At model level each benchmark uses the model's best reported setup, so the agent harness and effort can differ from one column to the next (<a href="why.html#scaffold">why that matters</a>). Compare systems to see like with like. <a class="how-read" href="method.html#systems">Model level and systems</a></p>
 </div>
 <div class="view" id="view-cost" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>
@@ -161,7 +162,7 @@
     <label>Benchmark <select id="why-b"></select></label>
   </div>
   <div id="why-out" aria-live="polite"></div>
-  <p class="note">Each label links to its part of <a href="why.html">Why rankings disagree</a>. A label says what differs, not which score is right. Dates count when reports are more than three months apart.</p>
+  <p class="note">Each label links to its part of <a href="why.html">Why rankings disagree</a>. A label says what differs, not which score is right. Dates count when reports are more than three months apart. <a class="how-read" href="method.html#canonical">When sources report the same thing</a></p>
 </div>
 <div class="view" id="view-explore" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>
@@ -267,7 +268,7 @@
 <section id="profiles" aria-labelledby="profiles-h">
   <h2 id="profiles-h">Profiles</h2>
     <p class="follows">Follows your filters.</p>
-  <p class="lead">Each model's (or system's) score per task type, as a share of the best score any tracked system reached on that task type's benchmarks. A task type is drawn on the radar once it has at least one active benchmark.</p>
+  <p class="lead">Each model's (or system's) score per task type, as a share of the best score any tracked system reached on that task type's benchmarks. A task type is drawn on the radar once it has at least one active benchmark. <a class="how-read" href="method.html#share">How these values are made</a></p>
   <p class="radar-status" id="radar-status" aria-live="polite"></p>
   <div id="radar-level-note"></div>
   <div class="profiles">
@@ -319,7 +320,7 @@
 <section id="results" aria-labelledby="results-h">
   <h2 id="results-h">Results</h2>
     <p class="follows">Follows your filters.</p>
-  <p class="lead">Every reported score, one row per source. Scores use each benchmark's own measure, such as a resolve rate or pass@k; the benchmark cards below say which.</p>
+  <p class="lead">Every reported score, one row per source. Scores use each benchmark's own measure, such as a resolve rate or pass@k; the benchmark cards below say which. <a class="how-read" href="method.html#canonical">How sources are kept and chosen</a></p>
   <div class="row">
     <label>Find <input type="search" id="text" placeholder="model, harness, benchmark or source"></label>
     <label><input type="checkbox" id="canonical-only"> One score per system and benchmark</label>

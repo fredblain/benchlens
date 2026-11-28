@@ -3,6 +3,7 @@
 import re
 from pathlib import Path
 
+import pytest
 from test_page import DATA, chromium, needs_browser
 
 from landscape.build import build
@@ -202,3 +203,121 @@ def test_every_family_view_links_to_its_section(tmp_path):
         assert f'href="families.html#{fid}"' in profile, fid
     cards = index.split('id="directory"')[1]
     assert all(f'href="families.html#{fid}"' in cards for fid in benched)
+
+
+def method_examples(data=DATA):
+    from landscape import method
+    from landscape.build import site_data
+
+    return method.examples(site_data(data))
+
+
+def lookup(tree, path: str):
+    for part in path.split("."):
+        tree = tree[int(part)] if isinstance(tree, list) else tree.get(part, 0)
+    return tree
+
+
+@needs_browser
+def test_method_page_names_every_rule(tmp_path):
+    """P7c.4: each rule of D1, D2, D3a, D3c, D5 and D17 has its section, by its code."""
+    build(DATA, tmp_path / "site")
+    dom = dom_of(tmp_path / "site", "method.html")
+    for code, sid in [("D2", "sources"), ("D17", "canonical"), ("D3c", "counts"),
+                      ("D5", "share"), ("D3a", "share"), ("D1", "systems")]:  # fmt: skip
+        assert f"Rule {code}<" in section(dom, sid), code
+    for sid in ("uncertainty", "not"):
+        assert f'id="{sid}"' in dom
+
+
+@needs_browser
+def test_method_examples_equal_the_python_computation(tmp_path):
+    """P7c.4: every number in a worked example is method.examples() on the same data, and
+    the share example is the page's own profile value (the P7b.4 reference)."""
+    from test_views import reference_shares
+
+    build(DATA, tmp_path / "site")
+    dom = dom_of(tmp_path / "site", "method.html")
+    ex = method_examples()
+    shown = re.findall(r'data-ex="([^"]+)"[^>]*>([^<]*)<', dom)
+    paths = {p for p, _ in shown}
+    for need in ("sources.latest", "share.value", "share.n", "share.m", "systems.model_level",
+                 "replaced.rows"):  # fmt: skip
+        assert need in paths, need
+    assert "canonical.gap" in paths or "not_conflict.gap" in paths
+    for path, text in shown:
+        assert float(text.rstrip("%")) == pytest.approx(lookup(ex, path), abs=0.005), (
+            path
+        )
+    # independently of method.py: counts, the profile value, the model-level best
+    latest = _latest_rows()  # each source's latest row per setting (D17, D4)
+    assert ex["sources"]["latest"] == len(latest)
+    assert ex["sources"]["self"] == sum(r.reported_by == "self" for r in latest)
+    by_name = {m.name: m.id for m in DATA["models"]}
+    fam = {f.name: f.id for f in DATA["families"]}[ex["share"]["family"]]
+    share, cov = reference_shares()[by_name[ex["share"]["model"]]][fam]
+    assert ex["share"]["value"] == round(share * 100)
+    assert cov == f"{ex['share']['n']}/{ex['share']['m']}"
+    sy = ex["systems"]
+    assert sy["model_level"] == max(r["score"] for r in sy["rows"])
+    assert (
+        len({(r["effort"], r["scaffold"]) for r in sy["rows"]}) == len(sy["rows"]) >= 3
+    )
+
+
+def _latest_rows():
+    from landscape.conflicts import group
+
+    return [r for rows in group(DATA["results"]).values() for r in rows]
+
+
+@needs_browser
+def test_method_page_never_invents_an_example(tmp_path):
+    one = DATA["results"][:1]
+    build(DATA | {"results": one}, tmp_path / "site")
+    dom = dom_of(tmp_path / "site", "method.html")
+    for sid in ("ex-canonical", "ex-share", "ex-systems"):
+        assert "No example in the current data." in dom.split(f'id="{sid}"')[1][:400], (
+            sid
+        )
+
+
+def test_views_link_to_their_method_section():
+    """P7c.4: Profiles, Results, the smallest-model and compare views and the disagree view
+    point to the section that explains them."""
+    index = (WEB / "index.html").read_text()
+    method_page = (WEB / "method.html").read_text()
+    for anchor in ("share", "canonical", "systems"):
+        assert f'href="method.html#{anchor}"' in index, anchor
+        assert f'<section id="{anchor}"' in method_page, anchor
+    for sid in ("profiles", "results"):
+        part = index.split(f'<section id="{sid}"')[1].split("</section>")[0]
+        assert 'href="method.html#' in part, sid
+
+
+@needs_browser
+def test_no_guide_page_scrolls_sideways_on_a_phone(tmp_path):
+    """P7c.4: at 390px wide, the method page (and every guide) fits; tables scroll in their box."""
+    import json
+
+    build(DATA, tmp_path / "site")
+    pages = [p for p in GUIDES if p != "index.html"]
+    frames = "".join(
+        f'<iframe src="{(tmp_path / "site" / p).as_uri()}" width="390" height="800"></iframe>'
+        for p in pages
+    )
+    harness = tmp_path / "phone.html"
+    harness.write_text(
+        f'<!doctype html><body><pre id="out"></pre>{frames}<script>'
+        "window.onload = () => { const out = {};"
+        " document.querySelectorAll('iframe').forEach((f) => { const d = f.contentDocument.documentElement;"
+        " out[f.src.split('/').pop()] = [d.clientWidth, d.scrollWidth]; });"
+        " document.getElementById('out').textContent = JSON.stringify(out); };"
+        "</script></body>"
+    )
+    dom = chromium("--allow-file-access-from-files", "--virtual-time-budget=5000",
+                   "--dump-dom", harness.as_uri())  # fmt: skip
+    out = json.loads(re.search(r'<pre id="out">(.*?)</pre>', dom, re.DOTALL).group(1))
+    assert set(out) == set(pages)
+    for page, (client, scroll) in out.items():
+        assert client <= 390 and scroll <= client, (page, client, scroll)

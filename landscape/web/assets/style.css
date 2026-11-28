@@ -276,6 +276,13 @@ table.example caption { caption-side: top; text-align: left; font-size: 0.8rem; 
 table.example td { white-space: nowrap; }
 table.example td.num { font-variant-numeric: tabular-nums; }
 p.gap { font-size: 0.8rem; color: var(--muted); margin: 0.35rem 0 0; }
+/* P7c.4 method page: the rule's code, and its worked example from the data */
+span.rule { display: inline-block; font-size: 0.75rem; font-weight: 600; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--grid); border-radius: 3px; padding: 0 0.35rem; margin-right: 0.35rem; }
+.worked { border-left: 3px solid var(--bar); background: var(--card); padding: 0.6rem 0.9rem; margin: 0.6rem 0 0.4rem; }
+.worked p { margin: 0.3rem 0; }
+.worked span.num { font-variant-numeric: tabular-nums; font-weight: 600; }
+a.how-read { white-space: nowrap; }
 @media (max-width: 700px) {
   /* P7.2: example tables stay real tables and scroll sideways, like table.profile */
   table.example { display: table; }

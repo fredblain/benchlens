@@ -11,7 +11,7 @@ import json
 import shutil
 from pathlib import Path
 
-from landscape import memory, radar
+from landscape import memory, method, radar
 from landscape.conflicts import canonical, comparison_key, find_conflicts, group
 from landscape.links import runtime_links
 
@@ -145,6 +145,7 @@ def build(
     week this build is a frozen copy for (set by `landscape snapshot`).
     """
     site = site_data(data)
+    site["method"] = method.examples(site)  # P7c.4: method.html's worked examples
     site["lectures"] = lecture_list(lectures)
     if frozen:
         site["meta"]["frozen"] = frozen
