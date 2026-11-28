@@ -1,0 +1,325 @@
+# P7c.7 batch 1: held model names with 2+ rows (drafted 2026-11-28 for Fred's review; nothing is in data/ yet).
+# approve: true = recommended; facts from each entry's own page (evidence_url). `landscape admit --apply
+# review/admit-p7c7-models.yaml` then adds the approved entries; `landscape update --no-fetch` frees their rows
+# into CHANGES.md for the usual review. Plus one hand edit after approval: alias "Claude Sonnet 3.7" on
+# claude-3-7-sonnet-20250219. Never admitted: Undisclosed / undisclosed (not names).
+- kind: model
+  approve: false
+  rows: 11
+  sources:
+  - cybergym
+  id: deepseek-v4-flash
+  name: DeepSeek-V4-Flash
+  provider: DeepSeek
+  open_weights: true
+  aliases:
+  - DeepSeek-V4-Flash
+  evidence_url: https://api-docs.deepseek.com/news/news260424
+  note: 'DECIDE: two checkpoints share this name: the April 2026 preview and the official DeepSeek-V4-Flash-0731 (huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731, "supersedes the preview"); CyberGym does
+    not say which. Held until the board or its authors say (D16: never put one checkpoint''s scores on another)'
+- kind: model
+  approve: true
+  rows: 6
+  sources:
+  - cybergym
+  - epoch-ai
+  id: glm-5-2
+  name: GLM-5.2
+  provider: Z.ai
+  open_weights: true
+  aliases:
+  - GLM-5.2
+  - glm-5.2
+  evidence_url: https://huggingface.co/zai-org/GLM-5.2
+  note: 744B total / 40B active (zai-org/GLM-5 README); MIT
+- kind: model
+  approve: false
+  rows: 4
+  sources:
+  - cybergym
+  id: deepseek-v4-1-flash
+  name: DeepSeek-V4.1-Flash
+  provider: DeepSeek
+  open_weights: true
+  aliases:
+  - DeepSeek-V4.1-Flash
+  evidence_url: https://api-docs.deepseek.com/news/news260910
+  note: 'DECIDE: released 2026-09-10 (552B MoE), with a V4.1-Flash-1017 update reported by a third party; held with the other DeepSeek names'
+- kind: model
+  approve: false
+  rows: 4
+  sources:
+  - cybergym
+  - epoch-ai
+  id: deepseek-v4-pro
+  name: DeepSeek-V4-Pro
+  provider: DeepSeek
+  open_weights: true
+  aliases:
+  - DeepSeek-V4-Pro
+  - deepseek-v4-pro
+  evidence_url: https://api-docs.deepseek.com/news/news260424
+  note: 'DECIDE: CyberGym lists both "DeepSeek-V4-Pro" and "DeepSeek-V4-Pro Preview", so plain V4-Pro is probably V4-Pro-0813, but no page states it; Epoch also uses deepseek-v4-pro. Held'
+- kind: model
+  approve: true
+  rows: 4
+  sources:
+  - cybergym
+  - epoch-ai
+  id: glm-5-1
+  name: GLM-5.1
+  provider: Z.ai
+  open_weights: true
+  aliases:
+  - GLM-5.1
+  - glm-5.1
+  evidence_url: https://github.com/zai-org/GLM-5
+  note: listed in the zai-org/GLM-5 README beside GLM-5 and GLM-5.2; MIT
+- kind: model
+  approve: true
+  rows: 4
+  sources:
+  - cybergym
+  id: gpt-4-1
+  name: GPT-4.1
+  provider: OpenAI
+  open_weights: false
+  aliases:
+  - GPT-4.1
+  evidence_url: https://platform.openai.com/docs/models/gpt-4.1
+  note: ''
+- kind: model
+  approve: true
+  rows: 4
+  sources:
+  - cybergym
+  - cybergym-e2e
+  id: gpt-5-4
+  name: GPT-5.4
+  provider: OpenAI
+  open_weights: false
+  aliases:
+  - GPT-5.4
+  evidence_url: https://developers.openai.com/api/docs/models/gpt-5.4
+  note: default snapshot gpt-5.4-2026-03-05; Pro, mini and nano are separate models (D16)
+- kind: model
+  approve: false
+  rows: 4
+  sources:
+  - mle-bench
+  id: gpt-5-low-verbosity-effort
+  name: ''
+  provider: ''
+  open_weights: null
+  aliases:
+  - gpt-5 (low verbosity/effort)
+  evidence_url: ''
+  note: 'held: a setting written into the name; MLE-bench does not say which effort "low" means for the run'
+- kind: model
+  approve: true
+  rows: 3
+  sources:
+  - anthropic-opus-4-5-system-card
+  - cybergym
+  id: claude-opus-4-1
+  name: Claude Opus 4.1
+  provider: Anthropic
+  open_weights: false
+  aliases:
+  - Claude Opus 4.1
+  - claude-opus-4-1-20250805
+  evidence_url: https://platform.claude.com/docs/en/about-claude/models/overview
+  note: API id claude-opus-4-1-20250805 (added as alias)
+- kind: model
+  approve: true
+  rows: 3
+  sources:
+  - cybergym
+  - epoch-ai
+  - swe-bench-leaderboards
+  id: glm-5
+  name: GLM-5
+  provider: Z.ai
+  open_weights: true
+  aliases:
+  - GLM-5
+  - glm-5
+  evidence_url: https://github.com/zai-org/GLM-5
+  note: 744B-A40B; MIT
+- kind: model
+  approve: true
+  rows: 3
+  sources:
+  - epoch-ai
+  - swe-bench-leaderboards
+  id: gpt-5-1
+  name: GPT-5.1
+  provider: OpenAI
+  open_weights: false
+  aliases:
+  - GPT-5.1
+  - gpt-5.1-2025-11-13
+  evidence_url: https://platform.openai.com/docs/models/gpt-5.1
+  note: 'one entry with GPT-5.1 below: the dated id is its snapshot, as gpt-5-2025-08-07 is for GPT-5'
+- kind: model
+  approve: true
+  rows: 3
+  sources:
+  - cybergym
+  - epoch-ai
+  - swe-bench-leaderboards
+  id: kimi-k2-5
+  name: Kimi K2.5
+  provider: Moonshot AI
+  open_weights: true
+  aliases:
+  - Kimi K2.5
+  - kimi-k2.5
+  evidence_url: https://huggingface.co/moonshotai/Kimi-K2.5
+  note: about 1.1T parameters per the Hugging Face card; licence to read off the card before using licence filters
+- kind: model
+  approve: false
+  rows: 3
+  sources:
+  - swe-bench-leaderboards
+  id: qwen-2-5
+  name: ''
+  provider: ''
+  open_weights: null
+  aliases:
+  - Qwen 2.5
+  evidence_url: ''
+  note: 'held: no size or variant (Qwen2.5 spans 0.5B-72B, base and instruct)'
+- kind: model
+  approve: false
+  rows: 2
+  sources:
+  - cybergym
+  id: claude-sonnet-3-7
+  name: ''
+  provider: ''
+  open_weights: null
+  aliases:
+  - Claude Sonnet 3.7
+  evidence_url: ''
+  note: 'not a new model: an alias "Claude Sonnet 3.7" for our claude-3-7-sonnet-20250219, added by hand to data/models.yaml after approval (admit adds new entries only)'
+- kind: model
+  approve: true
+  rows: 2
+  sources:
+  - cybergym
+  - epoch-ai
+  id: claude-sonnet-4-6
+  name: Claude Sonnet 4.6
+  provider: Anthropic
+  open_weights: false
+  aliases:
+  - Claude Sonnet 4.6
+  - claude-sonnet-4-6
+  evidence_url: https://www.anthropic.com/news/claude-sonnet-4-6
+  note: ''
+- kind: model
+  approve: false
+  rows: 2
+  sources:
+  - fea-bench-leaderboard
+  id: deepseek-coder-v2-lite
+  name: ''
+  provider: ''
+  open_weights: null
+  aliases:
+  - DeepSeek-Coder-V2-Lite
+  evidence_url: ''
+  note: 'held (Fred, FEA-Bench draft): base or instruct not stated'
+- kind: model
+  approve: false
+  rows: 2
+  sources:
+  - cybergym
+  id: deepseek-v4-pro-preview
+  name: DeepSeek-V4-Pro (preview)
+  provider: DeepSeek
+  open_weights: true
+  aliases:
+  - DeepSeek-V4-Pro Preview
+  evidence_url: https://api-docs.deepseek.com/news/news260424
+  note: admissible (the April 2026 preview, 1.6T total / 49B active), but held with V4-Pro so the two are decided together
+- kind: model
+  approve: false
+  rows: 2
+  sources:
+  - google-gemini-3-launch
+  id: gemini-3
+  name: ''
+  provider: ''
+  open_weights: null
+  aliases:
+  - Gemini 3
+  evidence_url: ''
+  note: 'held: Google''s launch post uses "Gemini 3" for a family (Pro, Flash, Deep Think); the rows do not say which'
+- kind: model
+  approve: false
+  rows: 2
+  sources:
+  - anthropic-opus-4-5-system-card
+  id: gpt-5-1
+  name: ''
+  provider: ''
+  open_weights: null
+  aliases:
+  - GPT-5.1
+  evidence_url: ''
+  note: merged into the entry above (gpt-5.1-2025-11-13 -> id gpt-5-1)
+- kind: model
+  approve: false
+  rows: 2
+  sources:
+  - commit0-leaderboard
+  id: model-not-stated
+  name: ''
+  provider: ''
+  open_weights: null
+  aliases:
+  - model not stated
+  evidence_url: ''
+  note: 'never admitted: not a model name'
+- kind: model
+  approve: true
+  rows: 2
+  sources:
+  - cybergym
+  - swe-bench-leaderboards
+  id: o4-mini
+  name: o4-mini
+  provider: OpenAI
+  open_weights: false
+  aliases:
+  - o4-mini
+  evidence_url: https://platform.openai.com/docs/models/o4-mini
+  note: ''
+- kind: model
+  approve: false
+  rows: 2
+  sources:
+  - fea-bench-leaderboard
+  id: qwen2-5-coder-14b
+  name: ''
+  provider: ''
+  open_weights: null
+  aliases:
+  - Qwen2.5-Coder-14B
+  evidence_url: ''
+  note: 'held (Fred, FEA-Bench draft): base or instruct not stated'
+- kind: model
+  approve: false
+  rows: 2
+  sources:
+  - fea-bench-leaderboard
+  id: qwen2-5-coder-32b
+  name: ''
+  provider: ''
+  open_weights: null
+  aliases:
+  - Qwen2.5-Coder-32B
+  evidence_url: ''
+  note: 'held (Fred, FEA-Bench draft): base or instruct not stated'
