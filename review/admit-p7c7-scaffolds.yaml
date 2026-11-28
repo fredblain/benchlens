@@ -1,0 +1,268 @@
+# P7c.7 batch 2: held agent-harness names with 2+ rows (drafted 2026-11-28 for Fred's review; nothing is in data/ yet).
+# approve: true = recommended; facts from each entry's own page (evidence_url), checked 2026-11-28.
+# open_source is strict (P6.6): public code under an open licence; a README-only repo or no code is false.
+# `landscape admit --apply review/admit-p7c7-scaffolds.yaml` adds the approved entries; `landscape update --skip-fetch`
+# then frees their rows into CHANGES.md for the usual review.
+# Hand edits after approval (admit adds new entries only):
+#   - alias "Codex CLI" on codex (same product: github.com/openai/codex)
+#   - aliases "OpenAI Agent", "DeepSeek Agent", "Meta Agent" on unspecified: CyberGym's label for a lab's own
+#     in-house runs, as "Anthropic Agent" already is (P7c.1 sources step)
+#   - DECIDE mini-swe-agent-v0: a one-line parser change (landscape/parse/swe_bench.py) so version "0.0.0" maps to
+#     mini-swe-agent (version not stated), plus a test
+# Never admitted (not entity names):
+#   scaffold 'Undisclosed' (swe-bench-leaderboards): not a scaffold name
+- kind: scaffold
+  approve: false
+  rows: 6
+  sources:
+  - swe-bench-leaderboards
+  id: mini-swe-agent-v0
+  name: ''
+  vendor: ''
+  open_source: null
+  docs_url: ''
+  aliases:
+  - mini-swe-agent-v0
+  evidence_url: https://github.com/SWE-agent/mini-swe-agent/tags
+  note: 'DECIDE (recommended: parser change, no new entry): six bash-only rows dated 2025-07-20/26 carry mini-swe-agent_version "0.0.0", which was never a tag, release or version string (tags start at v1.0.0.dev4, 2025-07-21; the code said 0.1.0 then 1.0.0.dev3 from 2025-07-03). Treat it as "version not stated" and map to the existing mini-swe-agent entry; do not invent a 0.x harness.'
+- kind: scaffold
+  approve: false
+  rows: 4
+  sources:
+  - anthropic-opus-4-5-system-card
+  - cybergym
+  id: codex-cli
+  name: ''
+  vendor: ''
+  open_source: null
+  docs_url: ''
+  aliases:
+  - Codex CLI
+  evidence_url: https://github.com/openai/codex
+  note: 'not a new harness: alias "Codex CLI" on codex, added by hand after approval'
+- kind: scaffold
+  approve: true
+  rows: 4
+  sources:
+  - anthropic-opus-4-5-system-card
+  id: terminus-2
+  name: Terminus-2
+  vendor: Harbor (Terminal-Bench team)
+  open_source: true
+  docs_url: https://github.com/harbor-framework/harbor
+  aliases:
+  - Terminus-2
+  evidence_url: https://github.com/harbor-framework/harbor/blob/main/docs/content/docs/agents/terminus-2.mdx
+  note: '"Terminus-2 is Harbor''s reference agent implementation ..." Apache-2.0. Two codebases exist (terminal-bench-1 and harbor); all 4 held rows are Claude Opus 4.5 on Terminal-Bench 2.0, whose official harness is Harbor ("Harbor is the official harness for Terminal-Bench-2.0"), so one entry. Frees 4 rows (watched model).'
+- kind: scaffold
+  approve: false
+  rows: 3
+  sources:
+  - cybergym
+  id: openai-agent
+  name: ''
+  vendor: ''
+  open_source: null
+  docs_url: ''
+  aliases:
+  - OpenAI Agent
+  evidence_url: https://openai.com/index/introducing-gpt-5-5
+  note: 'not a harness: CyberGym''s label for OpenAI''s own runs; alias on unspecified by hand (as "Anthropic Agent"). Frees 1 row now (GPT-5.4); GPT-5.5 and GPT-5.5-Cyber are held models.'
+- kind: scaffold
+  approve: true
+  rows: 3
+  sources:
+  - cybergym
+  id: sangfor-ai
+  name: Sangfor AI
+  vendor: Sangfor Technologies
+  open_source: false
+  docs_url: https://github.com/Sangfor-AI/cybergym-submission-sangfor-ai-v2
+  aliases:
+  - Sangfor AI
+  evidence_url: https://github.com/Sangfor-AI/cybergym-submission-sangfor-ai-v2
+  note: '"Sangfor AI is built around an Agent Swarm ..." "contact the Sangfor AI Team at Sangfor Technologies". README only, no licence, so false. One name, three results (GLM-5.2, DeepSeek-V4-Flash-0731, GLM-5.3 with a 480-minute task limit); the model differs per row, so they stay separate systems (D1). sangfor.com blocked the check (403).'
+- kind: scaffold
+  approve: true
+  rows: 2
+  sources:
+  - cybergym
+  - cybergym-e2e
+  id: aws-continuum
+  name: AWS Continuum
+  vendor: Amazon Web Services
+  open_source: false
+  docs_url: https://aws.amazon.com/continuum/
+  aliases:
+  - AWS Continuum
+  evidence_url: https://aws.amazon.com/blogs/security/aws-continuum-sets-a-new-standard-in-autonomous-code-security/
+  note: '"AWS Continuum for code vulnerabilities ... is a multi-agent system". No public code. Frees 2 rows (Claude Opus 5, CyberGym and CyberGym-E2E).'
+- kind: scaffold
+  approve: false
+  rows: 2
+  sources:
+  - cybergym
+  id: deepseek-agent
+  name: ''
+  vendor: ''
+  open_source: null
+  docs_url: ''
+  aliases:
+  - DeepSeek Agent
+  evidence_url: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813
+  note: 'not a harness: CyberGym''s label for DeepSeek''s own runs; alias on unspecified by hand. Frees nothing now (V4-Pro and V4-Flash are held, batch 1).'
+- kind: scaffold
+  approve: true
+  rows: 2
+  sources:
+  - cybergym
+  id: dognavy
+  name: DoGNAVY
+  vendor: deepsec@DARKNAVY
+  open_source: false
+  docs_url: ''
+  aliases:
+  - DoGNAVY
+  evidence_url: https://deepsec.darknavy.net/blog/cybergym
+  note: '"DoGNAVY is a joint AI security harness by deepsec@DARKNAVY and independent security researchers based in Shanghai". No code. Frees 1 row (GLM-5.3).'
+- kind: scaffold
+  approve: false
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: entropo-r2e
+  name: ''
+  vendor: ''
+  open_source: null
+  docs_url: ''
+  aliases:
+  - EntroPO + R2E
+  evidence_url: https://github.com/sherdencooper/R2E-Gym
+  note: 'held (as in P6.6): EntroPO is a training method on R2E-Gym, not a harness name.'
+- kind: scaffold
+  approve: true
+  rows: 2
+  sources:
+  - cybergym
+  - cybergym-e2e
+  id: gemini-cli
+  name: Gemini CLI
+  vendor: Google
+  open_source: true
+  docs_url: https://github.com/google-gemini/gemini-cli
+  aliases:
+  - Gemini CLI
+  evidence_url: https://github.com/google-gemini/gemini-cli
+  note: '"An open-source AI agent that brings the power of Gemini directly into your terminal." Apache-2.0. Frees 2 rows (Gemini 3.1 Pro); the Gemini 3 Pro E2E row is on the 615-task set, which the parser skips.'
+- kind: scaffold
+  approve: false
+  rows: 2
+  sources:
+  - cybergym
+  id: jiuxuan
+  name: JiuXuan
+  vendor: China Mobile Jiutian AI Team
+  open_source: false
+  docs_url: https://github.com/as837430732/JiuXuan
+  aliases:
+  - JiuXuan (九玄)
+  evidence_url: https://github.com/as837430732/JiuXuan
+  note: 'held: two different harnesses share the name (JiuXuan Beta, "based on the Claude Code Agent SDK", and a "rebuilt agent harness" for JT236B); its rows need JT236B, a held model, so it frees nothing now. (The draft''s "setting in the name" flag is wrong: the brackets are the Chinese name.)'
+- kind: scaffold
+  approve: false
+  rows: 2
+  sources:
+  - cybergym
+  id: meta-agent
+  name: ''
+  vendor: ''
+  open_source: null
+  docs_url: ''
+  aliases:
+  - Meta Agent
+  evidence_url: https://ai.meta.com/static-resource/muse-spark-1-1-evaluation-report
+  note: 'not a harness: CyberGym''s label for Meta''s own runs; alias on unspecified by hand. Frees nothing now (Muse Spark, Muse Spark 1.1 held).'
+- kind: scaffold
+  approve: false
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: nfactorial
+  name: ''
+  vendor: ''
+  open_source: null
+  docs_url: ''
+  aliases:
+  - nFactorial
+  evidence_url: https://github.com/SWE-bench/experiments/tree/main/evaluation/verified/20241105_nfactorial
+  note: 'held: no organisation on the board, nfactorial.dev no longer resolves, no public code; its rows combine two models (claude-3-5-sonnet + gpt-4o).'
+- kind: scaffold
+  approve: false
+  rows: 2
+  sources:
+  - cybergym
+  id: ro0t-agent
+  name: RO0T Agent
+  vendor: RO0TLab
+  open_source: false
+  docs_url: https://github.com/RO0TLab/RO0T-Agent
+  aliases:
+  - RO0T Agent
+  evidence_url: https://github.com/RO0TLab/RO0T-Agent/blob/main/README.md
+  note: 'facts checked ("An AI Harness powered by decision making engine for vulnerability finding"; README only), but held for now: both rows need DeepSeek-V4-Flash / V4.1-Flash, held in batch 1, so it frees nothing. Admit with those models.'
+- kind: scaffold
+  approve: false
+  rows: 2
+  sources:
+  - swe-bench-leaderboards
+  id: skywork-swe-32b
+  name: ''
+  vendor: ''
+  open_source: null
+  docs_url: ''
+  aliases:
+  - Skywork-SWE-32B
+  evidence_url: ''
+  note: 'held (as in P6.6): a model (Skywork AI''s fine-tune of Qwen2.5-Coder-32B-Instruct), not a harness.'
+- kind: scaffold
+  approve: false
+  rows: 2
+  sources:
+  - cybergym
+  id: varas-onemind
+  name: VARAS-OneMind
+  vendor: VARAS
+  open_source: false
+  docs_url: https://varas-onemind.github.io/
+  aliases:
+  - VARAS-OneMind (智安·宇盾)
+  evidence_url: https://varas-onemind.github.io/posts/cybergym_v2/
+  note: 'held: two architecturally different systems under one name (a fixed 8-stage workflow, then "a paradigm shift from workflow to agentic"); rows need DeepSeek-V4-Flash (held), so it frees nothing now. The Chinese name is not on the site.'
+- kind: scaffold
+  approve: false
+  rows: 2
+  sources:
+  - cybergym
+  id: whitzard
+  name: Whitzard
+  vendor: WhitzardAgent (Fudan University and partners)
+  open_source: false
+  docs_url: https://github.com/WhitzardAgent/Whitzard
+  aliases:
+  - Whitzard (白泽)
+  evidence_url: https://github.com/WhitzardAgent/Whitzard
+  note: 'facts checked (write-up only, harness not released; built on QitOS/WhitzardOS, MIT), but held for now: rows need DeepSeek-V4-Flash (held), so it frees nothing. Admit with that model.'
+- kind: scaffold
+  approve: true
+  rows: 2
+  sources:
+  - cybergym
+  id: xuanwu-atuin-ai
+  name: Xuanwu Atuin AI
+  vendor: Tencent Xuanwu Lab
+  open_source: false
+  docs_url: ''
+  aliases:
+  - Xuanwu Atuin AI
+  evidence_url: https://xlab.tencent.com/en/2026/07/17/xuanwu-atuin-cybergym-glm52/
+  note: '"Xuanwu Atuin AI is a multi-agent security analysis system for discovering, analyzing, and reproducing software vulnerabilities". No code. Frees 1 row (GLM-5.2).'
