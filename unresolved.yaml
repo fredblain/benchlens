@@ -194,11 +194,6 @@
   rows: 1
   first_seen: '2026-11-25'
 - kind: model
-  name: glm-5
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: model
   name: gpt-4.1-20250414
   source: swe-bench-leaderboards
   rows: 1
@@ -219,11 +214,6 @@
   rows: 1
   first_seen: '2026-11-25'
 - kind: model
-  name: gpt-5.1-2025-11-13
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: model
   name: gpt-5.1-codex
   source: swe-bench-leaderboards
   rows: 1
@@ -235,11 +225,6 @@
   first_seen: '2026-11-25'
 - kind: model
   name: kimi-k2-0905-preview
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: model
-  name: kimi-k2.5
   source: swe-bench-leaderboards
   rows: 1
   first_seen: '2026-11-25'
@@ -275,11 +260,6 @@
   first_seen: '2026-11-25'
 - kind: model
   name: o3-mini
-  source: swe-bench-leaderboards
-  rows: 1
-  first_seen: '2026-11-25'
-- kind: model
-  name: o4-mini
   source: swe-bench-leaderboards
   rows: 1
   first_seen: '2026-11-25'
@@ -728,16 +708,6 @@
   source: anthropic-opus-4-5-system-card
   rows: 2
   first_seen: '2026-11-25'
-- kind: model
-  name: Claude Opus 4.1
-  source: anthropic-opus-4-5-system-card
-  rows: 2
-  first_seen: '2026-11-25'
-- kind: model
-  name: GPT-5.1
-  source: anthropic-opus-4-5-system-card
-  rows: 2
-  first_seen: '2026-11-25'
 - kind: benchmark
   name: ARC-AGI-1
   source: anthropic-opus-4-5-system-card
@@ -769,32 +739,12 @@
   rows: 11
   first_seen: '2026-11-27'
 - kind: model
-  name: GLM-5.2
-  source: cybergym
-  rows: 5
-  first_seen: '2026-11-27'
-- kind: model
   name: DeepSeek-V4.1-Flash
   source: cybergym
   rows: 4
   first_seen: '2026-11-27'
 - kind: model
-  name: GPT-4.1
-  source: cybergym
-  rows: 4
-  first_seen: '2026-11-27'
-- kind: model
   name: DeepSeek-V4-Pro
-  source: cybergym
-  rows: 3
-  first_seen: '2026-11-27'
-- kind: model
-  name: GLM-5.1
-  source: cybergym
-  rows: 3
-  first_seen: '2026-11-27'
-- kind: model
-  name: GPT-5.4
   source: cybergym
   rows: 3
   first_seen: '2026-11-27'
@@ -812,11 +762,6 @@
   name: Sangfor AI
   source: cybergym
   rows: 3
-  first_seen: '2026-11-27'
-- kind: model
-  name: Claude Sonnet 3.7
-  source: cybergym
-  rows: 2
   first_seen: '2026-11-27'
 - kind: model
   name: DeepSeek-V4-Pro Preview
@@ -884,16 +829,6 @@
   rows: 1
   first_seen: '2026-11-27'
 - kind: model
-  name: Claude Opus 4.1
-  source: cybergym
-  rows: 1
-  first_seen: '2026-11-27'
-- kind: model
-  name: Claude Sonnet 4.6
-  source: cybergym
-  rows: 1
-  first_seen: '2026-11-27'
-- kind: model
   name: Creation Model
   source: cybergym
   rows: 1
@@ -915,11 +850,6 @@
   first_seen: '2026-11-27'
 - kind: model
   name: GLM-4.7
-  source: cybergym
-  rows: 1
-  first_seen: '2026-11-27'
-- kind: model
-  name: GLM-5
   source: cybergym
   rows: 1
   first_seen: '2026-11-27'
@@ -955,11 +885,6 @@
   first_seen: '2026-11-27'
 - kind: model
   name: JT236B
-  source: cybergym
-  rows: 1
-  first_seen: '2026-11-27'
-- kind: model
-  name: Kimi K2.5
   source: cybergym
   rows: 1
   first_seen: '2026-11-27'
@@ -1015,11 +940,6 @@
   first_seen: '2026-11-27'
 - kind: model
   name: elliot-rdt-v1
-  source: cybergym
-  rows: 1
-  first_seen: '2026-11-27'
-- kind: model
-  name: o4-mini
   source: cybergym
   rows: 1
   first_seen: '2026-11-27'
@@ -1253,11 +1173,6 @@
   source: cybergym-e2e
   rows: 1
   first_seen: '2026-11-27'
-- kind: model
-  name: GPT-5.4
-  source: cybergym-e2e
-  rows: 1
-  first_seen: '2026-11-27'
 - kind: multi-model
   name: DeepSeek-V4-Flash + Zhian-27B
   source: cybergym-e2e
@@ -1309,22 +1224,7 @@
   rows: 1
   first_seen: '2026-11-27'
 - kind: model
-  name: gpt-5.1-2025-11-13
-  source: epoch-ai
-  rows: 2
-  first_seen: '2026-11-27'
-- kind: model
-  name: claude-opus-4-1-20250805
-  source: epoch-ai
-  rows: 1
-  first_seen: '2026-11-27'
-- kind: model
   name: claude-opus-4-7
-  source: epoch-ai
-  rows: 1
-  first_seen: '2026-11-27'
-- kind: model
-  name: claude-sonnet-4-6
   source: epoch-ai
   rows: 1
   first_seen: '2026-11-27'
@@ -1340,21 +1240,6 @@
   first_seen: '2026-11-27'
 - kind: model
   name: gemini-3.5-flash
-  source: epoch-ai
-  rows: 1
-  first_seen: '2026-11-27'
-- kind: model
-  name: glm-5
-  source: epoch-ai
-  rows: 1
-  first_seen: '2026-11-27'
-- kind: model
-  name: glm-5.1
-  source: epoch-ai
-  rows: 1
-  first_seen: '2026-11-27'
-- kind: model
-  name: glm-5.2
   source: epoch-ai
   rows: 1
   first_seen: '2026-11-27'
@@ -1380,11 +1265,6 @@
   first_seen: '2026-11-27'
 - kind: model
   name: gpt-5.5-pre-release
-  source: epoch-ai
-  rows: 1
-  first_seen: '2026-11-27'
-- kind: model
-  name: kimi-k2.5
   source: epoch-ai
   rows: 1
   first_seen: '2026-11-27'

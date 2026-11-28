@@ -921,9 +921,16 @@ def test_radar_says_what_it_shows_and_rows_can_be_put_on_it(tmp_path):
     assert out["status"].startswith(
         f"On the radar: 4 of {len(multi)} models with results on 2 or more"
     )
-    for m in DATA["models"]:  # a model with no result is named, never silently dropped
-        if m.id not in scored:
-            assert m.name in out["status"]
+    # a model with no result is named, or counted in "and N more", never silently dropped
+    unscored = [
+        m.name for m in sorted(DATA["models"], key=lambda m: m.id) if m.id not in scored
+    ]
+    if unscored:
+        named = unscored if len(unscored) <= 6 else unscored[:5]
+        for name in named:
+            assert name in out["status"]
+        if len(unscored) > 6:
+            assert f"and {len(unscored) - 5} more" in out["status"]
     # top 5: at most five per task type, best first, matching the Python reference
     shares = reference_shares()
     for fam, items in out["top5"]:
