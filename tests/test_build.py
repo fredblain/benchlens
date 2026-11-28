@@ -12,7 +12,10 @@ def test_build_writes_site_with_identical_json_and_js(tmp_path):
     files = build(DATA, tmp_path / "site")
     web = Path("landscape/web")
     copied = {str(p.relative_to(web)) for p in web.rglob("*") if p.is_file()}
-    assert set(files) == copied | {"data.json", "data.js"}  # every page and asset
+    downloads = {"data/benchlens-results.csv", "data/benchlens.json"}  # P7c.6
+    assert (
+        set(files) == copied | {"data.json", "data.js"} | downloads
+    )  # every page and asset
     assert {"index.html", "assets/app.js", "assets/vendor/chart.umd.min.js"} <= copied
     js = (tmp_path / "site" / "data.js").read_text()
     assert js.startswith("window.LANDSCAPE = ") and js.endswith(";\n")

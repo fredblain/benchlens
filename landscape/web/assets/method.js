@@ -75,6 +75,10 @@
     num("certainty.low", ce.low), " low; ", num("certainty.ranges", ce.ranges),
     ` ${ce.ranges === 1 ? "shows" : "show"} a range, because sources rarely report exactly the same setup.`)));
 
+  // P7c.6: the download line (assets/download.js)
+  const dl = window.downloadLine ? window.downloadLine() : null;
+  $("download-line").replaceChildren(...(dl ? [dl] : []));
+
   // D1: one model, several systems on one benchmark
   const sy = ex.systems;
   put("ex-systems", sy && box(

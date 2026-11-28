@@ -6,5 +6,22 @@ Attribution 4.0 International License (CC BY 4.0).
 
 Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
 
+The same licence covers the download the page offers (site/data/:
+benchlens-results.csv and benchlens.json), which is generated from data/.
+Credit: "BenchLens, data as of <date>", with a link to the page.
+
+Third-party sources
+
 Benchmark results are compiled from third-party sources; each result row
-records its source URL. Those sources keep their own terms.
+records its source URL and where on that page its number was read. Each
+score was published by that source, and the source keeps its own terms for
+its numbers. benchlens.json lists every source host with the rows it gave
+("credits").
+
+Rows from Epoch AI's Benchmarking Hub (https://epoch.ai/benchmarks) are
+used under its CC BY terms ("free to use, distribute, and reproduce provided
+the source and authors are credited"): credit "Epoch AI, Benchmarking Hub".
+
+Sources whose terms do not allow reuse (Artificial Analysis, Vals AI) are
+linked from the page only; none of their numbers are in data/ or the
+download.

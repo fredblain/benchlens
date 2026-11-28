@@ -2074,6 +2074,8 @@
   }
 
   function renderSources() {
+    const line = window.downloadLine ? window.downloadLine() : null; // P7c.6
+    $("download").replaceChildren(...(line ? [line] : []));
     const trust = { primary: "primary", aggregator: "aggregator", "self-reported": "self-reported" };
     $("source-list").replaceChildren(
       ...data.sources.filter((s) => s.numbers !== false).map((s) =>

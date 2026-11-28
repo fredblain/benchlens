@@ -11,7 +11,7 @@ import json
 import shutil
 from pathlib import Path
 
-from landscape import memory, method, radar
+from landscape import export, memory, method, radar
 from landscape.conflicts import canonical, comparison_key, find_conflicts, group
 from landscape.links import runtime_links
 
@@ -146,6 +146,12 @@ def build(
     """
     site = site_data(data)
     site["method"] = method.examples(site)  # P7c.4: method.html's worked examples
+    files = export.export(data, site["meta"]["as_of"], SCHEMA_VERSION)  # P7c.6
+    site["meta"]["download"] = {
+        "files": [{"name": n, "bytes": len(b)} for n, b in files.items()],
+        "licence": export.LICENCE["name"],
+        "licence_url": export.LICENCE["url"],
+    }
     site["lectures"] = lecture_list(lectures)
     if frozen:
         site["meta"]["frozen"] = frozen
@@ -155,6 +161,9 @@ def build(
     shutil.copytree(WEB, out)
     if site["lectures"]:
         shutil.copytree(lectures, out / "lectures")
+    (out / "data").mkdir()
+    for name, body in files.items():
+        (out / "data" / name).write_bytes(body)
     (out / "data.json").write_text(payload + "\n")
     (out / "data.js").write_text(f"window.LANDSCAPE = {payload};\n")
     return {
