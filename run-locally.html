@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run a model locally · BenchLens</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<div class="wrap guide">
+<header class="top">
+  <div class="brand">
+    <a class="logo small" href="index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 22 28.6 28.6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="13.5" cy="13.5" r="10.4" fill="none" stroke="currentColor" stroke-width="3"/><g transform="rotate(40 13.5 13.5)"><path d="M13.5 4.9 17.1 13.5H9.9Z" style="fill: var(--bar)"/><path d="M13.5 22.1 17.1 13.5H9.9Z" fill="currentColor" opacity="0.45"/></g><circle cx="13.5" cy="13.5" r="1.5" style="fill: var(--bg)"/></svg>BenchLens</a>
+    <h1>Run a model locally</h1>
+  </div>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch theme"></button>
+  <nav class="site" aria-label="Pages">
+    <a href="index.html">Home</a>
+    <a href="families.html">Task types</a>
+    <a href="choose.html">How to choose</a>
+    <a href="run-locally.html" aria-current="page">Run locally</a>
+    <a href="why.html">Why rankings disagree</a>
+    <a href="method.html">How the numbers are made</a>
+    <a href="glossary.html">Glossary</a>
+  </nav>
+</header>
+<div class="intro">
+  <p class="run">The general steps to run an open-weights model on your own machine, with links to each tool's own documentation.</p>
+</div>
+<main>
+<p class="lead">This page describes the steps in general and links to the tools' own pages, which stay up to date. It does not copy their instructions. Each model's runtime names are in its <a href="index.html#next-steps">Next steps</a> block.</p>
+
+<section id="fit" aria-labelledby="fit-h">
+  <h2 id="fit-h">1. Check that it fits</h2>
+  <p>Enter your machine's memory in the <a href="index.html#requirements">requirements panel</a> and pick a quantisation and context length. The panel estimates the memory each open-weights model needs and says when it can only give a lower bound. GPU memory, unified memory and system memory differ in speed; the estimate is one number for all of them (<a href="choose.html#memory">how it is estimated</a>).</p>
+</section>
+
+<section id="quant" aria-labelledby="quant-h">
+  <h2 id="quant-h">2. Pick a quantisation</h2>
+  <p>Quantised versions store each weight in fewer bits (for example 4 or 8 instead of 16), so they need less memory and download space. They can score lower than the full-precision model that benchmarks usually report, and BenchLens keeps them as separate models with their own results. Local runtimes usually use the GGUF file format for quantised models (<a href="https://huggingface.co/docs/hub/en/gguf">GGUF on Hugging Face</a>).</p>
+</section>
+
+<section id="runtime" aria-labelledby="runtime-h">
+  <h2 id="runtime-h">3. Install a runtime and get the model</h2>
+  <p>A runtime loads the model and answers requests on your machine. Two common ones, each with a one-line example from its own documentation:</p>
+  <ul>
+    <li><b>Ollama</b>: <a href="https://ollama.com/download">download</a> · <a href="https://ollama.com/library">model library</a> · <a href="https://docs.ollama.com/">documentation</a>. A model is fetched and started with <code>ollama run &lt;name&gt;</code>, for example <code>ollama run gemma4</code> in Ollama's README; the name for each tracked model is in its Next steps block.</li>
+    <li><b>llama.cpp</b>: <a href="https://github.com/ggml-org/llama.cpp">README</a>. A GGUF model is fetched from Hugging Face and started with <code>llama cli -hf &lt;repository&gt;</code>, as shown in its README.</li>
+  </ul>
+  <p>Hugging Face lists further desktop apps that run models from its Hub in <a href="https://huggingface.co/docs/hub/en/local-apps">Use AI Models Locally</a>.</p>
+</section>
+
+<section id="connect" aria-labelledby="connect-h">
+  <h2 id="connect-h">4. Connect a coding tool</h2>
+  <p>Runtimes can serve the model on your machine through a local API, which many coding tools and agent harnesses can be pointed at instead of a cloud API. How to do that is in each tool's own documentation, linked from the agent harness's entry in How to get them. Results in BenchLens were measured with specific agent harnesses and settings, so a local setup may score differently.</p>
+</section>
+</main>
+</div>
+<script src="data.js"></script>
+<script src="assets/guide.js"></script>
+<script src="assets/terms.js"></script>
+<script>window.linkTerms(document.querySelector("main"));</script>
+</body>
+</html>

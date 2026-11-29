@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the numbers are made · BenchLens</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<div class="wrap guide">
+<header class="top">
+  <div class="brand">
+    <a class="logo small" href="index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 22 28.6 28.6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="13.5" cy="13.5" r="10.4" fill="none" stroke="currentColor" stroke-width="3"/><g transform="rotate(40 13.5 13.5)"><path d="M13.5 4.9 17.1 13.5H9.9Z" style="fill: var(--bar)"/><path d="M13.5 22.1 17.1 13.5H9.9Z" fill="currentColor" opacity="0.45"/></g><circle cx="13.5" cy="13.5" r="1.5" style="fill: var(--bg)"/></svg>BenchLens</a>
+    <h1>How the numbers are made</h1>
+  </div>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch theme"></button>
+  <nav class="site" aria-label="Pages">
+    <a href="index.html">Home</a>
+    <a href="families.html">Task types</a>
+    <a href="choose.html">How to choose</a>
+    <a href="run-locally.html">Run locally</a>
+    <a href="why.html">Why rankings disagree</a>
+    <a href="method.html" aria-current="page">How the numbers are made</a>
+    <a href="glossary.html">Glossary</a>
+  </nav>
+</header>
+<div class="intro">
+  <p class="run">Every number on BenchLens was published by someone else and read from their page. This page says which numbers are kept, how one is chosen when sources differ, and how task-type values are computed. Each rule has a code (D1, D2…) that names it in the project's decision log, and each comes with a worked example computed from the current data when the site is built.</p>
+</div>
+<main>
+<p class="lead">The examples change when the data changes. When the data holds no case for a rule, the page says so rather than making one up.</p>
+
+<section id="sources" aria-labelledby="sources-h">
+  <h2 id="sources-h">1. Where numbers come from, and the review step</h2>
+  <p><span class="rule">Rule D2</span> Results come from three kinds of reporter: the benchmark's maintainers (its official leaderboard), independent groups that run models themselves, and vendors reporting on their own models (self-reported). All three are kept. Self-reported results are marked everywhere and a filter hides them.</p>
+  <p>Nothing reaches the page directly from a source. A fetch saves a dated copy of the page; a parser or a quote-checked extraction proposes rows; every proposed row is reviewed by hand before it enters the data. A model or agent harness the data does not know stops the pipeline until it is added on purpose; names are never guessed. Every row keeps its source link and says where on the page its number was read.</p>
+  <div id="ex-sources" aria-live="polite"></div>
+</section>
+
+<section id="canonical" aria-labelledby="canonical-h">
+  <h2 id="canonical-h">2. When sources report the same thing</h2>
+  <p><span class="rule">Rule D17</span> When two sources report the same system (model, effort setting and agent harness) on the same benchmark setting (version, split, metric), both rows are kept, and only each source's latest row counts. Within 0.05 points they agree; beyond that they conflict, and the gap is shown with every source's score. One row is used for task-type values, chosen by a fixed order: benchmark maintainer before independent group before self-reported, then leaderboard before paper before aggregator before model card before blog, then the newer report. A different agent harness, effort or version is a different setup, never a conflict.</p>
+  <div id="ex-canonical" aria-live="polite"></div>
+</section>
+
+<section id="counts" aria-labelledby="counts-h">
+  <h2 id="counts-h">3. What counts towards a task type</h2>
+  <p><span class="rule">Rule D3c</span> Task-type values use only active benchmarks, only the current version of each benchmark, and only each benchmark's main metric. Older versions stay visible with their results, but they no longer count.</p>
+  <div id="ex-counts" aria-live="polite"></div>
+</section>
+
+<section id="share" aria-labelledby="share-h">
+  <h2 id="share-h">4. Share of best, and coverage</h2>
+  <p><span class="rule">Rule D5</span> Benchmarks use different scales and difficulties, so a task-type value is not an average of raw scores. Each score is first divided by the best score any tracked system has on that benchmark (over all tracked systems, not only those on screen, so a model's value never changes when others are shown or hidden). The task-type value is the plain mean of those shares over the task type's benchmarks the model has a result on. Coverage, written n/m, says on how many of the m counted benchmarks the value rests.</p>
+  <div id="ex-share" aria-live="polite"></div>
+  <p><span class="rule">Rule D3a</span> Task types are defined by BenchLens, not taken from sources: a task type is the kind of task an agent must complete. Each benchmark belongs to exactly one. A task type becomes a radar axis once it has at least one active benchmark (versions of one benchmark count once); until then it appears in tables only.</p>
+  <div id="ex-axes" aria-live="polite"></div>
+</section>
+
+<section id="systems" aria-labelledby="systems-h">
+  <h2 id="systems-h">5. Model level and systems</h2>
+  <p><span class="rule">Rule D1</span> What is measured is a system: a model, its effort setting and the agent harness around it. The same model can score very differently in two agent harnesses. At model level, each benchmark takes the model's best system, so two benchmarks in one row may come from different agent harnesses (BenchLens marks the cells when they do). Switch to systems to compare like with like.</p>
+  <div id="ex-systems" aria-live="polite"></div>
+</section>
+
+<section id="uncertainty" aria-labelledby="uncertainty-h">
+  <h2 id="uncertainty-h">6. How sure a value is</h2>
+  <p><span class="rule">Rule P7c.5</span> Where a source publishes a confidence interval or standard error, it is shown with the score. Most sources publish neither, so every task-type value also carries two plain signs. The range recomputes the value with each benchmark's lowest and then highest latest score for the same system and setting across sources, and is shown as "72–81%" when the two differ. The confidence word is <b>high</b> when the value rests on 2 or more benchmarks and at least one score comes from a benchmark maintainer or an independent group, <b>low</b> when it rests on a single self-reported score, and <b>medium</b> otherwise. Neither changes the value; they say how much it rests on.</p>
+  <div id="ex-uncertainty" aria-live="polite"></div>
+</section>
+
+<section id="not" aria-labelledby="not-h">
+  <h2 id="not-h">7. What BenchLens does not do</h2>
+  <ul>
+    <li>It does not run models or benchmarks itself. Every score is someone else's published number, linked to where it was published.</li>
+    <li>It does not weight benchmarks or reporters behind the scenes. A task-type value is the plain mean of shares described above; the order used when sources report the same setup is the one written here.</li>
+    <li>It does not fill in missing scores. A model without a result on a benchmark has a gap there, shown as a gap, and its coverage says so.</li>
+    <li>It does not transfer results between a model and its distilled, quantised or fine-tuned variants.</li>
+    <li>It does not recommend. It shows the data and how it was made; the choice is yours.</li>
+  </ul>
+</section>
+
+<section id="download" aria-labelledby="download-h">
+  <h2 id="download-h">8. Take the data with you</h2>
+  <p>Everything above can be checked outside BenchLens. The download holds every reviewed result, with its source, dates, reporter, agent harness, effort and where its number was read, plus the models, agent harnesses, benchmarks (with their explanations) and task types. The dated page copies kept as evidence, the review files, and providers' prices and access terms are not included.</p>
+  <p class="download" id="download-line"></p>
+</section>
+</main>
+</div>
+<script src="data.js"></script>
+<script src="assets/guide.js"></script>
+<script src="assets/terms.js"></script>
+<script src="assets/download.js"></script>
+<script src="assets/method.js"></script>
+<script>window.linkTerms(document.querySelector("main"));</script>
+</body>
+</html>

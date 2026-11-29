@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why rankings disagree · BenchLens</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<div class="wrap guide">
+<header class="top">
+  <div class="brand">
+    <a class="logo small" href="index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 22 28.6 28.6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="13.5" cy="13.5" r="10.4" fill="none" stroke="currentColor" stroke-width="3"/><g transform="rotate(40 13.5 13.5)"><path d="M13.5 4.9 17.1 13.5H9.9Z" style="fill: var(--bar)"/><path d="M13.5 22.1 17.1 13.5H9.9Z" fill="currentColor" opacity="0.45"/></g><circle cx="13.5" cy="13.5" r="1.5" style="fill: var(--bg)"/></svg>BenchLens</a>
+    <h1>Why rankings disagree</h1>
+  </div>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch theme"></button>
+  <nav class="site" aria-label="Pages">
+    <a href="index.html">Home</a>
+    <a href="families.html">Task types</a>
+    <a href="choose.html">How to choose</a>
+    <a href="run-locally.html">Run locally</a>
+    <a href="why.html" aria-current="page">Why rankings disagree</a>
+    <a href="method.html">How the numbers are made</a>
+    <a href="glossary.html">Glossary</a>
+  </nav>
+</header>
+<div class="intro">
+  <p class="run">The same model can get quite different scores on the same benchmark. These are the usual reasons, each shown with a case from the tracked data.</p>
+</div>
+<main>
+<p class="lead">Each example below is picked from the data by a fixed rule: among the results that differ in only that one respect, the pair or group with the largest gap. It changes when the data changes. A gap shows that the setting matters; it does not say which number is right.</p>
+
+<section id="scaffold" aria-labelledby="scaffold-h">
+  <h2 id="scaffold-h">1. Agent harness</h2>
+  <p>A model does not solve a task alone. The agent harness around it (the program that drives it, such as Claude Code, Codex or OpenHands; papers also call it a scaffold) decides which tools it can call, how many steps it may take, how its context is managed and when it stops. Two agent harnesses can give the same model very different scores, which is why BenchLens treats model + effort + agent harness as one system.</p>
+  <div id="ex-scaffold" aria-live="polite"></div>
+</section>
+
+<section id="split" aria-labelledby="split-h">
+  <h2 id="split-h">2. Version or split</h2>
+  <p>Many benchmarks come in versions (tasks fixed, removed or regraded) and in splits (a small "lite" set, a public set, harder subsets). A score on one version or split is not a score on another, even when the name is the same.</p>
+  <div id="ex-split" aria-live="polite"></div>
+</section>
+
+<section id="budget" aria-labelledby="budget-h">
+  <h2 id="budget-h">3. Budget and effort setting</h2>
+  <p>Many models can think for longer or shorter (an effort or reasoning setting), and agents can be given more time, steps or money per task. More budget often, but not always, changes the score. Results that do not state the budget are hard to compare.</p>
+  <div id="ex-budget" aria-live="polite"></div>
+</section>
+
+<section id="who" aria-labelledby="who-h">
+  <h2 id="who-h">4. Who reported it</h2>
+  <p>Vendors often publish scores for their own models, run with their own setup. Benchmark maintainers and independent groups run models under their own, usually fixed, setup. Both are useful; they are often not the same experiment. Self-reported numbers are marked throughout BenchLens and can be hidden.</p>
+  <div id="ex-who" aria-live="polite"></div>
+</section>
+
+<section id="contamination" aria-labelledby="contamination-h">
+  <h2 id="contamination-h">5. Date and contamination</h2>
+  <p>Benchmarks built from public code and public fixes may have been seen by models during training (contamination). Newer or contamination-resistant benchmarks use unpublished tasks, restrictive licences or held-out sets to make that less likely. A lower score on a contamination-resistant benchmark is consistent with contamination elsewhere, but its tasks are usually also harder, so the gap alone does not measure contamination. Scores also move with the date: later model versions, agent harnesses and fixes to the benchmark all change results, so every score carries its report date.</p>
+  <div id="ex-contamination" aria-live="polite"></div>
+</section>
+</main>
+</div>
+<script src="data.js"></script>
+<script src="assets/guide.js"></script>
+<script src="assets/terms.js"></script>
+<script src="assets/why.js"></script>
+<script>window.linkTerms(document.querySelector("main"));</script>
+</body>
+</html>
