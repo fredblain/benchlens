@@ -13,7 +13,7 @@ import urllib.robotparser
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 
-USER_AGENT = "agentic-landscape/0.1"  # repo URL added at P8.1
+USER_AGENT = "agentic-landscape/0.1 (+https://github.com/fredblain/benchlens)"  # P8.1
 TIMEOUT = 60  # seconds
 MIN_DELAY = 2.0  # seconds between requests to the same host
 LOGIN_PATH = re.compile(r"/(login|signin|sign-in|auth)(/|$)", re.IGNORECASE)
