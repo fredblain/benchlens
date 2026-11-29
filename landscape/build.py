@@ -9,6 +9,8 @@ Output is deterministic: the same data gives byte-identical files.
 
 import json
 import shutil
+from datetime import date
+from importlib.metadata import version
 from pathlib import Path
 
 from landscape import export, memory, method, radar
@@ -17,6 +19,31 @@ from landscape.links import runtime_links
 
 WEB = Path(__file__).parent / "web"
 SCHEMA_VERSION = 1
+REPO_URL = "https://github.com/fredblain/benchlens"
+
+# Every page carries the same footer and copyright note, as LoopLab and AlgoLab
+# do on fredblain.github.io/edu/ (Fred, 2026-11-29). The pages hold a marker; the
+# build fills it, so the text lives in one place and needs no script to show.
+FOOTER_MARK = "<!-- site-footer -->"
+COPYRIGHT = """<head>
+<!--
+  BenchLens. Copyright (c) 2026 Frédéric Blain.
+  Data licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+  code under the MIT License (see LICENSE-DATA and LICENSE in the repository).
+-->"""
+
+
+def footer(meta: dict) -> str:
+    """The footer of every page: who made it, the licences, privacy, version,
+    data date, the stance (D12, D15) and where to report a wrong number."""
+    as_of = date.fromisoformat(meta["as_of"]) if meta.get("as_of") else None
+    when = f"Data as of {as_of.day} {as_of:%b %Y}. " if as_of else ""
+    return f"""<footer class="site-footer">
+<p class="site-foot">Designed and edited by <a href="https://fredblain.github.io">Frédéric Blain</a>, with drafting assistance from Claude (Anthropic).
+  Data licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (each source keeps its own terms), code under the MIT License (see <a href="{REPO_URL}/blob/main/LICENSE-DATA"><code>LICENSE-DATA</code></a> and <a href="{REPO_URL}/blob/main/LICENSE"><code>LICENSE</code></a>).
+  Nothing you choose here leaves your browser: no accounts, cookies or tracking.</p>
+<p class="site-meta"><strong>BenchLens {version("agentic-landscape")}.</strong><span>{when}Published results, collected and checked; it recommends nothing. Licence and data-region details are as stated by providers, not legal advice. Found a wrong number?</span><span class="fbslot"><a href="{REPO_URL}/issues">Report it on GitHub</a> · <a href="{REPO_URL}">Source code</a></span></p>
+</footer>"""
 
 
 def _dump(entity) -> dict:
@@ -159,6 +186,12 @@ def build(
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(WEB, out)
+    foot = footer(site["meta"])
+    for page in sorted(out.glob("*.html")):
+        html = page.read_text()
+        if html.count(FOOTER_MARK) != 1 or html.count("<head>") != 1:
+            raise ValueError(f"{page.name}: needs one <head> and one {FOOTER_MARK}")
+        page.write_text(html.replace("<head>", COPYRIGHT).replace(FOOTER_MARK, foot))
     if site["lectures"]:
         shutil.copytree(lectures, out / "lectures")
     (out / "data").mkdir()

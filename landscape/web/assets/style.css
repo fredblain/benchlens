@@ -538,3 +538,11 @@ span.conf-low { font-style: italic; }
 /* P7c.5: compare cells carry value, coverage, confidence, harness and marker; let them wrap */
 #cmp-rows tbody td.nowrap { white-space: normal; min-width: 11rem; }
 #cmp-rows tbody td.nowrap .disagree-mark { white-space: nowrap; }
+
+/* Footer on every page, as in LoopLab and AlgoLab (filled in by the build) */
+.site-footer { margin-top: 2.5rem; }
+.site-foot { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--grid); padding-top: 14px; margin: 8px 0 0; }
+.site-foot a { color: inherit; }
+.site-meta { color: var(--muted); font-size: 0.82rem; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.fbslot { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fbslot a { overflow-wrap: anywhere; }

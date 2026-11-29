@@ -81,3 +81,32 @@ def test_succeeded_by_is_the_reverse_of_successor_of():
     }
     assert rows[old.id]["succeeded_by"] == ["next-gen"]
     assert rows["next-gen"]["succeeded_by"] == []
+
+
+def test_every_page_has_the_footer_and_copyright(tmp_path):
+    """Footer as on LoopLab and AlgoLab (Fred, 2026-11-29): one per page, filled at build."""
+    from importlib.metadata import version
+
+    from landscape.build import FOOTER_MARK
+
+    build(DATA, tmp_path / "site")
+    pages = sorted((tmp_path / "site").glob("*.html"))
+    assert len(pages) == 7
+    as_of = site_data(DATA)["meta"]["as_of"]
+    day = str(int(as_of[8:]))
+    for page in pages:
+        html = page.read_text()
+        assert FOOTER_MARK not in html, page.name
+        assert html.count('<footer class="site-footer">') == 1, page.name
+        assert html.index("Copyright (c) 2026 Frédéric Blain") < html.index("</head>")
+        foot = html.split('<footer class="site-footer">')[1].split("</footer>")[0]
+        for text in (
+            "CC BY 4.0",
+            "MIT License",
+            "not legal advice",
+            "leaves your browser",
+            f"BenchLens {version('agentic-landscape')}.",
+            f"Data as of {day} ",
+            "https://github.com/fredblain/benchlens/issues",
+        ):
+            assert text in foot, (page.name, text)
