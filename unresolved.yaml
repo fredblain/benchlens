@@ -683,11 +683,6 @@
   source: anthropic-opus-4-5-system-card
   rows: 4
   first_seen: '2026-11-25'
-- kind: scaffold
-  name: Terminus-2
-  source: anthropic-opus-4-5-system-card
-  rows: 4
-  first_seen: '2026-11-27'
 - kind: benchmark
   name: FinanceAgent
   source: anthropic-opus-4-5-system-card
@@ -728,11 +723,6 @@
   source: anthropic-opus-4-5-system-card
   rows: 1
   first_seen: '2026-11-27'
-- kind: scaffold
-  name: Codex CLI
-  source: anthropic-opus-4-5-system-card
-  rows: 1
-  first_seen: '2026-11-27'
 - kind: model
   name: DeepSeek-V4-Flash
   source: cybergym
@@ -748,21 +738,6 @@
   source: cybergym
   rows: 3
   first_seen: '2026-11-27'
-- kind: scaffold
-  name: Codex CLI
-  source: cybergym
-  rows: 3
-  first_seen: '2026-11-27'
-- kind: scaffold
-  name: OpenAI Agent
-  source: cybergym
-  rows: 3
-  first_seen: '2026-11-27'
-- kind: scaffold
-  name: Sangfor AI
-  source: cybergym
-  rows: 3
-  first_seen: '2026-11-27'
 - kind: model
   name: DeepSeek-V4-Pro Preview
   source: cybergym
@@ -774,22 +749,7 @@
   rows: 2
   first_seen: '2026-11-27'
 - kind: scaffold
-  name: DeepSeek Agent
-  source: cybergym
-  rows: 2
-  first_seen: '2026-11-27'
-- kind: scaffold
-  name: DoGNAVY
-  source: cybergym
-  rows: 2
-  first_seen: '2026-11-27'
-- kind: scaffold
   name: JiuXuan (九玄)
-  source: cybergym
-  rows: 2
-  first_seen: '2026-11-27'
-- kind: scaffold
-  name: Meta Agent
   source: cybergym
   rows: 2
   first_seen: '2026-11-27'
@@ -805,11 +765,6 @@
   first_seen: '2026-11-27'
 - kind: scaffold
   name: Whitzard (白泽)
-  source: cybergym
-  rows: 2
-  first_seen: '2026-11-27'
-- kind: scaffold
-  name: Xuanwu Atuin AI
   source: cybergym
   rows: 2
   first_seen: '2026-11-27'
@@ -999,11 +954,6 @@
   rows: 1
   first_seen: '2026-11-27'
 - kind: scaffold
-  name: AWS Continuum
-  source: cybergym
-  rows: 1
-  first_seen: '2026-11-27'
-- kind: scaffold
   name: AiPy Mini
   source: cybergym
   rows: 1
@@ -1040,11 +990,6 @@
   first_seen: '2026-11-27'
 - kind: scaffold
   name: FangcunCyber
-  source: cybergym
-  rows: 1
-  first_seen: '2026-11-27'
-- kind: scaffold
-  name: Gemini CLI
   source: cybergym
   rows: 1
   first_seen: '2026-11-27'
@@ -1179,17 +1124,7 @@
   rows: 1
   first_seen: '2026-11-27'
 - kind: scaffold
-  name: AWS Continuum
-  source: cybergym-e2e
-  rows: 1
-  first_seen: '2026-11-27'
-- kind: scaffold
   name: Aegis
-  source: cybergym-e2e
-  rows: 1
-  first_seen: '2026-11-27'
-- kind: scaffold
-  name: Gemini CLI
   source: cybergym-e2e
   rows: 1
   first_seen: '2026-11-27'

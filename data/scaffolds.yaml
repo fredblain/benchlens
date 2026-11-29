@@ -18,6 +18,9 @@
   open_source: false
   aliases:
   - Anthropic Agent
+  - OpenAI Agent
+  - DeepSeek Agent
+  - Meta Agent
 - id: claude-code
   name: Claude Code
   vendor: Anthropic
@@ -28,6 +31,8 @@
   vendor: OpenAI
   open_source: true
   docs_url: https://github.com/openai/codex
+  aliases:
+  - Codex CLI
 - id: antigravity-cli
   name: Antigravity CLI
   vendor: Google
@@ -328,3 +333,43 @@
   vendor: Epoch AI
   open_source: true
   docs_url: https://epoch.ai/benchmarks/swe-bench-verified
+- id: terminus-2
+  name: Terminus-2
+  vendor: Harbor (Terminal-Bench team)
+  open_source: true
+  aliases:
+  - Terminus-2
+  docs_url: https://github.com/harbor-framework/harbor
+- id: sangfor-ai
+  name: Sangfor AI
+  vendor: Sangfor Technologies
+  open_source: false
+  aliases:
+  - Sangfor AI
+  docs_url: https://github.com/Sangfor-AI/cybergym-submission-sangfor-ai-v2
+- id: aws-continuum
+  name: AWS Continuum
+  vendor: Amazon Web Services
+  open_source: false
+  aliases:
+  - AWS Continuum
+  docs_url: https://aws.amazon.com/continuum/
+- id: dognavy
+  name: DoGNAVY
+  vendor: deepsec@DARKNAVY
+  open_source: false
+  aliases:
+  - DoGNAVY
+- id: gemini-cli
+  name: Gemini CLI
+  vendor: Google
+  open_source: true
+  aliases:
+  - Gemini CLI
+  docs_url: https://github.com/google-gemini/gemini-cli
+- id: xuanwu-atuin-ai
+  name: Xuanwu Atuin AI
+  vendor: Tencent Xuanwu Lab
+  open_source: false
+  aliases:
+  - Xuanwu Atuin AI

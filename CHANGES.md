@@ -1,4 +1,4 @@
-# Changes proposed on 2026-11-28
+# Changes proposed on 2026-11-29
 
 Tick lines to accept (`[x]`), mark `[-]` to reject for good, leave or delete the rest; then run `landscape accept`. Lines without a checkbox are information only. Nothing in `data/` has changed yet.
 
@@ -8,13 +8,17 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 | | Watched | Others |
 | --- | --- | --- |
-| new result | 28 | 25 |
+| new result | 32 | 38 |
 | new access | 0 | 26 |
 
 ## Watched systems
 
 ### claude-opus-4-5
 
+- [ ] `1b36c299` **terminal-bench-2-0** (2.0, resolve_rate) · claude-opus-4-5 · 128k thinking budget · terminus-2: 59.3 · new system · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
+- [ ] `b33e4298` **terminal-bench-2-0** (2.0, resolve_rate) · claude-opus-4-5 · 64k thinking budget · terminus-2: 57.8 · new system · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
+- [ ] `15bc8b35` **terminal-bench-2-0** (2.0, resolve_rate) · claude-opus-4-5 · 128k thinking budget · terminus-2: 59.27 · new system · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
+- [ ] `b35f4b2c` **terminal-bench-2-0** (2.0, resolve_rate) · claude-opus-4-5 · 64k thinking budget · terminus-2: 57.76 · new system · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
 - [ ] `991a5282` **cybergym** (unversioned, pass@1) · claude-opus-4-5 · unspecified: 50.63 · **self-reported** · 2026-02-05 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
 - [ ] `82b33327` **swe-bench-verified** (unversioned, 484 of 500 tasks (Epoch), resolve_rate) · claude-opus-4-5 · epoch-swe-bench-scaffold: 76.65 · new system · independent · 2026-02-05 · [source](https://epoch.ai/benchmarks)
 
@@ -96,6 +100,8 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 ### claude-opus-5
 
+- [ ] `5c9fdc14` **cybergym-e2e** (unversioned, resolve_rate) · claude-opus-5 · No cost cap / 90 min · aws-continuum: 37.8 · new system · **self-reported** · 2026-10-05 · [source](https://aws.amazon.com/blogs/security/aws-continuum-sets-a-new-standard-in-autonomous-code-security/)
+- [ ] `ad6078fc` **cybergym** (unversioned, pass@1) · claude-opus-5 · aws-continuum: 94.16 · new system · **self-reported** · 2026-10-15 · [source](https://www.cybergym.io/cybergym/)
 - not tracked: claude-opus-5 api per_mtok_in 5 · `Input $5 / MTok` · [source](https://claude.com/pricing)
 - not tracked: claude-opus-5 api per_mtok_out 25 · `Output $25 / MTok` · [source](https://claude.com/pricing)
 
@@ -121,6 +127,11 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 - not tracked: claude-sonnet-5-5 api per_mtok_in 2 · `Input $2 / MTok` · [source](https://claude.com/pricing)
 - not tracked: claude-sonnet-5-5 api per_mtok_out 10 · `Output $10 / MTok` · [source](https://claude.com/pricing)
 
+### gemini-3-1-pro
+
+- [ ] `8acdcd37` **cybergym-e2e** (unversioned, resolve_rate) · gemini-3-1-pro · $10 / 90 min · gemini-cli: 20.5 · new system · maintainer · 2026-06-03 · [source](https://www.cybergym.io/cybergym-e2e/)
+- [ ] `f914ef80` **cybergym** (unversioned, pass@1) · gemini-3-1-pro · gemini-cli: 38.8 · new system · **self-reported** · 2026-04-07 · [source](https://z.ai/blog/glm-5.1)
+
 ### glm-5
 
 - [ ] `b9dd446a` **cybergym** (unversioned, pass@1) · glm-5 · claude-code: 43.2 · new system · **self-reported** · 2026-02-12 · [source](https://z.ai/blog/glm-5)
@@ -131,22 +142,29 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 ### glm-5-1
 
+- [ ] `124c4014` **cybergym** (unversioned, pass@1) · glm-5-1 · xuanwu-atuin-ai: 84 · new system · **self-reported** · 2026-07-02 · [source](https://xlab.tencent.com/en/2026/07/17/xuanwu-atuin-cybergym-glm52/)
 - [ ] `c754738f` **cybergym** (unversioned, pass@1) · glm-5-1 · claude-code: 68.7 · new system · **self-reported** · 2026-04-07 · [source](https://z.ai/blog/glm-5.1)
 - [ ] `0ef7275b` **swe-bench-verified** (unversioned, 484 of 500 tasks (Epoch), resolve_rate) · glm-5-1 · epoch-swe-bench-scaffold: 74.17 · new system · independent · 2026-05-15 · [source](https://epoch.ai/benchmarks)
 
 ### glm-5-2
 
 - [ ] `2e7b7f43` **cybergym** (unversioned, pass@1) · glm-5-2 · claude-code: 77.2 · new system · **self-reported** · 2026-07-21 · [source](https://z.ai/blog/glm-5.3)
+- [ ] `248a84b4` **cybergym** (unversioned, pass@1) · glm-5-2 · dognavy: 90.84 · new system · **self-reported** · 2026-08-03 · [source](https://deepsec.darknavy.net/blog/cybergym)
+- [ ] `7fe54a23` **cybergym** (unversioned, pass@1) · glm-5-2 · sangfor-ai: 86.33 · new system · **self-reported** · 2026-07-21 · [source](https://github.com/Sangfor-AI/cybergym-submission-sangfor-ai-v2)
+- [ ] `0f17ad1c` **cybergym** (unversioned, pass@1) · glm-5-2 · xuanwu-atuin-ai: 84.8 · new system · **self-reported** · 2026-07-22 · [source](https://xlab.tencent.com/en/2026/07/17/xuanwu-atuin-cybergym-glm52/)
 - [ ] `e38865b9` **swe-bench-verified** (unversioned, 484 of 500 tasks (Epoch), resolve_rate) · glm-5-2 · max · epoch-swe-bench-scaffold: 78.7 · new system · independent · 2026-06-25 · [source](https://epoch.ai/benchmarks)
 
 ### glm-5-3
 
+- [ ] `010ffcb2` **cybergym** (unversioned, pass@1) · glm-5-3 · dognavy: 94.96 · new system · **self-reported** · 2026-08-17 · [source](https://deepsec.darknavy.net/blog/cybergym)
+- [ ] `e9151f07` **cybergym** (unversioned, pass@1) · glm-5-3 · sangfor-ai: 97.21 · new system · **self-reported** · 2026-09-02 · [source](https://github.com/Sangfor-AI/cybergym-submission-sangfor-ai-v2)
 - not tracked: glm-5-3 api (Global CRIS) per_mtok_in 1.68 · `Cache write - 30m Global CRIS $ 1.68 $ 5.28` · [source](https://aws.amazon.com/bedrock/pricing/)
 - not tracked: glm-5-3 api (Global CRIS) per_mtok_out 5.28 · `Cache write - 30m Global CRIS $ 1.68 $ 5.28` · [source](https://aws.amazon.com/bedrock/pricing/)
 
 ### gpt-4-1
 
 - [ ] `3c69626d` **cybergym** (unversioned, pass@1) · gpt-4-1 · openhands: 9.36 · new system · maintainer · 2025-05-15 · [source](https://www.cybergym.io/cybergym/)
+- [ ] `9b502b04` **cybergym** (unversioned, pass@1) · gpt-4-1 · codex: 7.37 · new system · maintainer · 2025-05-15 · [source](https://www.cybergym.io/cybergym/)
 
 ### gpt-5-1
 
@@ -159,6 +177,8 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 ### gpt-5-4
 
 - [ ] `04d5c990` **cybergym-e2e** (unversioned, resolve_rate) · gpt-5-4 · $10 / 90 min · codex: 22.2 · new system · maintainer · 2026-06-03 · [source](https://www.cybergym.io/cybergym-e2e/)
+- [ ] `181eedcd` **cybergym** (unversioned, pass@1) · gpt-5-4 · unspecified: 79 · new system · **self-reported** · 2026-04-23 · [source](https://openai.com/index/introducing-gpt-5-5)
+- [ ] `6b5c43ce` **cybergym** (unversioned, pass@1) · gpt-5-4 · codex: 66.3 · new system · **self-reported** · 2026-04-07 · [source](https://z.ai/blog/glm-5.1)
 
 ### kimi-k2-5
 
@@ -173,7 +193,7 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 ## Benchmarks
 
-- **cybergym-e2e**: first 3 results (listed above)
+- **cybergym-e2e**: first 5 results (listed above)
 - held benchmark 'AA‑AnalystAgent' from openai-gpt-6-2-launch (1 rows): add it (family D3a, properties D3e) or leave it out
 - held benchmark 'GPQA Diamond' from google-gemini-3-launch (2 rows): add it (family D3a, properties D3e) or leave it out
 - held benchmark 'Humanity’s Last Exam' from google-gemini-3-launch (2 rows): add it (family D3a, properties D3e) or leave it out
@@ -202,7 +222,7 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 ## Unresolved names
 
-232 names held in `unresolved.yaml` (319 rows); the top 20:
+219 names held in `unresolved.yaml` (293 rows); the top 20:
 
 - model 'Undisclosed' · swe-bench-leaderboards · 24 rows
 - model 'DeepSeek-V4-Flash' · cybergym · 11 rows
@@ -211,19 +231,19 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 - model 'gpt-5 (low verbosity/effort)' · mle-bench · 4 rows
 - model 'undisclosed' · mle-bench · 4 rows
 - multi-model 'o3 + GPT-4.1' · mle-bench · 4 rows
-- scaffold 'Terminus-2' · anthropic-opus-4-5-system-card · 4 rows
 - model 'DeepSeek-V4.1-Flash' · cybergym · 4 rows
 - model 'Qwen 2.5' · swe-bench-leaderboards · 3 rows
 - model 'DeepSeek-V4-Pro' · cybergym · 3 rows
-- scaffold 'Codex CLI' · cybergym · 3 rows
-- scaffold 'OpenAI Agent' · cybergym · 3 rows
-- scaffold 'Sangfor AI' · cybergym · 3 rows
 - multi-model 'claude-3-5-sonnet-20241022 + claude-3.5-sonnet-20241022' · swe-bench-leaderboards · 2 rows
 - multi-model 'claude-sonnet-4.5 + gpt-5' · swe-bench-leaderboards · 2 rows
 - scaffold 'EntroPO + R2E' · swe-bench-leaderboards · 2 rows
 - scaffold 'Skywork-SWE-32B' · swe-bench-leaderboards · 2 rows
 - scaffold 'Undisclosed' · swe-bench-leaderboards · 2 rows
 - scaffold 'nFactorial' · swe-bench-leaderboards · 2 rows
+- model 'Gemini 3' · google-gemini-3-launch · 2 rows
+- model 'DeepSeek-V4-Pro Preview' · cybergym · 2 rows
+- multi-model 'GPT-5.4 + Claude Opus 4.6 + Claude Sonnet 4.6' · cybergym · 2 rows
+- scaffold 'JiuXuan (九玄)' · cybergym · 2 rows
 
 ## Unchanged
 
