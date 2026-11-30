@@ -51,7 +51,7 @@ machine's; every line is still checked in review before it reaches `data/`.
                                                      you review: tick [x]
                                                             │
                      publish ◄── build ◄──────────── accept
-                     (Phase 8)   (site/)             (data/)
+                     (live page) (site/)             (data/)
 ```
 
 1. **Collect:** `uv run landscape update` discovers new items, fetches every source into `snapshots/`, parses
@@ -62,7 +62,9 @@ machine's; every line is still checked in review before it reaches `data/`.
 3. **Accept:** `uv run landscape accept --dry-run` shows what would change; `uv run landscape accept` merges
    the ticked lines into `data/` and adds an entry to the public changelog.
 4. **Build:** `uv run landscape build` writes the page to `site/`.
-5. **Publish:** comes with Phase 8 (`landscape publish`); until then the page is local only.
+5. **Publish:** commit your changes on `main`, then `uv run landscape publish`. It validates, builds, shows
+   what will change on the live page (files, results added and removed, the as-of date, the `main` commits
+   going up with it) and asks before anything is pushed. `--dry-run` shows the same and stops.
 
 Every run is logged in one line in `runs.log`.
 
@@ -85,6 +87,7 @@ All commands run as `uv run landscape <command>`; add `--help` to any of them fo
 | Build | `build` | Writes the static page, and the data download, to `site/` | `landscape build` |
 | | `snapshot` | Freezes a dated copy of the page for a course week in `lectures/` | `landscape snapshot 2027-W06` |
 | | `links` | Checks every outgoing link on the page (needs the network) | `landscape links` |
+| Publish | `publish` | Builds, shows the changes against the live page, asks, then pushes a signed build | `landscape publish --dry-run` |
 
 `admit` is a two-step command: `--draft` writes `review/admit.yaml`; you set `approve: true` on the entries you
 accept, then `landscape admit --apply review/admit.yaml` and `landscape update --skip-fetch` free their rows.
@@ -121,7 +124,10 @@ hook runs them, plus `landscape validate`).
 
 - **Locally:** after `uv run landscape build`, open `site/index.html` in a browser. It works straight from the
   file, with no server.
-- **Online:** not yet. It will be on GitHub Pages (decision D10); the address is set in Phase 8.
+- **Online:** https://fredblain.github.io/res/benchlens/ (decision D10). The `published` branch holds only the
+  built page, one signed commit per publish; Fred's research hub ([fredblain/res](https://github.com/fredblain/res))
+  copies it into `/res/benchlens/`. Each push to `published` asks the hub to rebuild, so the page updates about
+  a minute after `landscape publish`. Until Phase 8 is complete the page is online but not listed on `/res/`.
 
 ## Licences and citation
 

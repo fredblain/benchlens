@@ -363,6 +363,24 @@ def build_site(args) -> int:
     return 0
 
 
+def publish_site(args) -> int:
+    from landscape.publish import PublishError, run
+
+    try:
+        return run(
+            Path.cwd(),  # paths are relative to the repo root, as for every command
+            args.data,
+            args.sources,
+            args.out,
+            args.lectures,
+            args.log,
+            dry_run=args.dry_run,
+        )
+    except PublishError as e:
+        print(f"publish stopped: {e}", file=sys.stderr)
+        return 1
+
+
 def admit_names(args) -> int:
     import yaml
 
@@ -617,6 +635,18 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--out", type=Path, default=Path("site"))
     b.add_argument("--lectures", type=Path, default=Path("lectures"))
     b.set_defaults(run=build_site)
+
+    pb = commands.add_parser(
+        "publish",
+        help="validate, build, show changes, ask, push to the live page (P8.2)",
+    )
+    pb.add_argument("--dry-run", action="store_true", help="show, commit nothing")
+    pb.add_argument("--data", type=Path, default=Path("data"))
+    pb.add_argument("--sources", type=Path, default=Path("sources.yaml"))
+    pb.add_argument("--out", type=Path, default=Path("site"))
+    pb.add_argument("--lectures", type=Path, default=Path("lectures"))
+    pb.add_argument("--log", type=Path, default=Path("runs.log"))
+    pb.set_defaults(run=publish_site)
 
     ad = commands.add_parser(
         "admit", help="held model/scaffold names -> reviewed data/ entities (P6.6)"
