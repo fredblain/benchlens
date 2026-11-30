@@ -3017,6 +3017,7 @@ window.LANDSCAPE = {
    "overhead": 0.1
   },
   "radar_min_benchmarks": 1,
+  "report_url": "https://github.com/fredblain/benchlens/issues/new?template=wrong-number.yml",
   "schema_version": 1
  },
  "method": {

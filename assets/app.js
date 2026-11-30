@@ -1818,6 +1818,13 @@
     const setting = [b.name, r.benchmark_version !== "unversioned" ? r.benchmark_version : null, r.split, metricName(r.metric) + (r.k ? ` (k=${r.k})` : "")]
       .filter(Boolean).join(" · ");
     const row = (label, ...value) => [el("dt", {}, label), el("dd", {}, ...value)];
+    const system = `${models[r.model_id].name}${r.effort ? `, ${r.effort}` : ""}, ${scaffoldName(r)}`;
+    // P8.4: a plain link to the issue form, pre-filled; nothing is sent unless the reader submits on GitHub
+    const report = new URL(data.meta.report_url);
+    for (const [k, v] of Object.entries({
+      title: `Wrong number: ${models[r.model_id].name} on ${b.name}`,
+      system, benchmark: setting, shown: String(r.score), source: r.source_url,
+    })) report.searchParams.set(k, v);
     const dialog = $("evidence");
     $("evidence-body").replaceChildren(
       el("p", { class: "ev-score" }, el("b", {}, String(r.score)), r.ci_low !== undefined ? el("span", { class: "muted" }, ` (interval ${r.ci_low}–${r.ci_high})`) : null),
@@ -1829,7 +1836,10 @@
         ...row("What was read", r.locator ? el("span", { class: "locator" }, r.locator) : el("span", { class: "muted" }, "not recorded")),
         ...row("Reported", r.date_reported),
         ...row("Fetched", r.date_fetched)),
-      el("p", { class: "note" }, "BenchLens keeps a dated copy of each source for review but publishes only the link: open the source to check the number."));
+      el("p", { class: "note" }, "BenchLens keeps a dated copy of each source for review but publishes only the link: open the source to check the number."),
+      el("p", { class: "note" }, "Does the source say something else? ",
+        el("a", { class: "report", href: report.href, target: "_blank", rel: "noopener" }, "Report this number"),
+        " on GitHub, with a link to the page that states the right one."));
     if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
   }
 
