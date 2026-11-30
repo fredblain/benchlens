@@ -1,0 +1,23 @@
+# Written by `landscape publish` (P8.2) into each build on the `published` branch.
+# On push to `published`, asks the res hub (fredblain/res) to rebuild, so the live
+# page at https://fredblain.github.io/res/benchlens/ updates within a minute.
+# The hub never copies .github, so this file is not served.
+#
+# Needs a secret HUB_DISPATCH_TOKEN in fredblain/benchlens: a fine-grained token
+# with "Contents: read and write" on fredblain/res (to send repository_dispatch).
+# Copied from res/examples/notify.yml, with the branch changed to `published`.
+
+name: Notify res hub
+
+on:
+  push:
+    branches: [published]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask the hub to rebuild
+        run: gh api repos/fredblain/res/dispatches -f event_type=content-updated
+        env:
+          GH_TOKEN: ${{ secrets.HUB_DISPATCH_TOKEN }}
