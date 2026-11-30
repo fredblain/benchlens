@@ -136,3 +136,6 @@ hook runs them, plus `landscape validate`).
   "BenchLens, data as of <date>". Each source keeps its own terms; see LICENSE-DATA.
 - To cite BenchLens, use GitHub's "Cite this repository" button (APA or BibTeX), which reads
   [`CITATION.cff`](CITATION.cff): BenchLens is cited as a dataset under CC BY 4.0, with the data's as-of date.
+- Found a wrong number? Use the ["This number is wrong" form](https://github.com/fredblain/benchlens/issues/new?template=wrong-number.yml),
+  also linked from the footer and from each score on the page (pre-filled). It asks for a source that states the right
+  number. Data changes come in as issues only, not pull requests: every number enters through the same review.

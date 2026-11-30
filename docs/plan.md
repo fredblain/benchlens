@@ -286,7 +286,7 @@ Phase 8 puts the page online at the URL from D10. Publishing stays a deliberate 
 - [x] **P8.1 Hosting target.** Confirm: GitHub Pages from this repo's `site/` folder or a `gh-pages` branch, and the final path. Done when: a test page is reachable.
 - [x] **P8.2 Publish command.** Confirm: `landscape publish` runs validation and build, shows what will change on the live page, and asks before pushing. Done when: a publish updates the live page.
 - [x] **P8.3 Citation and licence.** Confirm: `CITATION.cff`, data licence on the page, an as-of date in the header, a privacy statement (no tracking, nothing leaves the browser) and a 'not legal advice' note for licence and data-region information. Done when: GitHub shows a "Cite this repository" button.
-- [ ] **P8.4 Feedback route.** Confirm: a link to GitHub issues for "this number is wrong" reports from colleagues, with a template asking for the source. Done when: a test issue uses the template.
+- [x] **P8.4 Feedback route.** Confirm: a link to GitHub issues for "this number is wrong" reports from colleagues, with a template asking for the source. Done when: a test issue uses the template.
 
 ## Phase 9 — Project documentation
 
@@ -315,6 +315,6 @@ The biggest risk is maintenance: sources change layout and benchmarks change ver
 Open questions:
 
 - Final URL path (D10).
-- Whether colleagues should be able to suggest data directly (pull requests) or only report issues (P8.4).
+- Whether colleagues should be able to suggest data directly (pull requests) or only report issues (P8.4). Answered at P8.4: issues only.
 - Whether to show estimated API cost when no leaderboard reports it (D14).
 - Whether to add security later, as a family or a tag.

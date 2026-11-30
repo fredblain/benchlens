@@ -1,0 +1,59 @@
+name: This number is wrong
+description: Report a score on BenchLens that doesn't match its source, or a better source for it.
+title: "Wrong number: "
+labels: ["wrong number"]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        BenchLens shows only results that someone has published; it never runs a benchmark or fills
+        in a score. So a report needs a source: a page that states the right number. Each report is
+        checked against that source, and a fix goes through the same review as every other change
+        to the data, so it can take a few days. If you came from "Report this number" on the page,
+        the first fields are already filled in.
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: The model, its setting and the agent harness, as BenchLens shows them.
+      placeholder: "e.g. Claude Opus 4.5, 64k thinking, agent harness not stated"
+    validations:
+      required: true
+  - type: input
+    id: benchmark
+    attributes:
+      label: Benchmark
+      description: The benchmark, with its version and split if shown.
+      placeholder: "e.g. SWE-bench Multilingual"
+    validations:
+      required: true
+  - type: input
+    id: shown
+    attributes:
+      label: Number shown on BenchLens
+    validations:
+      required: true
+  - type: input
+    id: correct
+    attributes:
+      label: Number you believe is right
+      description: Leave empty if the score should not be listed at all.
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: The URL of a page that states the right number.
+      placeholder: "https://"
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where on that page
+      description: The table, row and column, or a short quote, so the number can be found.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else

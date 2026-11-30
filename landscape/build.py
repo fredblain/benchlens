@@ -20,6 +20,7 @@ from landscape.links import runtime_links
 WEB = Path(__file__).parent / "web"
 SCHEMA_VERSION = 1
 REPO_URL = "https://github.com/fredblain/benchlens"
+REPORT_URL = f"{REPO_URL}/issues/new?template=wrong-number.yml"  # P8.4: the issue form
 
 # Every page carries the same footer and copyright note, as LoopLab and AlgoLab
 # do on fredblain.github.io/edu/ (Fred, 2026-11-29). The pages hold a marker; the
@@ -42,7 +43,7 @@ def footer(meta: dict) -> str:
 <p class="site-foot">Designed and edited by <a href="https://fredblain.github.io">Frédéric Blain</a>, with drafting assistance from Claude (Anthropic).
   Data licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (each source keeps its own terms), code under the MIT License (see <a href="{REPO_URL}/blob/main/LICENSE-DATA"><code>LICENSE-DATA</code></a> and <a href="{REPO_URL}/blob/main/LICENSE"><code>LICENSE</code></a>).
   Nothing you choose here leaves your browser: no accounts, cookies or tracking.</p>
-<p class="site-meta"><strong>BenchLens {version("agentic-landscape")}.</strong><span>{when}Published results, collected and checked; it recommends nothing. Licence and data-region details are as stated by providers, not legal advice. Found a wrong number?</span><span class="fbslot"><a href="{REPO_URL}/issues">Report it on GitHub</a> · <a href="{REPO_URL}">Source code</a></span></p>
+<p class="site-meta"><strong>BenchLens {version("agentic-landscape")}.</strong><span>{when}Published results, collected and checked; it recommends nothing. Licence and data-region details are as stated by providers, not legal advice. Found a wrong number?</span><span class="fbslot"><a href="{REPORT_URL}">Report it on GitHub</a> · <a href="{REPO_URL}">Source code</a></span></p>
 </footer>"""
 
 
@@ -106,6 +107,7 @@ def site_data(data: dict) -> dict:
         "meta": {
             "schema_version": SCHEMA_VERSION,
             "as_of": max(dates).isoformat() if dates else None,
+            "report_url": REPORT_URL,
             "counts": {
                 k: len(data[k])
                 for k in ("families", "benchmarks", "models", "scaffolds", "access")

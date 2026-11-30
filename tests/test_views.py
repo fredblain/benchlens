@@ -1,9 +1,12 @@
 """Phase 7b: the question-first views (D22)."""
 
+from urllib.parse import parse_qsl, urlsplit
+
 import pytest
+from test_feedback import FORM_IDS
 from test_page import DATA, drive, needs_browser
 
-from landscape.build import build
+from landscape.build import REPORT_URL, build
 
 SHELL = """
 const f = document.getElementById("f");
@@ -961,7 +964,8 @@ f.onload = () => setTimeout(() => {
     const dlg = d.getElementById("evidence");
     out[type] = { open: dlg.open, score: b.textContent.trim(), text: dlg.textContent,
       href: dlg.querySelector("dd a") && dlg.querySelector("dd a").href,
-      locator: dlg.querySelector(".locator") && dlg.querySelector(".locator").textContent };
+      locator: dlg.querySelector(".locator") && dlg.querySelector(".locator").textContent,
+      report: dlg.querySelector("a.report") && dlg.querySelector("a.report").href };
     dlg.close();
   }
   document.getElementById("out").textContent = JSON.stringify(out);
@@ -986,6 +990,14 @@ def test_a_score_opens_its_evidence_for_each_source_type(tmp_path):
         assert rows, type
         assert ev["locator"] in {r.locator for r in rows}, type
         assert "Reported by" in ev["text"] and "Fetched" in ev["text"], type
+        # P8.4: "Report this number" opens the issue form, pre-filled from this row
+        url = urlsplit(ev["report"])
+        assert f"{url.scheme}://{url.netloc}{url.path}" == REPORT_URL.split("?")[0]
+        q = dict(parse_qsl(url.query))
+        assert q.pop("template") == "wrong-number.yml" and q.pop("title")
+        assert set(q) <= FORM_IDS, type
+        assert q["shown"] == ev["score"] and q["source"] == ev["href"], type
+        assert q["system"] and q["benchmark"], type
 
 
 def test_every_result_row_has_a_locator(tmp_path):
