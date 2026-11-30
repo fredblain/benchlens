@@ -134,4 +134,5 @@ hook runs them, plus `landscape validate`).
 - Code: [MIT](LICENSE).
 - Data (`data/` and the download from the page): [CC BY 4.0](LICENSE-DATA). Credit it as
   "BenchLens, data as of <date>". Each source keeps its own terms; see LICENSE-DATA.
-- A `CITATION.cff` file (GitHub's "Cite this repository") comes in Phase 8.
+- To cite BenchLens, use GitHub's "Cite this repository" button (APA or BibTeX), which reads
+  [`CITATION.cff`](CITATION.cff): BenchLens is cited as a dataset under CC BY 4.0, with the data's as-of date.
