@@ -85,7 +85,7 @@ td.bench, td.nowrap { white-space: nowrap; }
 .legend i { display: inline-block; width: 1.5rem; height: 0.6rem; background: var(--bar); vertical-align: middle; margin-right: 0.35rem; }
 .legend i.self { background: repeating-linear-gradient(135deg, var(--bar) 0 3px, transparent 3px 6px); outline: 1px solid var(--bar); }
 
-.directory { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 0 2rem; }
+.directory { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr)); gap: 0 2rem; }
 .entry h3 { font-size: 1rem; font-weight: 650; margin: 1rem 0 0.3rem; }
 dl.spec { display: grid; grid-template-columns: max-content 1fr; margin: 0; border-top: 1px solid var(--grid); font-size: 0.875rem; }
 dl.spec dt, dl.spec dd { margin: 0; padding: 0.35rem 0.75rem 0.35rem 0; border-bottom: 1px solid var(--grid); }
