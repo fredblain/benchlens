@@ -1,3 +1,37 @@
+- date: '2026-12-03'
+  kind: results
+  models:
+  - claude-opus-4-5
+  benchmarks:
+  - cybergym
+  - swe-bench-verified
+  - terminal-bench-2-0
+  text: 'Claude Opus 4.5: 4 new results on CyberGym, SWE-bench Verified and Terminal-Bench 2.0'
+- date: '2026-12-03'
+  kind: results
+  models:
+  - claude-opus-4-6
+  benchmarks:
+  - cybergym
+  - cybergym-e2e
+  - swe-bench-verified
+  text: 'Claude Opus 4.6: 5 new results on CyberGym, CyberGym-E2E and SWE-bench Verified'
+- date: '2026-12-03'
+  kind: results
+  models:
+  - deepseek-r1
+  benchmarks:
+  - fea-bench
+  text: 'DeepSeek-R1: 2 new results on FEA-Bench'
+- date: '2026-12-03'
+  kind: results
+  models:
+  - gemini-3-pro-preview
+  benchmarks:
+  - mle-bench
+  - swe-bench-verified
+  - terminal-bench-2-0
+  text: 'Gemini 3 Pro Preview: 19 new results on MLE-bench, SWE-bench Verified and Terminal-Bench 2.0'
 - date: '2026-11-29'
   kind: results
   models:

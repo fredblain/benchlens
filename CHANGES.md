@@ -15,47 +15,47 @@ Sources: anthropic-opus-4-5-system-card (2026-11-25), anthropic-pricing (2026-11
 
 ### claude-opus-4-5
 
-- [ ] `1b36c299` **terminal-bench-2-0** (2.0, resolve_rate) · claude-opus-4-5 · 128k thinking budget · terminus-2: 59.3 · new system · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
-- [ ] `b33e4298` **terminal-bench-2-0** (2.0, resolve_rate) · claude-opus-4-5 · 64k thinking budget · terminus-2: 57.8 · new system · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
-- [ ] `15bc8b35` **terminal-bench-2-0** (2.0, resolve_rate) · claude-opus-4-5 · 128k thinking budget · terminus-2: 59.27 · new system · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
-- [ ] `b35f4b2c` **terminal-bench-2-0** (2.0, resolve_rate) · claude-opus-4-5 · 64k thinking budget · terminus-2: 57.76 · new system · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
-- [ ] `991a5282` **cybergym** (unversioned, pass@1) · claude-opus-4-5 · unspecified: 50.63 · **self-reported** · 2026-02-05 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
-- [ ] `82b33327` **swe-bench-verified** (unversioned, 484 of 500 tasks (Epoch), resolve_rate) · claude-opus-4-5 · epoch-swe-bench-scaffold: 76.65 · new system · independent · 2026-02-05 · [source](https://epoch.ai/benchmarks)
+- [-] `1b36c299` **terminal-bench-2-0** (2.0, resolve_rate) · claude-opus-4-5 · 128k thinking budget · terminus-2: 59.3 · new system · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
+- [-] `b33e4298` **terminal-bench-2-0** (2.0, resolve_rate) · claude-opus-4-5 · 64k thinking budget · terminus-2: 57.8 · new system · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
+- [x] `15bc8b35` **terminal-bench-2-0** (2.0, resolve_rate) · claude-opus-4-5 · 128k thinking budget · terminus-2: 59.27 · new system · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
+- [x] `b35f4b2c` **terminal-bench-2-0** (2.0, resolve_rate) · claude-opus-4-5 · 64k thinking budget · terminus-2: 57.76 · new system · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
+- [x] `991a5282` **cybergym** (unversioned, pass@1) · claude-opus-4-5 · unspecified: 50.63 · **self-reported** · 2026-02-05 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
+- [x] `82b33327` **swe-bench-verified** (unversioned, 484 of 500 tasks (Epoch), resolve_rate) · claude-opus-4-5 · epoch-swe-bench-scaffold: 76.65 · new system · independent · 2026-02-05 · [source](https://epoch.ai/benchmarks)
 
 ### claude-opus-4-6
 
-- [ ] `e9480255` **cybergym-e2e** (unversioned, resolve_rate) · claude-opus-4-6 · $10 / 90 min · claude-code: 15.7 · new system · maintainer · 2026-06-03 · [source](https://www.cybergym.io/cybergym-e2e/)
-- [ ] `3610c2a9` **cybergym-e2e** (unversioned, resolve_rate) · claude-opus-4-6 · No cost cap / 90 min · claude-code: 26.2 · new system · maintainer · 2026-06-03 · [source](https://www.cybergym.io/cybergym-e2e/)
-- [ ] `be774fe3` **cybergym** (unversioned, pass@1) · claude-opus-4-6 · unspecified: 66.6 · new system · **self-reported** · 2026-02-05 · [source](https://www.anthropic.com/claude-opus-4-6-system-card)
-- [ ] `ce5d6a2f` **swe-bench-verified** (unversioned, 484 of 500 tasks (Epoch), resolve_rate) · claude-opus-4-6 · epoch-swe-bench-scaffold: 78.72 · new system · independent · 2026-02-18 · [source](https://epoch.ai/benchmarks)
-- [ ] `4236f5a1` **swe-bench-verified** (unversioned, 484 of 500 tasks (Epoch), resolve_rate) · claude-opus-4-6 · epoch-swe-bench-scaffold: 75.62 · new system · independent · 2026-02-10 · [source](https://epoch.ai/benchmarks)
+- [x] `e9480255` **cybergym-e2e** (unversioned, resolve_rate) · claude-opus-4-6 · $10 / 90 min · claude-code: 15.7 · new system · maintainer · 2026-06-03 · [source](https://www.cybergym.io/cybergym-e2e/)
+- [x] `3610c2a9` **cybergym-e2e** (unversioned, resolve_rate) · claude-opus-4-6 · No cost cap / 90 min · claude-code: 26.2 · new system · maintainer · 2026-06-03 · [source](https://www.cybergym.io/cybergym-e2e/)
+- [x] `be774fe3` **cybergym** (unversioned, pass@1) · claude-opus-4-6 · unspecified: 66.6 · new system · **self-reported** · 2026-02-05 · [source](https://www.anthropic.com/claude-opus-4-6-system-card)
+- [x] `ce5d6a2f` **swe-bench-verified** (unversioned, 484 of 500 tasks (Epoch), resolve_rate) · claude-opus-4-6 · epoch-swe-bench-scaffold: 78.72 · new system · independent · 2026-02-18 · [source](https://epoch.ai/benchmarks)
+- [x] `4236f5a1` **swe-bench-verified** (unversioned, 484 of 500 tasks (Epoch), resolve_rate) · claude-opus-4-6 · epoch-swe-bench-scaffold: 75.62 · new system · independent · 2026-02-10 · [source](https://epoch.ai/benchmarks)
 
 ### deepseek-r1
 
-- [ ] `61645ea6` **fea-bench** (unversioned, lite, resolve_rate) · deepseek-r1 · fea-bench-rag-bm25: 12 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
-- [ ] `77c6a613` **fea-bench** (unversioned, full, resolve_rate) · deepseek-r1 · fea-bench-rag-bm25: 10.49 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [x] `61645ea6` **fea-bench** (unversioned, lite, resolve_rate) · deepseek-r1 · fea-bench-rag-bm25: 12 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
+- [x] `77c6a613` **fea-bench** (unversioned, full, resolve_rate) · deepseek-r1 · fea-bench-rag-bm25: 10.49 · new system · maintainer · 2025-02-08 · [source](https://gmago-leway.github.io/fea-bench.github.io/)
 
 ### gemini-3-pro-preview
 
-- [ ] `909c22d3` **terminal-bench-2-0** (2.0, resolve_rate) · gemini-3-pro-preview · unspecified: 54.2 · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
-- [ ] `88cf39c4` **swe-bench-verified** (unversioned, 484 of 500 tasks (Epoch), resolve_rate) · gemini-3-pro-preview · epoch-swe-bench-scaffold: 72.93 · new system · independent · 2026-02-13 · [source](https://epoch.ai/benchmarks)
-- [ ] `46503a71` **mle-bench** (v1, low, medal_rate) · gemini-3-pro-preview · pievolve: 80.3 · new system · **self-reported** · 2026-01-05 · [source](https://github.com/openai/mle-bench)
-- [ ] `7373a0ca` **mle-bench** (v1, medium, medal_rate) · gemini-3-pro-preview · pievolve: 58.77 · new system · **self-reported** · 2026-01-05 · [source](https://github.com/openai/mle-bench)
-- [ ] `d9f7e8ef` **mle-bench** (v1, high, medal_rate) · gemini-3-pro-preview · pievolve: 40 · new system · **self-reported** · 2026-01-05 · [source](https://github.com/openai/mle-bench)
-- [ ] `93642930` **mle-bench** (v1, all, medal_rate) · gemini-3-pro-preview · pievolve: 61.33 · new system · **self-reported** · 2026-01-05 · [source](https://github.com/openai/mle-bench)
-- [ ] `1b52eb9c` **mle-bench** (v1, low, medal_rate) · gemini-3-pro-preview · cair-mars: 74.24 · new system · **self-reported** · 2026-01-25 · [source](https://github.com/openai/mle-bench)
-- [ ] `47a223d1` **mle-bench** (v1, medium, medal_rate) · gemini-3-pro-preview · cair-mars: 52.63 · new system · **self-reported** · 2026-01-25 · [source](https://github.com/openai/mle-bench)
-- [ ] `0a5ac0a7` **mle-bench** (v1, high, medal_rate) · gemini-3-pro-preview · cair-mars: 37.78 · new system · **self-reported** · 2026-01-25 · [source](https://github.com/openai/mle-bench)
-- [ ] `4306ef8f` **mle-bench** (v1, all, medal_rate) · gemini-3-pro-preview · cair-mars: 56 · new system · **self-reported** · 2026-01-25 · [source](https://github.com/openai/mle-bench)
-- [ ] `dde32ddc` **mle-bench** (v1, low, medal_rate) · gemini-3-pro-preview · 12h · pievolve: 74.24 · new system · **self-reported** · 2026-01-05 · [source](https://github.com/openai/mle-bench)
-- [ ] `eef75f82` **mle-bench** (v1, medium, medal_rate) · gemini-3-pro-preview · 12h · pievolve: 45.61 · new system · **self-reported** · 2026-01-05 · [source](https://github.com/openai/mle-bench)
-- [ ] `646a84be` **mle-bench** (v1, high, medal_rate) · gemini-3-pro-preview · 12h · pievolve: 35.55 · new system · **self-reported** · 2026-01-05 · [source](https://github.com/openai/mle-bench)
-- [ ] `f7b63f77` **mle-bench** (v1, all, medal_rate) · gemini-3-pro-preview · 12h · pievolve: 52 · new system · **self-reported** · 2026-01-05 · [source](https://github.com/openai/mle-bench)
-- [ ] `a9a18843` **mle-bench** (v1, low, medal_rate) · gemini-3-pro-preview · leeroo: 68.18 · new system · **self-reported** · 2025-12-07 · [source](https://github.com/openai/mle-bench)
-- [ ] `a56ad344` **mle-bench** (v1, medium, medal_rate) · gemini-3-pro-preview · leeroo: 44.74 · new system · **self-reported** · 2025-12-07 · [source](https://github.com/openai/mle-bench)
-- [ ] `ed07bfec` **mle-bench** (v1, high, medal_rate) · gemini-3-pro-preview · leeroo: 40 · new system · **self-reported** · 2025-12-07 · [source](https://github.com/openai/mle-bench)
-- [ ] `c9e6b2d5` **mle-bench** (v1, all, medal_rate) · gemini-3-pro-preview · leeroo: 50.67 · new system · **self-reported** · 2025-12-07 · [source](https://github.com/openai/mle-bench)
-- [ ] `b7d2e12d` **swe-bench-verified** (unversioned, resolve_rate) · gemini-3-pro-preview · live-swe-agent: 77.4 · new system · **self-reported** · 2025-11-20 · [source](https://www.swebench.com/)
+- [x] `909c22d3` **terminal-bench-2-0** (2.0, resolve_rate) · gemini-3-pro-preview · unspecified: 54.2 · **self-reported** · 2025-11-24 · [source](https://www.anthropic.com/claude-opus-4-5-system-card)
+- [x] `88cf39c4` **swe-bench-verified** (unversioned, 484 of 500 tasks (Epoch), resolve_rate) · gemini-3-pro-preview · epoch-swe-bench-scaffold: 72.93 · new system · independent · 2026-02-13 · [source](https://epoch.ai/benchmarks)
+- [x] `46503a71` **mle-bench** (v1, low, medal_rate) · gemini-3-pro-preview · pievolve: 80.3 · new system · **self-reported** · 2026-01-05 · [source](https://github.com/openai/mle-bench)
+- [x] `7373a0ca` **mle-bench** (v1, medium, medal_rate) · gemini-3-pro-preview · pievolve: 58.77 · new system · **self-reported** · 2026-01-05 · [source](https://github.com/openai/mle-bench)
+- [x] `d9f7e8ef` **mle-bench** (v1, high, medal_rate) · gemini-3-pro-preview · pievolve: 40 · new system · **self-reported** · 2026-01-05 · [source](https://github.com/openai/mle-bench)
+- [x] `93642930` **mle-bench** (v1, all, medal_rate) · gemini-3-pro-preview · pievolve: 61.33 · new system · **self-reported** · 2026-01-05 · [source](https://github.com/openai/mle-bench)
+- [x] `1b52eb9c` **mle-bench** (v1, low, medal_rate) · gemini-3-pro-preview · cair-mars: 74.24 · new system · **self-reported** · 2026-01-25 · [source](https://github.com/openai/mle-bench)
+- [x] `47a223d1` **mle-bench** (v1, medium, medal_rate) · gemini-3-pro-preview · cair-mars: 52.63 · new system · **self-reported** · 2026-01-25 · [source](https://github.com/openai/mle-bench)
+- [x] `0a5ac0a7` **mle-bench** (v1, high, medal_rate) · gemini-3-pro-preview · cair-mars: 37.78 · new system · **self-reported** · 2026-01-25 · [source](https://github.com/openai/mle-bench)
+- [x] `4306ef8f` **mle-bench** (v1, all, medal_rate) · gemini-3-pro-preview · cair-mars: 56 · new system · **self-reported** · 2026-01-25 · [source](https://github.com/openai/mle-bench)
+- [x] `dde32ddc` **mle-bench** (v1, low, medal_rate) · gemini-3-pro-preview · 12h · pievolve: 74.24 · new system · **self-reported** · 2026-01-05 · [source](https://github.com/openai/mle-bench)
+- [x] `eef75f82` **mle-bench** (v1, medium, medal_rate) · gemini-3-pro-preview · 12h · pievolve: 45.61 · new system · **self-reported** · 2026-01-05 · [source](https://github.com/openai/mle-bench)
+- [x] `646a84be` **mle-bench** (v1, high, medal_rate) · gemini-3-pro-preview · 12h · pievolve: 35.55 · new system · **self-reported** · 2026-01-05 · [source](https://github.com/openai/mle-bench)
+- [x] `f7b63f77` **mle-bench** (v1, all, medal_rate) · gemini-3-pro-preview · 12h · pievolve: 52 · new system · **self-reported** · 2026-01-05 · [source](https://github.com/openai/mle-bench)
+- [x] `a9a18843` **mle-bench** (v1, low, medal_rate) · gemini-3-pro-preview · leeroo: 68.18 · new system · **self-reported** · 2025-12-07 · [source](https://github.com/openai/mle-bench)
+- [x] `a56ad344` **mle-bench** (v1, medium, medal_rate) · gemini-3-pro-preview · leeroo: 44.74 · new system · **self-reported** · 2025-12-07 · [source](https://github.com/openai/mle-bench)
+- [x] `ed07bfec` **mle-bench** (v1, high, medal_rate) · gemini-3-pro-preview · leeroo: 40 · new system · **self-reported** · 2025-12-07 · [source](https://github.com/openai/mle-bench)
+- [x] `c9e6b2d5` **mle-bench** (v1, all, medal_rate) · gemini-3-pro-preview · leeroo: 50.67 · new system · **self-reported** · 2025-12-07 · [source](https://github.com/openai/mle-bench)
+- [x] `b7d2e12d` **swe-bench-verified** (unversioned, resolve_rate) · gemini-3-pro-preview · live-swe-agent: 77.4 · new system · **self-reported** · 2025-11-20 · [source](https://www.swebench.com/)
 
 ## Other systems: accept in bulk
 
