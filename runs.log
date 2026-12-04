@@ -42,3 +42,4 @@
 2026-12-03 15:34 accept · accepted 0, rejected 0 · data: none changed
 2026-12-03 15:37 accept · accepted 32, rejected 0 · data: changelog.yaml, results.jsonl
 2026-12-03 15:42 accept · accepted 30, rejected 2 · data: changelog.yaml, results.jsonl
+2026-12-03 15:52 publish · main fd6e442 -> published dde332b · 317 results · pushed

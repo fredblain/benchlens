@@ -18,6 +18,7 @@ local Python pipeline that collects published results, plus a static page that s
 
 The reasoning behind each rule is in [`docs/decisions.md`](docs/decisions.md) (authoritative) and the build
 plan in [`docs/plan.md`](docs/plan.md). The page's own methodology is `site/method.html` once built.
+To keep it running, follow the recipes in the [maintainer guide](docs/maintaining.md).
 
 ## Setup
 
@@ -127,7 +128,7 @@ hook runs them, plus `landscape validate`).
 - **Online:** https://fredblain.github.io/res/benchlens/ (decision D10). The `published` branch holds only the
   built page, one signed commit per publish; Fred's research hub ([fredblain/res](https://github.com/fredblain/res))
   copies it into `/res/benchlens/`. Each push to `published` asks the hub to rebuild, so the page updates about
-  a minute after `landscape publish`. Until Phase 8 is complete the page is online but not listed on `/res/`.
+  a minute after `landscape publish`. The page is online but not yet listed on `/res/`.
 
 ## Licences and citation
 
