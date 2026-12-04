@@ -126,7 +126,8 @@ Two pitfalls:
 
 `uv run landscape conflicts` (add `--benchmark <id>` for one benchmark) lists systems for which sources disagree
 (D17): same model, effort, harness and benchmark setting. Each source's latest row takes part. The line marked
-`canonical` is the one the page uses (maintainer, then independent, then self-reported; then the newest); the
+`canonical` is the one the page uses, chosen in D17's order: reporter (maintainer, independent, self-reported), then
+kind of page (leaderboard, paper, aggregator, model card, blog), then newest date, most trials, source URL. The
 others stay in `data/` and are shown as "also reported". Nothing to fix unless a row is wrong; then reject or
 correct it at its source. Different harness, effort or split is not a conflict: the page's "Why do the numbers
 disagree?" view explains those.
@@ -172,6 +173,9 @@ or `update` (needs [Ollama](https://ollama.com) running).
    signing key must work, and pushes it together with `main`.
 4. The hub rebuilds in about a minute: https://fredblain.github.io/res/benchlens/. Commit the new `runs.log` line
    with your next commit.
+
+If your commits do not change the page (docs only, say), it reports nothing to publish and pushes nothing: use
+`git push origin main`.
 
 **Run it in a real terminal.** Where there is no keyboard input (for example a `!` command inside Claude Code) it
 stops at the question with `EOFError`; nothing is pushed.
