@@ -18,7 +18,8 @@ local Python pipeline that collects published results, plus a static page that s
 
 The reasoning behind each rule is in [`docs/decisions.md`](docs/decisions.md) (authoritative) and the build
 plan in [`docs/plan.md`](docs/plan.md). The page's own methodology is `site/method.html` once built.
-To keep it running, follow the recipes in the [maintainer guide](docs/maintaining.md).
+To keep it running, follow the recipes in the [maintainer guide](docs/maintaining.md); to change it, start with
+[architecture](docs/architecture.md) and the [data model](docs/data-model.md).
 
 ## Setup
 
@@ -88,6 +89,7 @@ All commands run as `uv run landscape <command>`; add `--help` to any of them fo
 | Build | `build` | Writes the static page, and the data download, to `site/` | `landscape build` |
 | | `snapshot` | Freezes a dated copy of the page for a course week in `lectures/` | `landscape snapshot 2027-W06` |
 | | `links` | Checks every outgoing link on the page (needs the network) | `landscape links` |
+| Docs | `reference` | Writes [`docs/data-model.md`](docs/data-model.md) from the schema; `--check` compares only | `landscape reference` |
 | Publish | `publish` | Builds, shows the changes against the live page, asks, then pushes a signed build | `landscape publish --dry-run` |
 
 `admit` is a two-step command: `--draft` writes `review/admit.yaml`; you set `approve: true` on the entries you

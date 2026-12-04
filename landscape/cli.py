@@ -566,6 +566,21 @@ def _size(content: bytes) -> str:
     return f"{n / 1e6:.1f} MB" if n >= 1e6 else f"{n / 1e3:.0f} KB"
 
 
+def reference_docs(args) -> int:
+    from landscape.reference import render
+
+    text = render()
+    if args.check:
+        if args.out.exists() and args.out.read_text(encoding="utf-8") == text:
+            print(f"{args.out} matches the schema")
+            return 0
+        print(f"{args.out} is out of date; run `landscape reference`", file=sys.stderr)
+        return 1
+    args.out.write_text(text, encoding="utf-8")
+    print(f"wrote {args.out}")
+    return 0
+
+
 def locate_rows(args) -> int:
     from landscape.locate import locate, write
 
@@ -675,6 +690,13 @@ def main(argv: list[str] | None = None) -> int:
     sn.add_argument("--sources", type=Path, default=Path("sources.yaml"))
     sn.add_argument("--lectures", type=Path, default=Path("lectures"))
     sn.set_defaults(run=snapshot_week)
+
+    rd = commands.add_parser(
+        "reference", help="write docs/data-model.md from the schema (P9.3)"
+    )
+    rd.add_argument("--check", action="store_true", help="compare only, write nothing")
+    rd.add_argument("--out", type=Path, default=Path("docs/data-model.md"))
+    rd.set_defaults(run=reference_docs)
 
     li = commands.add_parser("links", help="check every next-steps link (network)")
     li.add_argument("--data", type=Path, default=Path("data"))

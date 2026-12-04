@@ -40,90 +40,163 @@ class Strict(BaseModel):
 
 
 class Entity(Strict):
-    id: Id
+    id: Id = Field(
+        description="Canonical id: lowercase letters, digits, dots and hyphens"
+    )
 
 
 class Family(Entity):
-    name: str
-    description: str
-    why: str = Field(min_length=1)  # P7.6: why it is a separate kind of task
-    axis_order: int
-    on_radar: bool = True
+    name: str = Field(description="Display name")
+    description: str = Field(description="The kind of task in this family (D3a)")
+    why: str = Field(
+        min_length=1, description="Why it is a separate kind of task (P7.6)"
+    )
+    axis_order: int = Field(description="Position of the radar axis; unique")
+    on_radar: bool = Field(
+        default=True, description="Whether the family is an axis on the radar"
+    )
 
 
 class Explainer(Strict):
     """Plain-words explainer for one benchmark (P7.1), checked against its sources."""
 
-    summary: str = Field(min_length=1)  # what the agent must do, how it's graded
-    example: str = Field(min_length=1)  # one task, in plain words
-    score_means: str = Field(min_length=1)  # what a score of X% means
-    caveats: list[str] = Field(min_length=1, max_length=3)
-    sources: list[HttpUrl] = Field(min_length=1)  # every statement is on one of these
-    checked: date
+    summary: str = Field(
+        min_length=1, description="What the agent must do and how it is graded"
+    )
+    example: str = Field(min_length=1, description="One task, in plain words")
+    score_means: str = Field(min_length=1, description="What a score of X% means")
+    caveats: list[str] = Field(
+        min_length=1,
+        max_length=3,
+        description="What to keep in mind when reading a score",
+    )
+    sources: list[HttpUrl] = Field(
+        min_length=1, description="Pages that every statement is on"
+    )
+    checked: date = Field(
+        description="Date the statements were checked against the sources"
+    )
 
 
 class Benchmark(Entity):
-    name: str
-    family: Id
-    version: str
-    task_count: int | None = Field(default=None, ge=1)
-    languages: list[str] = []
-    grading: Literal["tests", "rubric", "llm-judge", "competition-metric"]
-    status: Literal["active", "saturating", "archived"]
-    successor_of: Id | None = None
-    homepage: HttpUrl
-    explainer: Explainer | None = None  # P7.1; required for active benchmarks
-    suite: str | None = None
-    tags: list[str] = []
-    lineage: str
-    primary_metric: Metric
-    aliases: list[str] = []  # spellings sources use, incl. version (P3.2)
-    # D3e: how the benchmark is built; tags and filters, never families
-    contamination_resistant: bool
-    horizon: Literal["single-step", "multi-step", "long-horizon"]
-    interaction: Literal["autonomous", "simulated-user"]
-    # D3f: which reported metrics measure which quality
-    quality_metrics: dict[Metric, Quality] = {}
+    name: str = Field(description="Display name")
+    family: Id = Field(description="The one family it belongs to (D3b)")
+    version: str = Field(description="Version as results name it")
+    task_count: int | None = Field(default=None, ge=1, description="Number of tasks")
+    languages: list[str] = Field(
+        default=[], description="Programming languages of the tasks"
+    )
+    grading: Literal["tests", "rubric", "llm-judge", "competition-metric"] = Field(
+        description="How a task is judged"
+    )
+    status: Literal["active", "saturating", "archived"] = Field(
+        description="Only active benchmarks count towards family scores (D3c)"
+    )
+    successor_of: Id | None = Field(
+        default=None, description="The benchmark this one replaces"
+    )
+    homepage: HttpUrl = Field(description="The benchmark's own page")
+    explainer: Explainer | None = Field(
+        default=None,
+        description="Plain-words explainer (P7.1); required for active benchmarks",
+    )
+    suite: str | None = Field(default=None, description="Suite it was split from (D3b)")
+    tags: list[str] = Field(
+        default=[], description="Secondary aspects, for filtering (D3b)"
+    )
+    lineage: str = Field(
+        description="Shared by the versions of one benchmark; only the current one counts (D3c)"
+    )
+    primary_metric: Metric = Field(
+        description="The metric that counts towards family scores (D3c)"
+    )
+    aliases: list[str] = Field(
+        default=[], description="Spellings sources use, including the version (P3.2)"
+    )
+    contamination_resistant: bool = Field(
+        description="Built to limit leakage into training data; a filter, never a family (D3e)"
+    )
+    horizon: Literal["single-step", "multi-step", "long-horizon"] = Field(
+        description="Length of a task (D3e)"
+    )
+    interaction: Literal["autonomous", "simulated-user"] = Field(
+        description="Whether a simulated user takes part (D3e)"
+    )
+    quality_metrics: dict[Metric, Quality] = Field(
+        default={}, description="Which reported metrics measure which quality (D3f)"
+    )
 
 
 class LocalRuntime(Strict):
-    ollama: str | None = None
-    huggingface: str | None = None
+    ollama: str | None = Field(default=None, description="Ollama tag")
+    huggingface: str | None = Field(default=None, description="Hugging Face repository")
 
 
 class Architecture(Strict):
     """Numbers from the model's config, for the KV-cache part of the memory estimate (D20)."""
 
-    layers: int | None = Field(default=None, gt=0)
-    kv_heads: int | None = Field(default=None, gt=0)
-    head_dim: int | None = Field(default=None, gt=0)
-    kv_lora_rank: int | None = Field(default=None, gt=0)  # latent attention (MLA)
-    rope_dim: int | None = Field(default=None, gt=0)
+    layers: int | None = Field(default=None, gt=0, description="Number of layers")
+    kv_heads: int | None = Field(
+        default=None, gt=0, description="Number of key-value heads"
+    )
+    head_dim: int | None = Field(
+        default=None, gt=0, description="Dimension of one head"
+    )
+    kv_lora_rank: int | None = Field(
+        default=None,
+        gt=0,
+        description="Compressed key-value rank, for latent attention (MLA)",
+    )
+    rope_dim: int | None = Field(
+        default=None, gt=0, description="Rotary position dimension"
+    )
 
 
 class Model(Entity):
-    name: str
-    provider: str
-    open_weights: bool
-    release_date: date | None = None
-    aliases: list[str] = []
-    params_total: float | None = Field(default=None, gt=0)  # billions
-    params_active: float | None = Field(default=None, gt=0)  # billions
-    licence: str | None = None
-    licence_type: Literal["permissive", "restricted", "proprietary"] | None = None
-    download_size_gb: dict[str, float] = {}  # quantisation -> GB
-    local_runtime: LocalRuntime | None = None
-    context_length: int | None = Field(default=None, gt=0)
-    # D20: memory a source states, per quantisation ("4-bit", "8-bit", "16-bit")
-    memory_gb: dict[Literal["4-bit", "8-bit", "16-bit"], float] = {}
-    architecture: Architecture | None = None
-    # D16: distilled / quantised / fine-tuned versions are separate models
-    base_model: Id | None = None
-    variant: Literal["distilled", "quantised", "fine-tuned"] | None = None
-    quantisation: str | None = None
+    name: str = Field(description="Display name")
+    provider: str = Field(description="Who publishes the model")
+    open_weights: bool = Field(description="Whether the weights can be downloaded")
+    release_date: date | None = Field(default=None, description="Release date")
+    aliases: list[str] = Field(default=[], description="Other spellings sources use")
+    params_total: float | None = Field(
+        default=None, gt=0, description="Total parameters, in billions"
+    )
+    params_active: float | None = Field(
+        default=None, gt=0, description="Active parameters per token, in billions"
+    )
+    licence: str | None = Field(default=None, description="Licence name")
+    licence_type: Literal["permissive", "restricted", "proprietary"] | None = Field(
+        default=None, description="Kind of licence (D13)"
+    )
+    download_size_gb: dict[str, float] = Field(
+        default={}, description="Download size in GB, by quantisation"
+    )
+    local_runtime: LocalRuntime | None = Field(
+        default=None, description="Where to get it for a local run"
+    )
+    context_length: int | None = Field(
+        default=None, gt=0, description="Context window, in tokens"
+    )
+    memory_gb: dict[Literal["4-bit", "8-bit", "16-bit"], float] = Field(
+        default={}, description="Memory a source states, by quantisation (D20)"
+    )
+    architecture: Architecture | None = Field(
+        default=None, description="Config numbers for the memory estimate (D20)"
+    )
+    base_model: Id | None = Field(
+        default=None,
+        description="Model this variant was made from (D16); set together with variant",
+    )
+    variant: Literal["distilled", "quantised", "fine-tuned"] | None = Field(
+        default=None, description="How it was made from its base (D16)"
+    )
+    quantisation: str | None = Field(
+        default=None, description="Quantisation of the variant; only on a variant"
+    )
 
     @model_validator(mode="after")
     def _variant_fields(self):
+        """base_model and variant are set together; quantisation only on a variant (D16)."""
         if (self.base_model is None) != (self.variant is None):
             raise ValueError("variant: base_model and variant must be set together")
         if self.quantisation and self.variant is None:
@@ -132,66 +205,110 @@ class Model(Entity):
 
 
 class Scaffold(Entity):
-    name: str
-    vendor: str | None = None
-    open_source: bool
-    aliases: list[str] = []
-    docs_url: HttpUrl | None = None  # official docs or repo (D15)
+    name: str = Field(description="Display name")
+    vendor: str | None = Field(default=None, description="Who publishes the harness")
+    open_source: bool = Field(description="Whether its code is open source")
+    aliases: list[str] = Field(default=[], description="Other spellings sources use")
+    docs_url: HttpUrl | None = Field(
+        default=None, description="Official docs or repository (D15)"
+    )
 
 
 class Price(Strict):
-    per_mtok_in: float | None = Field(default=None, ge=0)
-    per_mtok_out: float | None = Field(default=None, ge=0)
-    per_month: float | None = Field(default=None, ge=0)
+    per_mtok_in: float | None = Field(
+        default=None, ge=0, description="Price per million input tokens"
+    )
+    per_mtok_out: float | None = Field(
+        default=None, ge=0, description="Price per million output tokens"
+    )
+    per_month: float | None = Field(default=None, ge=0, description="Price per month")
 
 
 class AccessOption(Entity):
-    model_id: Id
-    scaffold_id: Id | None = None
-    type: Literal["local", "api", "subscription"]
-    provider: str
-    price: Price = Price()
-    usage_limits: str | None = None
-    data_region: str | None = None  # as stated by the provider
-    data_policy_url: HttpUrl | None = None
-    docs_url: HttpUrl
-    setup_url: HttpUrl | None = None
-    as_of: date
-    source_url: HttpUrl
+    model_id: Id = Field(description="Model this gives access to")
+    scaffold_id: Id | None = Field(
+        default=None, description="Harness, if the option is tied to one"
+    )
+    type: Literal["local", "api", "subscription"] = Field(
+        description="Run locally, call an API or subscribe (D14)"
+    )
+    provider: str = Field(description="Who offers it")
+    price: Price = Field(default=Price(), description="Price as the provider states it")
+    usage_limits: str | None = Field(default=None, description="Limits, as text")
+    data_region: str | None = Field(
+        default=None, description="Data region, as stated by the provider"
+    )
+    data_policy_url: HttpUrl | None = Field(
+        default=None, description="Provider's data policy"
+    )
+    docs_url: HttpUrl = Field(description="Official docs")
+    setup_url: HttpUrl | None = Field(default=None, description="How to set it up")
+    as_of: date = Field(description="Date the facts were read")
+    source_url: HttpUrl = Field(description="Page the facts were read on")
 
 
 class Result(Strict):
     """One score for one system (model + effort + scaffold, D1) on one benchmark."""
 
-    benchmark_id: Id
-    benchmark_version: str
-    split: str | None = None
-    model_id: Id
-    effort: str | None = None
-    scaffold_id: Id
-    metric: Metric
-    k: int | None = Field(default=None, ge=1)
-    score: float = Field(ge=0, le=100)  # percent
-    ci_low: float | None = Field(default=None, ge=0, le=100)
-    ci_high: float | None = Field(default=None, ge=0, le=100)
-    n_trials: int | None = Field(default=None, ge=1)
-    cost_per_task: float | None = Field(default=None, ge=0)  # USD
-    time_per_task: float | None = Field(default=None, ge=0)  # seconds
-    # D14 (P5.7): token use per task, so API $/task can be estimated as tokens x price
-    tokens_in_per_task: float | None = Field(default=None, ge=0)
-    tokens_out_per_task: float | None = Field(default=None, ge=0)
-    reported_by: Literal["self", "independent", "maintainer"]  # D2
-    source_url: HttpUrl
-    source_type: Literal["leaderboard", "aggregator", "model-card", "paper", "blog"]
-    date_reported: date  # D4
-    date_fetched: date
-    source_quote: str | None = None  # exact sentence or cell, for extracted rows (P3.2)
-    # P7c.2: where in the source the number was read: the quoted sentence for extracted rows,
-    # the board record or table row for parsed ones; required for every row in data/
-    locator: str | None = Field(default=None, min_length=1)
+    benchmark_id: Id = Field(description="Benchmark")
+    benchmark_version: str = Field(description="Version the source ran")
+    split: str | None = Field(
+        default=None, description="Subset of the benchmark, if not the whole"
+    )
+    model_id: Id = Field(description="Model")
+    effort: str | None = Field(default=None, description="Effort or thinking setting")
+    scaffold_id: Id = Field(description="Harness")
+    metric: Metric = Field(description="What the score measures")
+    k: int | None = Field(
+        default=None,
+        ge=1,
+        description="The k of a k metric; required for those, not allowed otherwise",
+    )
+    score: float = Field(ge=0, le=100, description="Score, in percent")
+    ci_low: float | None = Field(
+        default=None, ge=0, le=100, description="Lower confidence bound, in percent"
+    )
+    ci_high: float | None = Field(
+        default=None, ge=0, le=100, description="Upper confidence bound, in percent"
+    )
+    n_trials: int | None = Field(default=None, ge=1, description="Number of trials")
+    cost_per_task: float | None = Field(
+        default=None, ge=0, description="Cost per task, in USD"
+    )
+    time_per_task: float | None = Field(
+        default=None, ge=0, description="Time per task, in seconds"
+    )
+    tokens_in_per_task: float | None = Field(
+        default=None,
+        ge=0,
+        description="Input tokens per task, to estimate API cost (D14)",
+    )
+    tokens_out_per_task: float | None = Field(
+        default=None,
+        ge=0,
+        description="Output tokens per task, to estimate API cost (D14)",
+    )
+    reported_by: Literal["self", "independent", "maintainer"] = Field(
+        description="Who reported the number (D2)"
+    )
+    source_url: HttpUrl = Field(description="Where the number was published")
+    source_type: Literal["leaderboard", "aggregator", "model-card", "paper", "blog"] = (
+        Field(description="Kind of page")
+    )
+    date_reported: date = Field(description="Date the source reports it (D4)")
+    date_fetched: date = Field(description="Date we read it; not before date_reported")
+    source_quote: str | None = Field(
+        default=None, description="Exact sentence or cell, for extracted rows (P3.2)"
+    )
+    locator: str | None = Field(
+        default=None,
+        min_length=1,
+        description="Where in the source the number was read (P7c.2); required for every row in data/",
+    )
 
     @model_validator(mode="after")
     def _consistent(self):
+        """k only and always for k metrics; the score lies inside its confidence bounds; date_fetched is not before date_reported."""
         needs_k = self.metric in K_METRICS
         if needs_k and self.k is None:
             raise ValueError(f"k: {self.metric} needs k")
@@ -224,34 +341,44 @@ class Result(Strict):
 class Source(Entity):
     """A place results come from (P2.1); fetchers are driven by this registry."""
 
-    name: str
-    url: HttpUrl
-    homepage: HttpUrl | None = None
-    kind: Literal["leaderboard", "aggregator", "model-card", "paper", "feed", "pricing"]
+    name: str = Field(description="Display name")
+    url: HttpUrl = Field(description="What the fetcher reads")
+    homepage: HttpUrl | None = Field(
+        default=None, description="Human-facing page, if different"
+    )
+    kind: Literal[
+        "leaderboard", "aggregator", "model-card", "paper", "feed", "pricing"
+    ] = Field(description="Kind of source")
     method: Literal[
         "hf-dataset", "json-api", "github", "html", "llm-extract", "rss", "download"
-    ]
-    benchmarks: list[Id]
-    trust: Literal["primary", "aggregator", "self-reported"]  # D2
-    enabled: bool = True
-    # P7c.1 (Fred): False for a source whose terms do not allow reusing its numbers; it is
-    # linked from the page (sources, benchmark cards) but never fetched or parsed for scores
-    numbers: bool = True
-    notes: str = ""
-    # Regexes blanked out before hashing only (e.g. render timestamps), so a page
-    # that differs only in those parts counts as unchanged (P2.5). Snapshots keep
-    # the content exactly as downloaded.
-    volatile: list[str] = []
-    # "text" hashes only the visible text of an HTML page (scripts, styles and tags
-    # removed), for pages whose scripts change on every request (P2.7).
-    hash_on: Literal["raw", "text"] = "raw"
-    # Feeds only (P2.6): keep items whose title, summary or categories match
-    # (case-insensitive; categories appear as "category:<name>").
-    match: str | None = None
+    ] = Field(description="How it is fetched or read")
+    benchmarks: list[Id] = Field(description="Benchmarks it reports")
+    trust: Literal["primary", "aggregator", "self-reported"] = Field(
+        description="Who publishes the numbers (D2)"
+    )
+    enabled: bool = Field(default=True, description="Whether runs use it")
+    numbers: bool = Field(
+        default=True,
+        description="False if its terms do not allow reusing its numbers: linked only (P7c.1)",
+    )
+    notes: str = Field(default="", description="Anything a maintainer must know")
+    volatile: list[str] = Field(
+        default=[],
+        description="Regexes blanked out before hashing only (P2.5); the snapshot keeps the content as downloaded",
+    )
+    hash_on: Literal["raw", "text"] = Field(
+        default="raw",
+        description="text hashes only the visible text of an HTML page, for pages whose scripts change on every request (P2.7)",
+    )
+    match: str | None = Field(
+        default=None,
+        description='Feeds only: keep items whose title, summary or categories match, case-insensitive; categories appear as "category:<name>" (P2.6)',
+    )
 
     @field_validator("volatile", "match")
     @classmethod
     def _valid_regexes(cls, value):
+        """volatile and match must be valid regular expressions."""
         for pattern in [value] if isinstance(value, str) else value or []:
             try:
                 re.compile(pattern)
@@ -312,6 +439,8 @@ def _load(path: Path, cls: type[Entity], errors: list[str]) -> list[Entity]:
 
 
 def _check_refs(data: dict[str, list], errors: list[str]) -> None:
+    """Ids that point elsewhere exist; axis_order is unique; active benchmarks have an explainer; no model is its own base, directly or in a cycle."""
+
     def ids(key: str) -> set[str]:
         return {e.id for e in data[key]}
 
@@ -394,6 +523,7 @@ def _load_results(path: Path, errors: list[str]) -> list[tuple[int, Result]]:
 def _check_results(
     rows: list[tuple[int, Result]], data: dict[str, list], errors: list[str]
 ) -> None:
+    """Every row names a known benchmark, model and harness, has a locator, and no two rows share a key."""
     known = {
         key: {e.id for e in data[key]} for key in ("benchmarks", "models", "scaffolds")
     }
@@ -418,32 +548,38 @@ def _check_results(
 
 
 class Preset(Strict):
-    description: str = ""
-    models: list[str]  # plain str so an alias reaches the canonical-id hint
-    scaffolds: list[str] = []
+    description: str = Field(default="", description="What the preset is for")
+    # plain str, so an alias reaches the canonical-id hint
+    models: list[str] = Field(description="Model ids, all in the watchlist")
+    scaffolds: list[str] = Field(default=[], description="Harness ids")
 
 
 class Watchlist(Strict):
     """D11: the systems the page opens on, plus named presets."""
 
-    models: list[str]
-    scaffolds: list[str] = []  # empty = every scaffold variant of the models
-    presets: dict[str, Preset]
-    default_preset: str
+    models: list[str] = Field(description="Models of interest (D11)")
+    scaffolds: list[str] = Field(
+        default=[],
+        description="Harnesses of interest; empty means every harness variant",
+    )
+    presets: dict[str, Preset] = Field(description="Named selections")
+    default_preset: str = Field(description="Preset the page opens on")
 
 
 class GlossaryEntry(Entity):
     """A term the pages link to (P7.3)."""
 
-    term: str
-    aliases: list[str] = []
-    definition: str = Field(min_length=1)
-    see_also: list[Id] = []
-    sources: list[HttpUrl] = []
+    term: str = Field(description="The term")
+    aliases: list[str] = Field(default=[], description="Other spellings")
+    definition: str = Field(min_length=1, description="Plain-words definition")
+    see_also: list[Id] = Field(default=[], description="Related terms")
+    sources: list[HttpUrl] = Field(
+        default=[], description="Pages that support the definition"
+    )
 
 
 def _load_glossary(path: Path, errors: list[str]) -> list:
-    """data/glossary.yaml; a missing file is an empty glossary."""
+    """see_also refers to known terms; no spelling is used by two terms; a missing file is an empty glossary."""
     if not path.exists():
         return []
     entries = _load(path, GlossaryEntry, errors)
@@ -468,15 +604,17 @@ def _load_glossary(path: Path, errors: list[str]) -> list:
 class ChangelogEntry(Strict):
     """One dated line of the public changelog (P6.4). Neutral facts only (D12)."""
 
-    date: date
-    kind: Literal["results", "scores", "prices", "metadata", "added", "start"]
-    text: str
-    models: list[Id] = []
-    benchmarks: list[Id] = []
+    date: Annotated[date, Field(description="Date of the change")]
+    kind: Literal["results", "scores", "prices", "metadata", "added", "start"] = Field(
+        description="Kind of change"
+    )
+    text: str = Field(description="One neutral sentence (D12)")
+    models: list[Id] = Field(default=[], description="Models concerned")
+    benchmarks: list[Id] = Field(default=[], description="Benchmarks concerned")
 
 
 def _load_changelog(path: Path, data: dict, errors: list[str]) -> list:
-    """data/changelog.yaml, newest first; a missing file is an empty changelog."""
+    """Newest first; models and benchmarks are known ids; a missing file is an empty changelog."""
     if not path.exists():
         return []
     try:
@@ -522,6 +660,7 @@ def _load_watchlist(path: Path, errors: list[str]) -> Watchlist | None:
 
 
 def _check_watchlist(w: Watchlist, data: dict[str, list], errors: list[str]) -> None:
+    """Watchlist and presets use canonical ids; presets stay inside the watchlist; the default preset exists."""
     kinds = {
         "model": (Resolver("model", data["models"]), {m.id for m in data["models"]}),
         "scaffold": (
