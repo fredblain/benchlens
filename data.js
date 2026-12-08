@@ -632,6 +632,46 @@ window.LANDSCAPE = {
  ],
  "benchmarks": [
   {
+   "aliases": [
+    "Co-Design Bench",
+    "CoDesignBench"
+   ],
+   "contamination_resistant": false,
+   "explainer": {
+    "caveats": [
+     "An LLM does the grading (Claude Opus 4.8 as judge and refuter), and that model is also one of those ranked.",
+     "Only 96 of the 273 tasks are public (the multimodal editing ones), so most of the test cannot be rerun by others.",
+     "All models ran in Claude Code at low reasoning effort; another harness or effort can change the absolute scores."
+    ],
+    "checked": "2026-12-08",
+    "example": "A six-second reference clip shows three text animations; the agent must apply them to the page's hero, section title and quotation, loop them, and keep the wording and layout unchanged.",
+    "score_means": "A score of 60% means that, averaged over the tasks, 60% of a task's criteria were fully met. It does not mean 60% of tasks were finished; the best model fully completed 26.4% of them.",
+    "sources": [
+     "https://codesignbench.github.io/",
+     "https://arxiv.org/pdf/2610.35138",
+     "https://github.com/Wiselnn570/Co-Design-Bench"
+    ],
+    "summary": "The agent gets a working web application and a real user's request, sometimes with images, audio, video or documents, and must revise the application. An LLM judge checks hidden expert-written criteria, and a second pass challenges every criterion judged as met."
+   },
+   "family": "frontend-apps",
+   "family_name": "Front-end and apps",
+   "grading": "llm-judge",
+   "homepage": "https://codesignbench.github.io/",
+   "horizon": "multi-step",
+   "id": "co-design-bench",
+   "interaction": "autonomous",
+   "languages": [],
+   "lineage": "co-design-bench",
+   "name": "Co-Design Bench",
+   "primary_metric": "criteria_pass_rate",
+   "quality_metrics": {},
+   "status": "active",
+   "succeeded_by": [],
+   "tags": [],
+   "task_count": 273,
+   "version": "unversioned"
+  },
+  {
    "aliases": [],
    "contamination_resistant": false,
    "explainer": {
@@ -1054,6 +1094,116 @@ window.LANDSCAPE = {
   }
  ],
  "changelog": [
+  {
+   "benchmarks": [
+    "co-design-bench"
+   ],
+   "date": "2026-12-08",
+   "kind": "results",
+   "models": [
+    "claude-opus-4-8"
+   ],
+   "text": "Claude Opus 4.8: 1 new result on Co-Design Bench"
+  },
+  {
+   "benchmarks": [
+    "co-design-bench"
+   ],
+   "date": "2026-12-08",
+   "kind": "results",
+   "models": [
+    "claude-opus-5"
+   ],
+   "text": "Claude Opus 5: 1 new result on Co-Design Bench"
+  },
+  {
+   "benchmarks": [
+    "co-design-bench"
+   ],
+   "date": "2026-12-08",
+   "kind": "results",
+   "models": [
+    "glm-5-2"
+   ],
+   "text": "GLM-5.2: 1 new result on Co-Design Bench"
+  },
+  {
+   "benchmarks": [
+    "co-design-bench"
+   ],
+   "date": "2026-12-08",
+   "kind": "results",
+   "models": [
+    "glm-5-3-flash"
+   ],
+   "text": "GLM-5.3-Flash: 1 new result on Co-Design Bench"
+  },
+  {
+   "benchmarks": [
+    "co-design-bench"
+   ],
+   "date": "2026-12-08",
+   "kind": "results",
+   "models": [
+    "gpt-5-6-sol"
+   ],
+   "text": "GPT-5.6 Sol: 1 new result on Co-Design Bench"
+  },
+  {
+   "benchmarks": [
+    "co-design-bench"
+   ],
+   "date": "2026-12-08",
+   "kind": "results",
+   "models": [
+    "gpt-6-astra"
+   ],
+   "text": "GPT-6 Astra: 1 new result on Co-Design Bench"
+  },
+  {
+   "benchmarks": [
+    "co-design-bench"
+   ],
+   "date": "2026-12-08",
+   "kind": "results",
+   "models": [
+    "grok-4-6"
+   ],
+   "text": "Grok 4.6: 1 new result on Co-Design Bench"
+  },
+  {
+   "benchmarks": [
+    "co-design-bench"
+   ],
+   "date": "2026-12-08",
+   "kind": "results",
+   "models": [
+    "kimi-k3"
+   ],
+   "text": "Kimi K3: 1 new result on Co-Design Bench"
+  },
+  {
+   "benchmarks": [
+    "co-design-bench"
+   ],
+   "date": "2026-12-08",
+   "kind": "results",
+   "models": [
+    "qwen3-8-27b"
+   ],
+   "text": "Qwen3.8-27B: 1 new result on Co-Design Bench (self-reported)"
+  },
+  {
+   "benchmarks": [
+    "co-design-bench"
+   ],
+   "date": "2026-12-08",
+   "kind": "results",
+   "models": [
+    "qwen3-8-max-0902"
+   ],
+   "text": "Qwen3.8-Max-0902: 1 new result on Co-Design Bench (self-reported)"
+  },
   {
    "benchmarks": [
     "cybergym",
@@ -3034,23 +3184,23 @@ window.LANDSCAPE = {
  ],
  "lectures": [],
  "meta": {
-  "as_of": "2026-11-27",
+  "as_of": "2026-12-08",
   "counts": {
    "access": 47,
-   "benchmarks": 11,
+   "benchmarks": 12,
    "families": 11,
-   "models": 103,
-   "results": 317,
+   "models": 104,
+   "results": 327,
    "scaffolds": 59
   },
   "download": {
    "files": [
     {
-     "bytes": 98287,
+     "bytes": 101047,
      "name": "benchlens-results.csv"
     },
     {
-     "bytes": 234761,
+     "bytes": 241923,
      "name": "benchlens.json"
     }
    ],
@@ -3077,22 +3227,22 @@ window.LANDSCAPE = {
     "Feature work and evolution",
     "Build from a specification",
     "Terminal and environment",
+    "Front-end and apps",
     "Data, ML and scientific code",
     "Security"
    ],
    "not_yet": [
     "Codebase understanding",
     "Testing",
-    "Performance engineering",
-    "Front-end and apps"
+    "Performance engineering"
    ]
   },
   "certainty": {
    "high": 9,
-   "low": 39,
-   "medium": 83,
+   "low": 41,
+   "medium": 91,
    "ranges": 0,
-   "values": 131
+   "values": 141
   },
   "not_conflict": {
    "benchmark": "CyberGym",
@@ -3155,9 +3305,9 @@ window.LANDSCAPE = {
   },
   "sources": {
    "independent": 20,
-   "latest": 312,
-   "maintainer": 126,
-   "self": 166
+   "latest": 322,
+   "maintainer": 134,
+   "self": 168
   },
   "systems": {
    "benchmark": "MLE-bench",
@@ -4688,6 +4838,21 @@ window.LANDSCAPE = {
    "runtime_links": []
   },
   {
+   "aliases": [
+    "https://huggingface.co/Qwen/Qwen3.8-27B"
+   ],
+   "download_size_gb": {},
+   "id": "qwen3-8-27b",
+   "licence": "apache-2.0",
+   "licence_type": "permissive",
+   "memory_gb": {},
+   "name": "Qwen3.8-27B",
+   "open_weights": true,
+   "params_total": 27.78,
+   "provider": "Qwen (Alibaba Cloud)",
+   "runtime_links": []
+  },
+  {
    "aliases": [],
    "download_size_gb": {},
    "id": "qwen3-8-max-0902",
@@ -4734,6 +4899,206 @@ window.LANDSCAPE = {
   }
  ],
  "results": [
+  {
+   "benchmark_id": "co-design-bench",
+   "benchmark_version": "unversioned",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-08",
+   "date_reported": "2026-10-19",
+   "effort": "low",
+   "latest": true,
+   "locator": "data/site-data.json, \"overall\" entry \"opus-4-8\", \"strict\"",
+   "metric": "criteria_pass_rate",
+   "model_id": "claude-opus-4-8",
+   "reported_by": "maintainer",
+   "scaffold_id": "claude-code",
+   "score": 58.1,
+   "source_type": "leaderboard",
+   "source_url": "https://codesignbench.github.io/",
+   "system": "claude-opus-4-8 · low · claude-code"
+  },
+  {
+   "benchmark_id": "co-design-bench",
+   "benchmark_version": "unversioned",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-08",
+   "date_reported": "2026-10-19",
+   "effort": "low",
+   "latest": true,
+   "locator": "data/site-data.json, \"overall\" entry \"opus-5\", \"strict\"",
+   "metric": "criteria_pass_rate",
+   "model_id": "claude-opus-5",
+   "reported_by": "maintainer",
+   "scaffold_id": "claude-code",
+   "score": 66.1,
+   "source_type": "leaderboard",
+   "source_url": "https://codesignbench.github.io/",
+   "system": "claude-opus-5 · low · claude-code"
+  },
+  {
+   "benchmark_id": "co-design-bench",
+   "benchmark_version": "unversioned",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-08",
+   "date_reported": "2026-10-19",
+   "effort": "low",
+   "latest": true,
+   "locator": "data/site-data.json, \"overall\" entry \"glm-5.2\", \"strict\"",
+   "metric": "criteria_pass_rate",
+   "model_id": "glm-5-2",
+   "reported_by": "maintainer",
+   "scaffold_id": "claude-code",
+   "score": 56.7,
+   "source_type": "leaderboard",
+   "source_url": "https://codesignbench.github.io/",
+   "system": "glm-5-2 · low · claude-code"
+  },
+  {
+   "benchmark_id": "co-design-bench",
+   "benchmark_version": "unversioned",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-08",
+   "date_reported": "2026-10-19",
+   "effort": "low",
+   "latest": true,
+   "locator": "data/site-data.json, \"overall\" entry \"glm-5.3-flash\", \"strict\"",
+   "metric": "criteria_pass_rate",
+   "model_id": "glm-5-3-flash",
+   "reported_by": "maintainer",
+   "scaffold_id": "claude-code",
+   "score": 57.3,
+   "source_type": "leaderboard",
+   "source_url": "https://codesignbench.github.io/",
+   "system": "glm-5-3-flash · low · claude-code"
+  },
+  {
+   "benchmark_id": "co-design-bench",
+   "benchmark_version": "unversioned",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-08",
+   "date_reported": "2026-10-19",
+   "effort": "low",
+   "latest": true,
+   "locator": "data/site-data.json, \"overall\" entry \"gpt-5.6-sol\", \"strict\"",
+   "metric": "criteria_pass_rate",
+   "model_id": "gpt-5-6-sol",
+   "reported_by": "maintainer",
+   "scaffold_id": "claude-code",
+   "score": 61.1,
+   "source_type": "leaderboard",
+   "source_url": "https://codesignbench.github.io/",
+   "system": "gpt-5-6-sol · low · claude-code"
+  },
+  {
+   "benchmark_id": "co-design-bench",
+   "benchmark_version": "unversioned",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-08",
+   "date_reported": "2026-10-19",
+   "effort": "low",
+   "latest": true,
+   "locator": "data/site-data.json, \"overall\" entry \"gpt-6-astra\", \"strict\"",
+   "metric": "criteria_pass_rate",
+   "model_id": "gpt-6-astra",
+   "reported_by": "maintainer",
+   "scaffold_id": "claude-code",
+   "score": 69.9,
+   "source_type": "leaderboard",
+   "source_url": "https://codesignbench.github.io/",
+   "system": "gpt-6-astra · low · claude-code"
+  },
+  {
+   "benchmark_id": "co-design-bench",
+   "benchmark_version": "unversioned",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-08",
+   "date_reported": "2026-10-19",
+   "effort": "low",
+   "latest": true,
+   "locator": "data/site-data.json, \"overall\" entry \"grok-4.6\", \"strict\"",
+   "metric": "criteria_pass_rate",
+   "model_id": "grok-4-6",
+   "reported_by": "maintainer",
+   "scaffold_id": "claude-code",
+   "score": 51.1,
+   "source_type": "leaderboard",
+   "source_url": "https://codesignbench.github.io/",
+   "system": "grok-4-6 · low · claude-code"
+  },
+  {
+   "benchmark_id": "co-design-bench",
+   "benchmark_version": "unversioned",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-08",
+   "date_reported": "2026-10-19",
+   "effort": "low",
+   "latest": true,
+   "locator": "data/site-data.json, \"overall\" entry \"kimi-k3\", \"strict\"",
+   "metric": "criteria_pass_rate",
+   "model_id": "kimi-k3",
+   "reported_by": "maintainer",
+   "scaffold_id": "claude-code",
+   "score": 62.9,
+   "source_type": "leaderboard",
+   "source_url": "https://codesignbench.github.io/",
+   "system": "kimi-k3 · low · claude-code"
+  },
+  {
+   "benchmark_id": "co-design-bench",
+   "benchmark_version": "unversioned",
+   "canonical": true,
+   "canonical_no_self": false,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-08",
+   "date_reported": "2026-10-19",
+   "effort": "low",
+   "latest": true,
+   "locator": "data/site-data.json, \"overall\" entry \"qwen3.8-27b\", \"strict\"",
+   "metric": "criteria_pass_rate",
+   "model_id": "qwen3-8-27b",
+   "reported_by": "self",
+   "scaffold_id": "claude-code",
+   "score": 64.4,
+   "source_type": "leaderboard",
+   "source_url": "https://codesignbench.github.io/",
+   "system": "qwen3-8-27b · low · claude-code"
+  },
+  {
+   "benchmark_id": "co-design-bench",
+   "benchmark_version": "unversioned",
+   "canonical": true,
+   "canonical_no_self": false,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-08",
+   "date_reported": "2026-10-19",
+   "effort": "low",
+   "latest": true,
+   "locator": "data/site-data.json, \"overall\" entry \"qwen3.8-max-0902\", \"strict\"",
+   "metric": "criteria_pass_rate",
+   "model_id": "qwen3-8-max-0902",
+   "reported_by": "self",
+   "scaffold_id": "claude-code",
+   "score": 65.3,
+   "source_type": "leaderboard",
+   "source_url": "https://codesignbench.github.io/",
+   "system": "qwen3-8-max-0902 · low · claude-code"
+  },
   {
    "benchmark_id": "commit0",
    "benchmark_version": "unversioned",
@@ -12052,6 +12417,18 @@ window.LANDSCAPE = {
   },
   {
    "benchmarks": [
+    "co-design-bench"
+   ],
+   "id": "codesign-bench",
+   "kind": "leaderboard",
+   "name": "Co-Design Bench leaderboard (page data)",
+   "notes": "JSON behind the leaderboard; overall.strict is a 0-1 share. Every model runs in Claude Code, low reasoning effort, 120 turns, 3 h (paper arXiv 2610.35138). meta.generated is the data date. Track scores (me, re) are not read.",
+   "numbers": true,
+   "trust": "primary",
+   "url": "https://codesignbench.github.io/"
+  },
+  {
+   "benchmarks": [
     "commit0"
    ],
    "id": "commit0-leaderboard",
@@ -12431,6 +12808,16 @@ window.LANDSCAPE = {
    "numbers": true,
    "trust": "primary",
    "url": "https://huggingface.co/api/models/Qwen/Qwen2.5-Coder-32B-Instruct"
+  },
+  {
+   "benchmarks": [],
+   "id": "hf-qwen3-8-27b",
+   "kind": "model-card",
+   "name": "Hugging Face model API, Qwen3.8-27B",
+   "notes": "",
+   "numbers": true,
+   "trust": "primary",
+   "url": "https://huggingface.co/api/models/Qwen/Qwen3.8-27B"
   },
   {
    "benchmarks": [],
