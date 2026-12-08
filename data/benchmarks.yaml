@@ -364,3 +364,36 @@
     - https://www.cybergym.io/cybergym-e2e/
     - https://arxiv.org/abs/2606.04460
     checked: '2026-11-27'
+- id: co-design-bench
+  name: Co-Design Bench
+  family: frontend-apps
+  version: unversioned
+  task_count: 273
+  grading: llm-judge
+  status: active
+  homepage: https://codesignbench.github.io/
+  lineage: co-design-bench
+  primary_metric: criteria_pass_rate
+  contamination_resistant: false
+  horizon: multi-step
+  interaction: autonomous
+  aliases:
+  - Co-Design Bench
+  - CoDesignBench
+  explainer:
+    summary: The agent gets a working web application and a real user's request, sometimes with images, audio, video or
+      documents, and must revise the application. An LLM judge checks hidden expert-written criteria, and a second pass
+      challenges every criterion judged as met.
+    example: A six-second reference clip shows three text animations; the agent must apply them to the page's hero, section
+      title and quotation, loop them, and keep the wording and layout unchanged.
+    score_means: A score of 60% means that, averaged over the tasks, 60% of a task's criteria were fully met. It does not
+      mean 60% of tasks were finished; the best model fully completed 26.4% of them.
+    caveats:
+    - An LLM does the grading (Claude Opus 4.8 as judge and refuter), and that model is also one of those ranked.
+    - Only 96 of the 273 tasks are public (the multimodal editing ones), so most of the test cannot be rerun by others.
+    - All models ran in Claude Code at low reasoning effort; another harness or effort can change the absolute scores.
+    sources:
+    - https://codesignbench.github.io/
+    - https://arxiv.org/pdf/2610.35138
+    - https://github.com/Wiselnn570/Co-Design-Bench
+    checked: '2026-12-08'

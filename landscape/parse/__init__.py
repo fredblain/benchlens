@@ -14,6 +14,7 @@ from pydantic import ValidationError
 
 from landscape.identity import Resolver, UnknownName
 from landscape.parse import (
+    codesign,
     commit0,
     cybergym,
     epoch,
@@ -33,6 +34,7 @@ PARSERS = {
     "fea-bench-leaderboard": fea_bench.parse,
     "commit0-leaderboard": commit0.parse,
     "epoch-ai": epoch.parse,
+    "codesign-bench": codesign.parse,
 }
 
 

@@ -44,3 +44,5 @@
 2026-12-03 15:42 accept · accepted 30, rejected 2 · data: changelog.yaml, results.jsonl
 2026-12-03 15:52 publish · main fd6e442 -> published dde332b · 317 results · pushed
 2026-12-08 11:56 publish · main 2f08615 -> published 2e60d0b · 317 results · pushed
+2026-12-08 13:19 update (no fetch) · proposed 36 (10 new result, 26 new access) · held 242 names · conflicts 0 · failures: none
+2026-12-08 13:26 accept · accepted 10, rejected 0 · data: changelog.yaml, results.jsonl

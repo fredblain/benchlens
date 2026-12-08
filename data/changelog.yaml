@@ -1,3 +1,73 @@
+- date: '2026-12-08'
+  kind: results
+  models:
+  - claude-opus-4-8
+  benchmarks:
+  - co-design-bench
+  text: 'Claude Opus 4.8: 1 new result on Co-Design Bench'
+- date: '2026-12-08'
+  kind: results
+  models:
+  - claude-opus-5
+  benchmarks:
+  - co-design-bench
+  text: 'Claude Opus 5: 1 new result on Co-Design Bench'
+- date: '2026-12-08'
+  kind: results
+  models:
+  - glm-5-2
+  benchmarks:
+  - co-design-bench
+  text: 'GLM-5.2: 1 new result on Co-Design Bench'
+- date: '2026-12-08'
+  kind: results
+  models:
+  - glm-5-3-flash
+  benchmarks:
+  - co-design-bench
+  text: 'GLM-5.3-Flash: 1 new result on Co-Design Bench'
+- date: '2026-12-08'
+  kind: results
+  models:
+  - gpt-5-6-sol
+  benchmarks:
+  - co-design-bench
+  text: 'GPT-5.6 Sol: 1 new result on Co-Design Bench'
+- date: '2026-12-08'
+  kind: results
+  models:
+  - gpt-6-astra
+  benchmarks:
+  - co-design-bench
+  text: 'GPT-6 Astra: 1 new result on Co-Design Bench'
+- date: '2026-12-08'
+  kind: results
+  models:
+  - grok-4-6
+  benchmarks:
+  - co-design-bench
+  text: 'Grok 4.6: 1 new result on Co-Design Bench'
+- date: '2026-12-08'
+  kind: results
+  models:
+  - kimi-k3
+  benchmarks:
+  - co-design-bench
+  text: 'Kimi K3: 1 new result on Co-Design Bench'
+- date: '2026-12-08'
+  kind: results
+  models:
+  - qwen3-8-27b
+  benchmarks:
+  - co-design-bench
+  text: 'Qwen3.8-27B: 1 new result on Co-Design Bench (self-reported)'
+- date: '2026-12-08'
+  kind: results
+  models:
+  - qwen3-8-max-0902
+  benchmarks:
+  - co-design-bench
+  text: 'Qwen3.8-Max-0902: 1 new result on Co-Design Bench (self-reported)'
 - date: '2026-12-03'
   kind: results
   models:

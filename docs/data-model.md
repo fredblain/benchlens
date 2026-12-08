@@ -42,12 +42,12 @@ In: data/benchmarks.yaml.
 | `suite` | text | empty |  | Suite it was split from (D3b) |
 | `tags` | list of text | empty |  | Secondary aspects, for filtering (D3b) |
 | `lineage` | text | required |  | Shared by the versions of one benchmark; only the current one counts (D3c) |
-| `primary_metric` | `resolve_rate` / `pass@1` / `pass@k` / `mean@k` / `worst@k` / `pass^k` / `medal_rate` / `test_pass_rate` | required |  | The metric that counts towards family scores (D3c) |
+| `primary_metric` | `resolve_rate` / `pass@1` / `pass@k` / `mean@k` / `worst@k` / `pass^k` / `medal_rate` / `test_pass_rate` / `criteria_pass_rate` | required |  | The metric that counts towards family scores (D3c) |
 | `aliases` | list of text | empty |  | Spellings sources use, including the version (P3.2) |
 | `contamination_resistant` | bool | required |  | Built to limit leakage into training data; a filter, never a family (D3e) |
 | `horizon` | `single-step` / `multi-step` / `long-horizon` | required |  | Length of a task (D3e) |
 | `interaction` | `autonomous` / `simulated-user` | required |  | Whether a simulated user takes part (D3e) |
-| `quality_metrics` | map of `resolve_rate` / `pass@1` / `pass@k` / `mean@k` / `worst@k` / `pass^k` / `medal_rate` / `test_pass_rate` to `reliability` / `code_quality` / `integrity` / `efficiency` | empty |  | Which reported metrics measure which quality (D3f) |
+| `quality_metrics` | map of `resolve_rate` / `pass@1` / `pass@k` / `mean@k` / `worst@k` / `pass^k` / `medal_rate` / `test_pass_rate` / `criteria_pass_rate` to `reliability` / `code_quality` / `integrity` / `efficiency` | empty |  | Which reported metrics measure which quality (D3f) |
 
 Rules:
 
@@ -186,7 +186,7 @@ One score for one system (model + effort + scaffold, D1) on one benchmark.
 | `model_id` | id | required |  | Model |
 | `effort` | text | empty |  | Effort or thinking setting |
 | `scaffold_id` | id | required |  | Harness |
-| `metric` | `resolve_rate` / `pass@1` / `pass@k` / `mean@k` / `worst@k` / `pass^k` / `medal_rate` / `test_pass_rate` | required |  | What the score measures |
+| `metric` | `resolve_rate` / `pass@1` / `pass@k` / `mean@k` / `worst@k` / `pass^k` / `medal_rate` / `test_pass_rate` / `criteria_pass_rate` | required |  | What the score measures |
 | `k` | int | empty | ≥ 1 | The k of a k metric; required for those, not allowed otherwise |
 | `score` | float | required | ≥ 0, ≤ 100 | Score, in percent |
 | `ci_low` | float | empty | ≥ 0, ≤ 100 | Lower confidence bound, in percent |

@@ -742,3 +742,12 @@
   open_weights: false
   aliases:
   - o4-mini
+- id: qwen3-8-27b
+  name: Qwen3.8-27B
+  provider: Qwen (Alibaba Cloud)
+  open_weights: true
+  aliases:
+  - https://huggingface.co/Qwen/Qwen3.8-27B
+  params_total: 27.78
+  licence: apache-2.0
+  licence_type: permissive

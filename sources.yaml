@@ -27,6 +27,24 @@
   benchmarks: [mle-bench]
   trust: primary
   notes: Closed to new submissions since 2026-04-24. Rows are submitted by agent builders (results reported_by self). A separate table of "not directly comparable" submissions follows the main one.
+- id: codesign-bench
+  name: Co-Design Bench leaderboard (page data)
+  url: https://codesignbench.github.io/data/site-data.json
+  homepage: https://codesignbench.github.io/
+  kind: leaderboard
+  method: json-api
+  benchmarks: [co-design-bench]
+  trust: primary
+  enabled: true
+  notes: JSON behind the leaderboard; overall.strict is a 0-1 share. Every model runs in Claude Code, low reasoning effort,
+    120 turns, 3 h (paper arXiv 2610.35138). meta.generated is the data date. Track scores (me, re) are not read.
+- id: hf-qwen3-8-27b
+  name: Hugging Face model API, Qwen3.8-27B
+  url: https://huggingface.co/api/models/Qwen/Qwen3.8-27B
+  kind: model-card
+  method: json-api
+  benchmarks: []
+  trust: primary
 
 # Discovery feeds (P2.6): a "to look at" list via `landscape discover`, never data.
 - id: arxiv-cs-se
