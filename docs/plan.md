@@ -296,6 +296,10 @@ Phase 9 documents the project itself, for whoever runs, maintains or extends it 
 - [x] **P9.2 Maintainer guide.** Confirm the recipes in `docs/maintaining.md`, each pointing to its command or skill: add a source, a benchmark, a model or an alias; clear `unresolved.yaml` and held benchmarks; read conflicts (D17); handle a failed or changed source; usage-limit waits; lecture snapshots; publishing. Done when: each recipe has been followed once as written.
 - [x] **P9.3 Data and architecture reference.** Confirm: `docs/data-model.md` with each entity's fields generated from the pydantic schema (so it can't drift, checked by a test), and `docs/architecture.md` with the pipeline, folders and where each decision (D1–D17) is enforced in code. Done when: the generated reference matches the schema and every decision links to its code or is marked "page only".
 
+## Phase 10 — Look and feel
+
+- [x] **P10.1 Whiteboard start screen.** Confirm the config block in `docs/design/homepage-whiteboard.md`: new header on every page, centred start screen, handwritten notes. Look and layout only (D22). Done when: tests and lint pass, the build succeeds, and screenshots in both themes match the mockup.
+
 ## Risks and open questions
 
 The biggest risk is maintenance: sources change layout and benchmarks change versions faster than one person can follow. The plan answers that with structured sources first, failures that skip instead of block, and review before merge.

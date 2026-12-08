@@ -79,3 +79,12 @@ The page reads like a test-run report: what was measured, by whom, with what res
 - Reduced motion respected; there's no motion anyway.
 - Works at 390px wide.
 - Fonts never load from a third party.
+
+## Start screen (P10.1)
+Target mockup: `homepage-whiteboard-a.html`. Brief: `homepage-whiteboard.md`.
+
+- **Header (every page):** menu button, page toolbar, theme button, "Explore everything" button, in a `1fr auto 1fr` grid, sticky and full width. The menu holds "Copy link to this view" and, on the home page, "Hide charts". A compact logo sits beside the menu except on the start view. Below 1260px the toolbar takes its own row; at 45rem and below it scrolls sideways.
+- **Start view:** data line, then a centred hero (mark, name, purpose sentence) and the five questions as one list (icon, question, tag), and a "?" button to the glossary.
+- **Tokens:** `--hint` (notes, data line, tags; only ever on `--bg`), `--hint-line` (arrows, decorative), `--sel` / `--sel-ink` (current page, hover), `--on-bar` (text on the Explore button). Dark `--sel` is `#2B3752`, so that `--muted` on it passes 4.5:1.
+- **Kalam:** the handwritten notes only, regular weight, self-hosted (D19). Everything else is Public Sans.
+- **Five notes:** menu, toolbar, Explore button, question list, "?". 1260px and wider, `aria-hidden`, never focusable, each repeats a visible label. Hidden while the menu is open; the header and "?" notes also hide once the page scrolls.

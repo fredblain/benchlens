@@ -36,6 +36,20 @@ def contrast(a: str, b: str) -> float:
     return (hi + 0.05) / (lo + 0.05)
 
 
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_whiteboard_pairs(theme):
+    """P10.1: --hint is only ever drawn on --bg; hovered tags switch to --muted."""
+    t = THEMES[theme]
+    pairs = [
+        ("--hint", "--bg"),
+        ("--muted", "--sel"),
+        ("--sel-ink", "--sel"),
+        ("--on-bar", "--bar"),
+    ]
+    for fg, bg in pairs:
+        assert contrast(t[fg], t[bg]) >= 4.5, (theme, fg, bg)
+
+
 def test_both_themes_define_the_same_tokens():
     assert set(THEMES["light"]) == set(THEMES["dark"])
 

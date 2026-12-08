@@ -24,6 +24,27 @@
   if (hashTheme === "light" || hashTheme === "dark") {
     document.documentElement.dataset.theme = hashTheme;
     for (const a of document.querySelectorAll("nav.site a")) a.href += `#theme=${hashTheme}`;
+    const explore = document.querySelector(".explore-btn");
+    if (explore) explore.href += `&theme=${hashTheme}`;
+  }
+
+  // the menu's "Copy link", as on the main page
+  const copy = $("copy-link");
+  if (copy) {
+    copy.addEventListener("click", () => {
+      const box = $("copy-box");
+      const done = () => {
+        copy.textContent = "Link copied";
+        setTimeout(() => (copy.textContent = "Copy link to this view"), 2000);
+      };
+      const fallback = () => { // the clipboard is often blocked on file://
+        box.value = location.href;
+        box.hidden = false;
+        box.select();
+      };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(location.href).then(done, fallback);
+      else fallback();
+    });
   }
 
   if (!data) {

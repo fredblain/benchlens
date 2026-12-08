@@ -28,6 +28,18 @@
   }
   // the main page calls this when a link sets or clears the theme
   window.siteTheme = { saved: saved, paint: paint, isDark: isDark };
+  // the header's menu: closes on Escape or an outside click, and hands focus back to its button
+  function menu() {
+    var button = document.getElementById("menu-btn"), panel = document.getElementById("menu");
+    if (!button || !panel) return;
+    function show(open) { panel.hidden = !open; button.setAttribute("aria-expanded", String(open)); }
+    function close() { if (!panel.hidden) { show(false); button.focus(); } }
+    button.addEventListener("click", function () { if (panel.hidden) show(true); else close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    document.addEventListener("click", function (e) { if (!panel.contains(e.target) && !button.contains(e.target)) close(); });
+  }
+  // the notes pointing at the header stop lining up once the page moves
+  window.addEventListener("scroll", function () { document.body.classList.toggle("scrolled", window.scrollY > 8); }, { passive: true });
   document.addEventListener("DOMContentLoaded", function () {
     // the header stays on screen: tell the CSS its height, so jumps inside the page stop below it
     var header = document.querySelector("header.top");
@@ -36,6 +48,7 @@
       setH();
       try { new ResizeObserver(setH).observe(header); } catch (e) { window.addEventListener("resize", setH); }
     }
+    menu();
     var btn = document.getElementById("themeBtn");
     if (!btn) return;
     btn.addEventListener("click", function () {

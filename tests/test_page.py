@@ -124,7 +124,7 @@ def test_every_section_renders_from_data(tmp_path):
     dom = chromium("--dump-dom", (tmp_path / "site" / "index.html").as_uri())
     summary = re.search(r'id="summary">(.*?)</p>', dom).group(1)
     assert "Data as of <b>" in summary
-    assert f"{len(DATA['results'])} results" in summary
+    assert f"{len(DATA['results'])}</span> results" in summary
     # Explore starts with every model (Fred, 2026-11-27): every latest result is a row
     body = dom.split('id="results-body"')[1].split("</table>")[0]
     assert body.count("<tr") - 1 == len(latest_rows())  # minus the header row

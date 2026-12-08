@@ -74,7 +74,7 @@ def test_frozen_copy_opens_from_file_and_is_listed(tmp_path):
     dom = chromium("--dump-dom", (root / "2027-W06" / "index.html").as_uri())
     assert "Frozen copy for course week 2027-W06" in dom
     assert (
-        f"{len(DATA['results'])} results" in dom
+        f"{len(DATA['results'])}</span> results" in dom
     )  # the page rendered from its own data.js
     build(DATA, tmp_path / "site", lectures=root)
     live = chromium("--dump-dom", (tmp_path / "site" / "index.html").as_uri())
