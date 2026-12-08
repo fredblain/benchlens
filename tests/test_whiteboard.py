@@ -54,7 +54,9 @@ def test_notes_are_only_on_a_wide_start_view(tmp_path):
     for view in ("smallest", "fit", "compare", "cost", "disagree", "explore"):
         assert out[view] == 0, view
     assert set(out["h1"].values()) == {1}, out["h1"]
-    assert run(site, tmp_path, HINTS, width=1259)["start"] == 0
+    # tablet widths keep the notes; this 800px-high frame drops only the "?" one
+    assert run(site, tmp_path, HINTS, width=800)["start"] == 8
+    assert run(site, tmp_path, HINTS, width=720)["start"] == 0
     for page in site.glob("*.html"):
         assert ('class="hints' in page.read_text()) == (page.name == "index.html")
 
