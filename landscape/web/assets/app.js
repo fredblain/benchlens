@@ -1789,9 +1789,16 @@
           if (box.checked) inc.add(fam.id); else inc.delete(fam.id);
           s.filters.families = inc.size === data.families.length ? new Set() : inc;
         }));
-        const benches = directoryOrder.filter((b) => b.family === fam.id && eligible(b)).length;
-        return el("label", { title: benches ? `${benches} active benchmark${benches === 1 ? "" : "s"}` : "No benchmark tracked yet" },
-          box, swatch(fam.id), fam.name, benches ? null : el("span", { class: "muted size" }, " no benchmark yet"));
+        const benches = directoryOrder.filter((b) => b.family === fam.id && eligible(b));
+        // each name opens its card; one the filters leave out is struck through
+        const names = benches.map((b) => {
+          const item = el("li", {}, cardLink(b.id));
+          if (!benchmarkPasses(b)) item.append(el("span", { class: "sr-only" }, " (left out by the filters)")), item.classList.add("off");
+          return item;
+        });
+        return el("div", {},
+          el("label", {}, box, swatch(fam.id), fam.name),
+          el("ul", { class: "fam-benches" }, ...(names.length ? names : [el("li", { class: "muted" }, "no benchmark yet")])));
       })
     );
     $("hide-self").checked = f.hideSelf;

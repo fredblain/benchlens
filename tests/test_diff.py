@@ -1,6 +1,8 @@
 from pathlib import Path
 
+from landscape.cli import unparsed_sources
 from landscape.diff import build_report, load_candidates
+from landscape.parse import PARSERS, drop_unresolved
 from landscape.schema import Result, load_and_validate
 
 DATA = load_and_validate(Path("data"), Path("sources.yaml"))[0]
@@ -210,3 +212,25 @@ def test_older_submissions_of_one_system_are_not_changes():
     later = changed(OTHER, score=70.0, date_reported=date(2025, 2, 28))
     _, counts = build_report(data, {"board": [later]}, [], [], Path("x"), "2026-11-26")
     assert counts["changed_score"] == 1  # same date, new score: a real change
+
+
+def test_candidates_of_a_removed_or_disabled_source_are_ignored(tmp_path):
+    (tmp_path / "gone.jsonl").write_text("")
+    (tmp_path / "gone.access.jsonl").write_text('{"x": 1}\n')
+    (tmp_path / "kept.access.jsonl").write_text('{"x": 2}\n')
+    rows, facts = load_candidates(tmp_path, {"kept"})
+    assert rows == {} and facts == [{"x": 2}]
+
+
+def test_held_names_of_a_removed_source_are_forgotten(tmp_path):
+    path = tmp_path / "unresolved.yaml"
+    path.write_text("- {source: gone, name: a}\n- {source: kept, name: b}\n")
+    drop_unresolved(path, {"kept"})
+    assert "gone" not in path.read_text() and "kept" in path.read_text()
+
+
+def test_every_result_source_is_read_and_every_parser_has_a_source():
+    """Adding or removing a source must update both sides."""
+    data, errors = load_and_validate(Path("data"), Path("sources.yaml"))
+    assert not errors and not unparsed_sources(data)
+    assert set(PARSERS) <= {s.id for s in data["sources"]}

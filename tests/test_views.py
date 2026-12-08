@@ -768,7 +768,7 @@ f.onload = async () => {
   const boxes = () => [...d.querySelectorAll("#families input")];
   const axes = () => { const c = d.querySelector("#radar-box canvas"); return c ? JSON.parse(c.dataset.series).labels : null; };
   out.checked = boxes().filter((b) => b.checked).length; out.total = boxes().length;
-  out.marked = [...d.querySelectorAll("#families label")].filter((l) => l.textContent.includes("no benchmark yet")).map((l) => l.querySelector("input").value);
+  out.marked = [...d.querySelectorAll("#families > div")].filter((l) => l.textContent.includes("no benchmark yet")).map((l) => l.querySelector("input").value);
   out.hash0 = w.location.hash;
   out.axes0 = axes(); out.note0 = d.getElementById("radar-off").textContent;
   out.dir = [...d.querySelectorAll("#directory > article")].map((a) => a.id.replace("bench-", ""));

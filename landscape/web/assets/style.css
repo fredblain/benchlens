@@ -618,3 +618,10 @@ body:has(#menu:not([hidden])) .hints { visibility: hidden; } /* the open menu wi
   .hero h1 { font-size: 36px; }
   .help { position: static; display: grid; margin: 1.5rem 0 0 auto; } /* fixed, it covered the list */
 }
+
+/* Filters: each task type with its benchmarks */
+#families { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); align-items: start; gap: 0.75rem 1.1rem; }
+#families label { align-items: flex-start; } /* a long name wraps under itself, not around the box */
+#families label input, #families label .swatch { flex: none; margin-top: 0.2rem; }
+.fam-benches { list-style: none; margin: 0.15rem 0 0; padding: 0 0 0 3.2rem; font-size: 0.8rem; }
+.fam-benches li.off button { color: var(--muted); text-decoration: line-through; }

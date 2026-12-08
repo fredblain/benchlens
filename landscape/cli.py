@@ -26,6 +26,7 @@ from landscape.discover import add_to_inbox, load_seen, new_items, recent, save_
 from landscape.fetch import FetchError, fetch, latest_meta, save_snapshot
 from landscape.parse import (
     PARSERS,
+    drop_unresolved,
     parse_source,
     update_unresolved,
     write_candidates,
@@ -63,7 +64,22 @@ def validate(args) -> int:
         # every model comes from a benchmark, so one with no result is waiting for review
         # (CHANGES.md) or for a held harness name (unresolved.yaml); a warning, not an error
         print(f"models without results: {len(idle)} ({', '.join(idle)})")
+    if unread := unparsed_sources(data):
+        print(f"sources with no parser, so never read: {', '.join(unread)}")
     return 0
+
+
+def _enabled(data: dict) -> set[str]:
+    return {s.id for s in data["sources"] if s.enabled}
+
+
+def unparsed_sources(data: dict) -> list[str]:
+    """Enabled result sources no parser reads: `parse` would skip them without a word."""
+    return sorted(
+        s.id
+        for s in data.get("sources", [])
+        if s.enabled and s.numbers and s.kind != "feed" and not _parseable(s)
+    )
 
 
 def models_without_results(data: dict) -> list[str]:
@@ -220,6 +236,7 @@ def parse(args) -> int:
         return 1
     by_id = {s.id: s for s in data["sources"]}
     if args.all:
+        drop_unresolved(args.unresolved, _enabled(data))
         targets = [
             s for s in data["sources"] if s.enabled and s.numbers and _parseable(s)
         ]
@@ -297,7 +314,7 @@ def diff(args) -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    candidates, facts = load_candidates(args.candidates)
+    candidates, facts = load_candidates(args.candidates, _enabled(data))
     report, counts = build_report(
         data,
         candidates,
@@ -320,7 +337,7 @@ def accept_changes(args) -> int:
         print("\n".join(errors), file=sys.stderr)
         return 1
     ticks = parse_ticks(args.changes.read_text())
-    candidates, facts = load_candidates(args.candidates)
+    candidates, facts = load_candidates(args.candidates, _enabled(data))
     try:
         lines = select(data, candidates, facts, ticks, load_rejected(args.rejected))
         new = accept(args.data, lines, dry_run=args.dry_run)
@@ -465,7 +482,7 @@ def pending_ticks(args) -> list[str]:
     data, errors = load_and_validate(args.data, args.sources)
     if errors:
         return []  # validation errors are reported by the stages themselves
-    candidates, facts = load_candidates(args.candidates)
+    candidates, facts = load_candidates(args.candidates, _enabled(data))
     rejected_before = load_rejected(args.rejected)
     lines, _, _ = collect(data, candidates, facts)
     in_report = {x.id for x in lines if x.key}

@@ -70,8 +70,12 @@ def ticked(tmp_path):
     new = Result.model_validate({**row.model_dump(), "effort": "max"})
     folder = tmp_path / "candidates"
     folder.mkdir()
-    (folder / "board.jsonl").write_text(new.model_dump_json(exclude_none=True) + "\n")
-    report, _ = build_report(data, {"board": [new]}, [], [], Path("x"), "2026-11-26")
+    (folder / "terminal-bench.jsonl").write_text(
+        new.model_dump_json(exclude_none=True) + "\n"
+    )
+    report, _ = build_report(
+        data, {"terminal-bench": [new]}, [], [], Path("x"), "2026-11-26"
+    )
     line = next(x for x in report.splitlines() if x.startswith("- [ ] `"))
     line_id = line.split("`")[1]
     changes = tmp_path / "CHANGES.md"
@@ -102,7 +106,9 @@ def test_force_overrides_pending_ticks(stages, ticked, tmp_path):
 def test_ticks_already_applied_do_not_stop_the_run(stages, ticked, tmp_path):
     calls, _ = stages
     _, _, extra = ticked
-    (tmp_path / "candidates" / "board.jsonl").write_text("")  # nothing left to apply
+    (tmp_path / "candidates" / "terminal-bench.jsonl").write_text(
+        ""
+    )  # nothing left to apply
     assert cli.main(args(tmp_path, *extra)) == 0
     assert len(calls) == 4
 

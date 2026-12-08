@@ -61,6 +61,20 @@ No command or skill: edit `data/benchmarks.yaml`. Only agentic, coding-related b
 4. `uv run landscape update --skip-fetch` re-parses the snapshots; rows that were held now appear in `CHANGES.md`.
    For `llm-extract` pages this can call `claude -p` again.
 
+The page needs no edit: its filters, cards, task-type page, counts, sources list and download are built from `data/`
+and `sources.yaml`.
+
+## Remove a source or benchmark
+
+**A source:** set `enabled: false` in `sources.yaml` (it stays listed), or delete its entry.
+- Its pending candidates and held names are ignored from then on; run `uv run landscape update --skip-fetch` to refresh `CHANGES.md` and `unresolved.yaml`.
+- Rows already accepted stay, with their source links, and so do its `snapshots/` (the evidence).
+- If you delete the entry and it has a parser, delete it too: its line in `PARSERS`, the module and its test (a test
+  fails otherwise). A source credited by name in `LICENSE-DATA` (Epoch AI) needs that line removed with its rows.
+
+**A benchmark:** set `status: archived` to stop it counting while keeping its history. Deleting the entry also means
+deleting its results, its changelog entries and its id in `sources.yaml`; `landscape validate` names each one left.
+
 ## Add a model or harness
 
 Held names are admitted in reviewed batches (P6.6):

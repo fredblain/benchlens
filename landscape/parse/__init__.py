@@ -174,6 +174,16 @@ def write_candidates(path: Path, rows: list[Result]) -> None:
     path.write_text("".join(line + "\n" for line in lines))
 
 
+def drop_unresolved(path: Path, sources: set[str]) -> None:
+    """Forget the held names of sources that are no longer registered and enabled."""
+    if not path.exists():
+        return
+    old = yaml.safe_load(path.read_text()) or []
+    kept = [e for e in old if e["source"] in sources]
+    if len(kept) != len(old):
+        path.write_text(yaml.safe_dump(kept, sort_keys=False, allow_unicode=True))
+
+
 def update_unresolved(path: Path, source_id: str, held: dict, today: str) -> None:
     """Replace this source's entries; keep other sources' and each name's first_seen."""
     old = (yaml.safe_load(path.read_text()) or []) if path.exists() else []

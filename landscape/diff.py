@@ -52,10 +52,18 @@ class Line:
         return f"- {self.text}"
 
 
-def load_candidates(folder: Path) -> tuple[dict[str, list[Result]], list[dict]]:
-    """Result candidates per source id, and pricing/metadata facts."""
+def load_candidates(
+    folder: Path, sources: set[str] | None = None
+) -> tuple[dict[str, list[Result]], list[dict]]:
+    """Result candidates per source id, and pricing/metadata facts.
+
+    With `sources`, files left behind by a removed or disabled source are ignored.
+    """
     rows, facts = {}, []
     for path in sorted(folder.glob("*.jsonl")):
+        source = path.name.removesuffix(".jsonl").removesuffix(".access")
+        if sources is not None and source not in sources:
+            continue
         lines = [x for x in path.read_text().splitlines() if x.strip()]
         if path.name.endswith(".access.jsonl"):
             facts += [json.loads(x) for x in lines]

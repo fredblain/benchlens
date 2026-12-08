@@ -133,3 +133,25 @@ def test_fonts_are_served_by_the_site(tmp_path):
         if path.suffix in {".html", ".css", ".js"}:
             text = path.read_text()
             assert "fonts.googleapis" not in text and "fonts.gstatic" not in text, path
+
+
+FILTERS = """
+const names = () => [...d.querySelectorAll("#families .fam-benches button")].map((b) => b.textContent);
+out.names = names();
+const box = d.querySelector('#families input[value="frontend-apps"]');
+box.click(); await wait();
+out.off = [...d.querySelectorAll("#families li.off button")].map((b) => b.textContent);
+"""
+
+
+@needs_browser
+def test_filters_name_every_counted_benchmark_under_its_task_type(tmp_path):
+    site = tmp_path / "site"
+    build(DATA, site)
+    out = run(site, tmp_path, FILTERS)
+    replaced = {b.successor_of for b in DATA["benchmarks"] if b.successor_of}
+    counted = [
+        b for b in DATA["benchmarks"] if b.status == "active" and b.id not in replaced
+    ]
+    assert sorted(out["names"]) == sorted(b.name for b in counted)
+    assert out["off"] == [b.name for b in counted if b.family == "frontend-apps"]

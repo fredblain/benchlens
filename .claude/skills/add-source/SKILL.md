@@ -48,4 +48,7 @@ Fetchers are per method, not per source: `FETCHERS` in `landscape/fetch/__init__
 
   Show the code before writing it, like the entry. Keep politeness (user agent, rate limits, robots.txt) in the shared settings rather than per fetcher.
 
+## 5. Parser
+A source that reports results is read only if it has a parser (`PARSERS` in `landscape/parse/__init__.py`, keyed by source id) or its method is `llm-extract`. Without one, `parse` skips it silently; `landscape validate` names it. For a `json-api`, `github`, `html` or `download` source, write `landscape/parse/<name>.py` following `fea_bench.py`, register it and add a test, showing the code first.
+
 The real fetch happens at the next update run, not here. Fetchers only write `snapshots/`, never `data/`.
