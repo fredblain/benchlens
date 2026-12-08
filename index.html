@@ -14,28 +14,32 @@
 <script src="assets/theme.js"></script>
 </head>
 <body>
-<div class="wrap">
 <header class="top">
-  <div class="brand">
-    <h1 class="home"><a class="logo" href="index.html" data-view="start"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 22 28.6 28.6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="13.5" cy="13.5" r="10.4" fill="none" stroke="currentColor" stroke-width="3"/><g transform="rotate(40 13.5 13.5)"><path d="M13.5 4.9 17.1 13.5H9.9Z" style="fill: var(--bar)"/><path d="M13.5 22.1 17.1 13.5H9.9Z" fill="currentColor" opacity="0.45"/></g><circle cx="13.5" cy="13.5" r="1.5" style="fill: var(--bg)"/></svg>BenchLens</a></h1>
-    <p class="tagline">A model compass for software work</p>
+  <div class="top-left">
+    <button type="button" class="square" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+    <div class="menu" id="menu" hidden>
+      <button type="button" id="copy-link">Copy link to this view</button>
+      <button type="button" id="charts" aria-pressed="false">Hide charts</button>
+      <input type="text" id="copy-box" readonly hidden aria-label="Link to this view">
+    </div>
+    <a class="logo" href="index.html" data-view="start"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 22 28.6 28.6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="13.5" cy="13.5" r="10.4" fill="none" stroke="currentColor" stroke-width="3"/><g transform="rotate(40 13.5 13.5)"><path d="M13.5 4.9 17.1 13.5H9.9Z" style="fill: var(--bar)"/><path d="M13.5 22.1 17.1 13.5H9.9Z" fill="currentColor" opacity="0.45"/></g><circle cx="13.5" cy="13.5" r="1.5" style="fill: var(--bg)"/></svg><span class="name">BenchLens</span></a>
   </div>
-  <div class="actions">
-    <button type="button" id="copy-link">Copy link to this view</button>
-    <button type="button" id="charts" aria-pressed="false">Hide charts</button>
-    <input type="text" id="copy-box" readonly hidden aria-label="Link to this view">
-  </div>
-  <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch theme"></button>
   <nav class="site" aria-label="Pages">
     <a href="index.html" aria-current="page">Home</a>
     <a href="families.html">Task types</a>
     <a href="choose.html">How to choose</a>
     <a href="run-locally.html">Run locally</a>
+    <span class="nav-sep" aria-hidden="true"></span>
     <a href="why.html">Why rankings disagree</a>
     <a href="method.html">How the numbers are made</a>
     <a href="glossary.html">Glossary</a>
   </nav>
+  <div class="top-right">
+    <button type="button" class="theme-btn square" id="themeBtn" aria-label="Switch theme"></button>
+    <a class="explore-btn" href="#view=explore" data-view="explore"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Explore everything</a>
+  </div>
 </header>
+<div class="wrap">
 <div class="intro">
   <p class="run" id="summary">Loading data…</p>
   <p class="hash-note" id="hash-note" role="status" hidden></p>
@@ -43,13 +47,33 @@
 
 <!-- D22: question-first. One view at a time; the hash key "view" picks it (P7b.1). -->
 <div class="view" id="view-start">
-  <p class="purpose">Public benchmark results for coding agents, to help you pick a model and understand the numbers.</p>
-  <div class="questions" id="questions"></div>
-  <p class="explore-link">Looking for something else? <a href="#view=explore" data-view="explore">Explore everything</a>: every table, chart and filter on one page.</p>
+  <div class="hero">
+    <div class="hero-brand"><svg class="hero-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 22 28.6 28.6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="13.5" cy="13.5" r="10.4" fill="none" stroke="currentColor" stroke-width="3"/><g transform="rotate(40 13.5 13.5)"><path d="M13.5 4.9 17.1 13.5H9.9Z" style="fill: var(--bar)"/><path d="M13.5 22.1 17.1 13.5H9.9Z" fill="currentColor" opacity="0.45"/></g><circle cx="13.5" cy="13.5" r="1.5" style="fill: var(--bg)"/></svg><h1>BenchLens</h1></div>
+    <p class="purpose">Public benchmark results for coding agents, to help you pick a model and understand the numbers. Nothing you choose here leaves your browser.</p>
+    <div class="q-box">
+      <div class="questions" id="questions"></div>
+      <div class="hints no-terms" aria-hidden="true">
+      <svg class="margin-arrow a-menu" width="70" height="80" viewBox="0 0 70 80"><path d="M52 70 C 26 70, 16 46, 20 10 M12 21 L20 10 L27 20"/></svg>
+      <p class="margin-note n-menu">Copy link, charts on or off, …</p>
+      <svg class="margin-arrow tablet a-menu-t" width="50" height="165" viewBox="0 0 50 165"><path d="M42 156 C 14 156, 14 90, 24 8 M16 19 L24 8 L31 19"/></svg>
+      <svg class="margin-arrow tablet a-explore-t" width="50" height="165" viewBox="0 0 50 165"><path d="M8 156 C 36 156, 36 90, 26 8 M19 19 L26 8 L34 19"/></svg>
+      <svg class="margin-arrow a-nav" width="110" height="120" viewBox="0 0 110 120"><path d="M10 104 C 58 110, 84 64, 70 8 M61 19 L70 8 L77 20"/></svg>
+      <p class="margin-note n-nav">Guides: how to choose, run locally &amp; more!</p>
+      <svg class="margin-arrow a-explore" width="80" height="80" viewBox="0 0 80 80"><path d="M14 70 C 50 66, 62 40, 56 8 M48 19 L56 8 L63 19"/></svg>
+      <p class="margin-note n-explore">Every table, chart &amp; filter on one page</p>
+      <svg class="margin-arrow a-pick" width="96" height="70" viewBox="0 0 96 70"><path d="M6 46 C 34 52, 62 40, 84 16 M71 17 L84 16 L82 29"/></svg>
+      <p class="margin-note n-pick">Pick a question &amp; get an answer!</p>
+      <svg class="margin-arrow a-help" width="70" height="60" viewBox="0 0 70 60"><path d="M14 18 C 40 14, 56 30, 52 54 M44 46 L52 56 L58 45"/></svg>
+      <p class="margin-note n-help">New words? The glossary has them.</p>
+      </div>
+    </div>
+    <p class="explore-link">Looking for something else? <a href="#view=explore" data-view="explore">Explore everything</a>: every table, chart and filter on one page.</p>
+  </div>
+  <a class="help square" href="glossary.html" aria-label="Glossary: what the words mean">?</a>
 </div>
 <div class="view" id="view-smallest" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>
-  <h2 class="view-h">What is the smallest model that is good enough for coding?</h2>
+  <h1 class="view-h">What is the smallest model that is good enough for coding?</h1>
   <p class="lead">Pick the task type and how good it has to be. You get the smallest model that clears the bar, with the evidence behind it.</p>
   <div class="step">
     <span class="step-label" id="sm-fam-label">1. What kind of coding work?</span>
@@ -78,7 +102,7 @@
 </div>
 <div class="view" id="view-fit" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>
-  <h2 class="view-h">Which models fit my setup and budget?</h2>
+  <h1 class="view-h">Which models fit my setup and budget?</h1>
   <p class="lead">Answer three questions. The list shows the models that fit, ranked on the benchmarks they share, and what could not be checked.</p>
   <div class="step">
     <label class="step-label" for="fit-run">1. How will you run it?</label>
@@ -117,7 +141,7 @@
 </div>
 <div class="view" id="view-compare" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>
-  <h2 class="view-h">How do models compare on a task type?</h2>
+  <h1 class="view-h">How do models compare on a task type?</h1>
   <p class="lead">One row per model, one column per type of coding task. Click a column name to sort by it; “scores” shows the benchmarks behind a column.</p>
   <div class="row cmp-controls">
     <label>Compare <select id="cmp-level"><option value="model">models (each at its best setup per benchmark)</option><option value="system">systems (model + agent harness + effort, like with like)</option></select></label>
@@ -133,7 +157,7 @@
 </div>
 <div class="view" id="view-cost" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>
-  <h2 class="view-h">What does it cost?</h2>
+  <h1 class="view-h">What does it cost?</h1>
   <p class="lead">Start with what you already pay for. You get the cheapest way to use a model that is good enough for the task type you pick.</p>
   <div class="step">
     <span class="step-label">1. Tools I already have</span>
@@ -160,7 +184,7 @@
 </div>
 <div class="view" id="view-disagree" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>
-  <h2 class="view-h">Why do the numbers disagree?</h2>
+  <h1 class="view-h">Why do the numbers disagree?</h1>
   <p class="lead">The same model can get very different scores on the same benchmark. Pick a model and a benchmark to see every score reported for it, and what is different about each one compared with the highest.</p>
   <div class="row">
     <label>Model <select id="why-m"></select></label>
@@ -171,7 +195,7 @@
 </div>
 <div class="view" id="view-explore" hidden>
   <button type="button" class="back" data-view="start">← All questions</button>
-  <h2 class="view-h">Explore everything</h2>
+  <h1 class="view-h">Explore everything</h1>
   <details class="howto" id="explore-howto">
     <summary>How this page works: the <b>Filters</b> at the top decide what every section below shows</summary>
     <ul>

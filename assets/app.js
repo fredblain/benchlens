@@ -38,12 +38,19 @@
   // D22: question-first. "start" is the question list; "explore" is the full page.
   const VIEWS = ["start", "smallest", "fit", "compare", "cost", "disagree", "explore"];
   const QUESTIONS = [
-    ["smallest", "Find", "What is the smallest model that is good enough for coding?", "Pick the task type and how good it must be; get the smallest model that clears the bar."],
-    ["fit", "Find", "Which models fit my setup and budget?", "Your own machine or a service, memory, monthly budget, licence and data region."],
-    ["compare", "Compare", "How do models compare on a task type?", "Bug fixing, feature work, building from a spec, terminal tasks, data and ML."],
-    ["cost", "Compare", "What does it cost?", "Free to run yourself, a subscription you already have, or pay per use."],
-    ["disagree", "Understand", "Why do the numbers disagree?", "The same model can score very differently. See who reported what, and why."],
+    ["smallest", "Find", "What is the smallest model that is good enough for coding?", "Pick the task type and how good it must be; get the smallest model that clears the bar.", "search"],
+    ["fit", "Find", "Which models fit my setup and budget?", "Your own machine or a service, memory, monthly budget, licence and data region.", "sliders"],
+    ["compare", "Compare", "How do models compare on a task type?", "Bug fixing, feature work, building from a spec, terminal tasks, data and ML.", "bars"],
+    ["cost", "Compare", "What does it cost?", "Free to run yourself, a subscription you already have, or pay per use.", "coin"],
+    ["disagree", "Understand", "Why do the numbers disagree?", "The same model can score very differently. See who reported what, and why.", "split"],
   ];
+  const ICONS = { // 18px strokes for the start screen's questions (P10.1)
+    search: '<circle cx="7.5" cy="7.5" r="5"/><path d="M11.5 11.5 16 16"/>',
+    sliders: '<path d="M2 5h14M2 13h14"/><circle cx="6" cy="5" r="2" style="fill: var(--bg)"/><circle cx="12" cy="13" r="2" style="fill: var(--bg)"/>',
+    bars: '<path d="M3 16V9M9 16V3M15 16v-5"/>',
+    coin: '<circle cx="9" cy="9" r="7"/><path d="M11 6.5H8a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H7M9 5v1.5M9 12.5V14"/>',
+    split: '<path d="M2 9h5l4-5h5M11 14h5M7 9l4 5"/><path d="M14 2l2 2-2 2M14 12l2 2-2 2"/>',
+  };
   const defaultState = () => ({
     view: "start",
     sm: "", // P7b.2: task type (family id); chosen by the user, never defaulted (D22)
@@ -1723,11 +1730,9 @@
   function renderSummary() {
     const c = data.meta.counts;
     const s = $("summary");
-    s.replaceChildren(
-      "How coding agents score on public benchmarks. Data as of ",
-      el("b", {}, fmtDate(data.meta.as_of)),
-      `: ${c.benchmarks} benchmarks, ${c.results} results, ${c.models} models.`
-    );
+    const chip = (n) => el("span", { class: "chip" }, String(n));
+    s.replaceChildren("Data as of ", el("b", {}, fmtDate(data.meta.as_of)), ": ",
+      chip(c.benchmarks), " benchmarks, ", chip(c.results), " results, ", chip(c.models), " models");
   }
 
   let modelFind = ""; // the Systems search box: a display aid, not part of the shared state or the link
@@ -2164,10 +2169,13 @@
   // ---- views (P7b.1, D22) ------------------------------------------------
   function renderViews() {
     for (const v of VIEWS) $(`view-${v}`).hidden = state.view !== v;
+    document.body.dataset.screen = state.view; // not data-view: that marks the links that change view
     if (!$("questions").children.length) {
-      $("questions").replaceChildren(...QUESTIONS.map(([id, tag, q, d]) =>
-        el("button", { type: "button", class: "q", "data-view": id },
-          el("span", { class: "tag" }, tag), el("b", {}, q), el("span", { class: "d" }, d))));
+      $("questions").replaceChildren(...QUESTIONS.map(([id, tag, q, , icon]) => {
+        const button = el("button", { type: "button", class: "q", "data-view": id }, el("b", {}, q), el("span", { class: "tag" }, tag));
+        button.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">${ICONS[icon]}</svg>`);
+        return button;
+      }));
     }
   }
   // A change of view is a new browser history entry, so Back returns to the question list.

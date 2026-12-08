@@ -14,24 +14,33 @@
 <script src="assets/theme.js"></script>
 </head>
 <body>
-<div class="wrap guide">
 <header class="top">
-  <div class="brand">
-    <a class="logo small" href="index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 22 28.6 28.6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="13.5" cy="13.5" r="10.4" fill="none" stroke="currentColor" stroke-width="3"/><g transform="rotate(40 13.5 13.5)"><path d="M13.5 4.9 17.1 13.5H9.9Z" style="fill: var(--bar)"/><path d="M13.5 22.1 17.1 13.5H9.9Z" fill="currentColor" opacity="0.45"/></g><circle cx="13.5" cy="13.5" r="1.5" style="fill: var(--bg)"/></svg>BenchLens</a>
-    <h1>How to choose</h1>
+  <div class="top-left">
+    <button type="button" class="square" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+    <div class="menu" id="menu" hidden>
+      <button type="button" id="copy-link">Copy link to this view</button>
+      <input type="text" id="copy-box" readonly hidden aria-label="Link to this view">
+    </div>
+    <a class="logo" href="index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 22 28.6 28.6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="13.5" cy="13.5" r="10.4" fill="none" stroke="currentColor" stroke-width="3"/><g transform="rotate(40 13.5 13.5)"><path d="M13.5 4.9 17.1 13.5H9.9Z" style="fill: var(--bar)"/><path d="M13.5 22.1 17.1 13.5H9.9Z" fill="currentColor" opacity="0.45"/></g><circle cx="13.5" cy="13.5" r="1.5" style="fill: var(--bg)"/></svg><span class="name">BenchLens</span></a>
   </div>
-  <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch theme"></button>
   <nav class="site" aria-label="Pages">
     <a href="index.html">Home</a>
     <a href="families.html">Task types</a>
     <a href="choose.html" aria-current="page">How to choose</a>
     <a href="run-locally.html">Run locally</a>
+    <span class="nav-sep" aria-hidden="true"></span>
     <a href="why.html">Why rankings disagree</a>
     <a href="method.html">How the numbers are made</a>
     <a href="glossary.html">Glossary</a>
   </nav>
+  <div class="top-right">
+    <button type="button" class="theme-btn square" id="themeBtn" aria-label="Switch theme"></button>
+    <a class="explore-btn" href="index.html#view=explore"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Explore everything</a>
+  </div>
 </header>
+<div class="wrap guide">
 <div class="intro">
+  <h1>How to choose</h1>
   <p class="run">How to read the requirements panel, coverage, the cost and quality charts and self-reported numbers. BenchLens shows data; the choice stays yours.</p>
 </div>
 <main>
