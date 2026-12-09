@@ -824,6 +824,47 @@
    "version": "unversioned"
   },
   {
+   "aliases": [
+    "LiveBench 2.0 Coding",
+    "LiveBench Coding 2.0"
+   ],
+   "contamination_resistant": true,
+   "explainer": {
+    "caveats": [
+     "There are only 24 scored tasks and one run per model, so a difference of a few points is about one task.",
+     "The tasks are private so they cannot leak into training data, but nobody else can rerun the test.",
+     "Every model runs in LiveBench's own harness at its highest supported effort, not in its maker's agent."
+    ],
+    "checked": "2026-12-09",
+    "example": "In the public demo suite, a small retry library has two bugs (a sleep that still runs after the last attempt is one) and the agent must fix both. This example was written for the public release; the scored tasks are private.",
+    "score_means": "A score of 80 means the model's tasks averaged 80 out of 100, where a fully correct fix scores 100, a fix that breaks existing behaviour scores 0, and the hardest tasks give partial credit that halves for each requirement missed. It is not the share of tasks solved.",
+    "sources": [
+     "https://livebench.ai/",
+     "https://github.com/LiveBench/LiveBench",
+     "https://livebench.ai/data/20261106/breakdown.json",
+     "https://livebench.ai/data/20261106/notes.json"
+    ],
+    "summary": "The agent works alone in a Linux sandbox, with a fixed set of tools and a limited number of turns, on a bug taken from a real merged pull request in a frozen product codebase. Hidden tests then check the fix; a fix that breaks existing behaviour scores 0."
+   },
+   "family": "issue-resolution",
+   "family_name": "Issue resolution",
+   "grading": "tests",
+   "homepage": "https://livebench.ai/",
+   "horizon": "multi-step",
+   "id": "livebench-coding",
+   "interaction": "autonomous",
+   "languages": [],
+   "lineage": "livebench-coding",
+   "name": "LiveBench Coding",
+   "primary_metric": "mean_task_score",
+   "quality_metrics": {},
+   "status": "active",
+   "succeeded_by": [],
+   "tags": [],
+   "task_count": 24,
+   "version": "2.0"
+  },
+  {
    "aliases": [],
    "contamination_resistant": false,
    "explainer": {
@@ -1094,6 +1135,303 @@
   }
  ],
  "changelog": [
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "claude-fable-5-1"
+   ],
+   "text": "Claude Fable 5.1: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "claude-fable-5-2"
+   ],
+   "text": "Claude Fable 5.2: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "text": "Claude Haiku 5.5: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "text": "Claude Opus 5.5: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "text": "Claude Sonnet 5.5: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "deepseek-v4-1-flash-1017"
+   ],
+   "text": "DeepSeek V4.1 Flash 1017: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "glm-5-3-flash"
+   ],
+   "text": "GLM-5.3-Flash: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "gpt-5-6-terra"
+   ],
+   "text": "GPT-5.6 Terra: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "gpt-6-astra"
+   ],
+   "text": "GPT-6 Astra: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "gpt-6-luna"
+   ],
+   "text": "GPT-6 Luna: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "gpt-6-1-sol"
+   ],
+   "text": "GPT-6.1 Sol: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "gpt-6-1-terra"
+   ],
+   "text": "GPT-6.1 Terra: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "gpt-6-2-astra"
+   ],
+   "text": "GPT-6.2 Astra: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "gpt-6-2-sol"
+   ],
+   "text": "GPT-6.2 Sol: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "gemini-3-8-flash"
+   ],
+   "text": "Gemini 3.8 Flash: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "gemini-4-argon"
+   ],
+   "text": "Gemini 4 Argon: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "gemini-4-carbon"
+   ],
+   "text": "Gemini 4 Carbon: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "gemini-4-hydrogen"
+   ],
+   "text": "Gemini 4 Hydrogen: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "gemini-4-neon"
+   ],
+   "text": "Gemini 4 Neon: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "grok-4-6"
+   ],
+   "text": "Grok 4.6: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "grok-4-7"
+   ],
+   "text": "Grok 4.7: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "inkling"
+   ],
+   "text": "Inkling: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "kimi-k3"
+   ],
+   "text": "Kimi K3: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "kimi-k3-1-pro"
+   ],
+   "text": "Kimi K3.1 Pro: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "mimo-v2-6-pro"
+   ],
+   "text": "MiMo V2.6 Pro: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "mistral-large-4"
+   ],
+   "text": "Mistral Large 4: 1 new result on LiveBench Coding"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "date": "2026-12-09",
+   "kind": "results",
+   "models": [
+    "qwen3-8-27b"
+   ],
+   "text": "Qwen3.8-27B: 1 new result on LiveBench Coding"
+  },
   {
    "benchmarks": [
     "co-design-bench"
@@ -3184,23 +3522,23 @@
  ],
  "lectures": [],
  "meta": {
-  "as_of": "2026-12-08",
+  "as_of": "2026-12-09",
   "counts": {
    "access": 47,
-   "benchmarks": 12,
+   "benchmarks": 13,
    "families": 11,
    "models": 104,
-   "results": 327,
-   "scaffolds": 59
+   "results": 354,
+   "scaffolds": 60
   },
   "download": {
    "files": [
     {
-     "bytes": 101047,
+     "bytes": 108421,
      "name": "benchlens-results.csv"
     },
     {
-     "bytes": 241923,
+     "bytes": 257068,
      "name": "benchlens.json"
     }
    ],
@@ -3240,9 +3578,9 @@
   "certainty": {
    "high": 9,
    "low": 41,
-   "medium": 91,
+   "medium": 118,
    "ranges": 0,
-   "values": 141
+   "values": 168
   },
   "not_conflict": {
    "benchmark": "CyberGym",
@@ -3278,7 +3616,7 @@
   },
   "share": {
    "family": "Issue resolution",
-   "m": 3,
+   "m": 4,
    "model": "Claude Opus 4.5",
    "n": 3,
    "parts": [
@@ -3305,8 +3643,8 @@
   },
   "sources": {
    "independent": 20,
-   "latest": 322,
-   "maintainer": 134,
+   "latest": 349,
+   "maintainer": 161,
    "self": 168
   },
   "systems": {
@@ -6399,6 +6737,546 @@
    "source_url": "https://gmago-leway.github.io/fea-bench.github.io/",
    "split": "lite",
    "system": "o1-mini-2024-09-12 · fea-bench-rag-bm25"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"claude-fable-5.1\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "claude-fable-5-1",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 89.7,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "claude-fable-5-1 · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "xhigh",
+   "latest": true,
+   "locator": "table.csv, row \"claude-fable-5.2\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "claude-fable-5-2",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 79.2,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "claude-fable-5-2 · xhigh · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"claude-haiku-5.5\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "claude-haiku-5-5",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 77.6,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "claude-haiku-5-5 · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"claude-opus-5.5\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "claude-opus-5-5",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 87.1,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "claude-opus-5-5 · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"claude-sonnet-5.5\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "claude-sonnet-5-5",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 77.2,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "claude-sonnet-5-5 · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"deepseek-v4.1-flash-1017\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "deepseek-v4-1-flash-1017",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 80.4,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "deepseek-v4-1-flash-1017 · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"gemini-3.8-flash\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "gemini-3-8-flash",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 73.3,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "gemini-3-8-flash · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"gemini-4-argon\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "gemini-4-argon",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 85.7,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "gemini-4-argon · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"gemini-4-carbon\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "gemini-4-carbon",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 91.0,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "gemini-4-carbon · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"gemini-4-hydrogen\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "gemini-4-hydrogen",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 78.5,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "gemini-4-hydrogen · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"gemini-4-neon\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "gemini-4-neon",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 89.7,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "gemini-4-neon · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"glm-5.3-flash\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "glm-5-3-flash",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 70.9,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "glm-5-3-flash · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"gpt-5.6-terra\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "gpt-5-6-terra",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 84.2,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "gpt-5-6-terra · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"gpt-6.1-sol\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "gpt-6-1-sol",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 82.1,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "gpt-6-1-sol · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"gpt-6.1-terra\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "gpt-6-1-terra",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 89.2,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "gpt-6-1-terra · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"gpt-6.2-astra\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "gpt-6-2-astra",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 91.9,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "gpt-6-2-astra · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"gpt-6.2-sol\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "gpt-6-2-sol",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 83.7,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "gpt-6-2-sol · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"gpt-6-astra\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "gpt-6-astra",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 87.5,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "gpt-6-astra · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"gpt-6-luna\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "gpt-6-luna",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 70.8,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "gpt-6-luna · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"grok-4.6\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "grok-4-6",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 76.7,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "grok-4-6 · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"grok-4.7\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "grok-4-7",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 73.1,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "grok-4-7 · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"inkling\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "inkling",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 48.7,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "inkling · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"kimi-k3\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "kimi-k3",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 53.1,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "kimi-k3 · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"kimi-k3.1-pro\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "kimi-k3-1-pro",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 67.8,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "kimi-k3-1-pro · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"mimo-v2.6-pro\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "mimo-v2-6-pro",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 64.5,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "mimo-v2-6-pro · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"mistral-large-4\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "mistral-large-4",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 44.4,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "mistral-large-4 · highest supported · livebench-harness"
+  },
+  {
+   "benchmark_id": "livebench-coding",
+   "benchmark_version": "2.0",
+   "canonical": true,
+   "canonical_no_self": true,
+   "conflict_gap": null,
+   "date_fetched": "2026-12-09",
+   "date_reported": "2026-11-06",
+   "effort": "highest supported",
+   "latest": true,
+   "locator": "table.csv, row \"qwen3.8-27b\", column \"coding\"",
+   "metric": "mean_task_score",
+   "model_id": "qwen3-8-27b",
+   "reported_by": "maintainer",
+   "scaffold_id": "livebench-harness",
+   "score": 69.3,
+   "source_type": "leaderboard",
+   "source_url": "https://livebench.ai/",
+   "system": "qwen3-8-27b · highest supported · livebench-harness"
   },
   {
    "benchmark_id": "mle-bench",
@@ -12103,6 +12981,16 @@
    "vendor": "OpenAutoCoder"
   },
   {
+   "aliases": [
+    "LiveBench"
+   ],
+   "docs_url": "https://github.com/LiveBench/LiveBench",
+   "id": "livebench-harness",
+   "name": "LiveBench harness",
+   "open_source": true,
+   "vendor": "LiveBench"
+  },
+  {
    "aliases": [],
    "docs_url": "https://github.com/SWE-agent/mini-swe-agent",
    "id": "mini-swe-agent",
@@ -12848,6 +13736,18 @@
    "numbers": true,
    "trust": "primary",
    "url": "https://huggingface.co/api/models/Qwen/Qwen3-Coder-480B-A35B-Instruct"
+  },
+  {
+   "benchmarks": [
+    "livebench-coding"
+   ],
+   "id": "livebench",
+   "kind": "leaderboard",
+   "name": "LiveBench 2.0 leaderboard (release table)",
+   "notes": "The release date is part of the URL (20261014, 20261025 and 20261106 exist); change it when a release is added. Single run per model at its highest supported effort, graded by LiveBench's own harness. CC BY 4.0, credit LiveBench and link livebench.ai. Only the coding column is read.",
+   "numbers": true,
+   "trust": "primary",
+   "url": "https://livebench.ai/"
   },
   {
    "benchmarks": [
