@@ -30,6 +30,7 @@ Metric = Literal[
     "medal_rate",  # MLE-bench "Any Medal %"
     "test_pass_rate",  # share of unit tests passed (Commit0)
     "criteria_pass_rate",  # mean share of a task's criteria passed (Co-Design Bench)
+    "mean_task_score",  # mean task score, partial credit allowed (LiveBench)
 ]
 K_METRICS = ("pass@k", "mean@k", "worst@k", "pass^k")
 Quality = Literal["reliability", "code_quality", "integrity", "efficiency"]  # D3f

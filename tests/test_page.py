@@ -896,9 +896,13 @@ def test_each_family_heading_opens_its_benchmarks(tmp_path):
         assert view["foot"][0][0] == "Coverage"
         assert f"fd={fam.id}" in view["hash"]
     issue = out["opened"]["Issue resolution"]
-    assert {r["bench"].split(" resolve")[0] for r in issue["rows"]} == {
-        b.name for b in DATA["benchmarks"] if b.family == "issue-resolution"
-    }
+    names = [b.name for b in DATA["benchmarks"] if b.family == "issue-resolution"]
+    # a row reads "<name> [version, ]<metric>": match the longest name it starts with
+    shown = [
+        max((n for n in names if r["bench"].startswith(n)), key=len)
+        for r in issue["rows"]
+    ]
+    assert sorted(shown) == sorted(names)
     assert any(
         c.strip() not in ("—", "") for r in issue["rows"] for c in r["cells"]
     )  # raw scores

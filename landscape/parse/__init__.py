@@ -19,6 +19,7 @@ from landscape.parse import (
     cybergym,
     epoch,
     fea_bench,
+    livebench,
     mle_bench,
     swe_bench,
     terminal_bench,
@@ -35,6 +36,7 @@ PARSERS = {
     "commit0-leaderboard": commit0.parse,
     "epoch-ai": epoch.parse,
     "codesign-bench": codesign.parse,
+    "livebench": livebench.parse,
 }
 
 

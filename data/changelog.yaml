@@ -1,3 +1,192 @@
+- date: '2026-12-09'
+  kind: results
+  models:
+  - claude-fable-5-1
+  benchmarks:
+  - livebench-coding
+  text: 'Claude Fable 5.1: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - claude-fable-5-2
+  benchmarks:
+  - livebench-coding
+  text: 'Claude Fable 5.2: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - claude-haiku-5-5
+  benchmarks:
+  - livebench-coding
+  text: 'Claude Haiku 5.5: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - claude-opus-5-5
+  benchmarks:
+  - livebench-coding
+  text: 'Claude Opus 5.5: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - claude-sonnet-5-5
+  benchmarks:
+  - livebench-coding
+  text: 'Claude Sonnet 5.5: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - deepseek-v4-1-flash-1017
+  benchmarks:
+  - livebench-coding
+  text: 'DeepSeek V4.1 Flash 1017: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - glm-5-3-flash
+  benchmarks:
+  - livebench-coding
+  text: 'GLM-5.3-Flash: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - gpt-5-6-terra
+  benchmarks:
+  - livebench-coding
+  text: 'GPT-5.6 Terra: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - gpt-6-astra
+  benchmarks:
+  - livebench-coding
+  text: 'GPT-6 Astra: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - gpt-6-luna
+  benchmarks:
+  - livebench-coding
+  text: 'GPT-6 Luna: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - gpt-6-1-sol
+  benchmarks:
+  - livebench-coding
+  text: 'GPT-6.1 Sol: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - gpt-6-1-terra
+  benchmarks:
+  - livebench-coding
+  text: 'GPT-6.1 Terra: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - gpt-6-2-astra
+  benchmarks:
+  - livebench-coding
+  text: 'GPT-6.2 Astra: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - gpt-6-2-sol
+  benchmarks:
+  - livebench-coding
+  text: 'GPT-6.2 Sol: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - gemini-3-8-flash
+  benchmarks:
+  - livebench-coding
+  text: 'Gemini 3.8 Flash: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - gemini-4-argon
+  benchmarks:
+  - livebench-coding
+  text: 'Gemini 4 Argon: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - gemini-4-carbon
+  benchmarks:
+  - livebench-coding
+  text: 'Gemini 4 Carbon: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - gemini-4-hydrogen
+  benchmarks:
+  - livebench-coding
+  text: 'Gemini 4 Hydrogen: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - gemini-4-neon
+  benchmarks:
+  - livebench-coding
+  text: 'Gemini 4 Neon: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - grok-4-6
+  benchmarks:
+  - livebench-coding
+  text: 'Grok 4.6: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - grok-4-7
+  benchmarks:
+  - livebench-coding
+  text: 'Grok 4.7: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - inkling
+  benchmarks:
+  - livebench-coding
+  text: 'Inkling: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - kimi-k3
+  benchmarks:
+  - livebench-coding
+  text: 'Kimi K3: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - kimi-k3-1-pro
+  benchmarks:
+  - livebench-coding
+  text: 'Kimi K3.1 Pro: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - mimo-v2-6-pro
+  benchmarks:
+  - livebench-coding
+  text: 'MiMo V2.6 Pro: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - mistral-large-4
+  benchmarks:
+  - livebench-coding
+  text: 'Mistral Large 4: 1 new result on LiveBench Coding'
+- date: '2026-12-09'
+  kind: results
+  models:
+  - qwen3-8-27b
+  benchmarks:
+  - livebench-coding
+  text: 'Qwen3.8-27B: 1 new result on LiveBench Coding'
 - date: '2026-12-08'
   kind: results
   models:

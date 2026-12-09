@@ -397,3 +397,39 @@
     - https://arxiv.org/pdf/2610.35138
     - https://github.com/Wiselnn570/Co-Design-Bench
     checked: '2026-12-08'
+- id: livebench-coding
+  name: LiveBench Coding
+  family: issue-resolution
+  version: '2.0'
+  task_count: 24
+  grading: tests
+  status: active
+  homepage: https://livebench.ai/
+  lineage: livebench-coding
+  primary_metric: mean_task_score
+  contamination_resistant: true
+  horizon: multi-step
+  interaction: autonomous
+  aliases:
+  - LiveBench 2.0 Coding
+  - LiveBench Coding 2.0
+  explainer:
+    summary: The agent works alone in a Linux sandbox, with a fixed set of tools and a limited number of turns, on a bug
+      taken from a real merged pull request in a frozen product codebase. Hidden tests then check the fix; a fix that
+      breaks existing behaviour scores 0.
+    example: In the public demo suite, a small retry library has two bugs (a sleep that still runs after the last
+      attempt is one) and the agent must fix both. This example was written for the public release; the scored tasks are
+      private.
+    score_means: A score of 80 means the model's tasks averaged 80 out of 100, where a fully correct fix scores 100, a
+      fix that breaks existing behaviour scores 0, and the hardest tasks give partial credit that halves for each
+      requirement missed. It is not the share of tasks solved.
+    caveats:
+    - There are only 24 scored tasks and one run per model, so a difference of a few points is about one task.
+    - The tasks are private so they cannot leak into training data, but nobody else can rerun the test.
+    - Every model runs in LiveBench's own harness at its highest supported effort, not in its maker's agent.
+    sources:
+    - https://livebench.ai/
+    - https://github.com/LiveBench/LiveBench
+    - https://livebench.ai/data/20261106/breakdown.json
+    - https://livebench.ai/data/20261106/notes.json
+    checked: '2026-12-09'

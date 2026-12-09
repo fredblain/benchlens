@@ -38,6 +38,18 @@
   enabled: true
   notes: JSON behind the leaderboard; overall.strict is a 0-1 share. Every model runs in Claude Code, low reasoning effort,
     120 turns, 3 h (paper arXiv 2610.35138). meta.generated is the data date. Track scores (me, re) are not read.
+- id: livebench
+  name: LiveBench 2.0 leaderboard (release table)
+  url: https://livebench.ai/data/20261106/table.csv
+  homepage: https://livebench.ai/
+  kind: leaderboard
+  method: download
+  benchmarks: [livebench-coding]
+  trust: primary
+  enabled: true
+  notes: The release date is part of the URL (20261014, 20261025 and 20261106 exist); change it when a release is added.
+    Single run per model at its highest supported effort, graded by LiveBench's own harness. CC BY 4.0, credit LiveBench
+    and link livebench.ai. Only the coding column is read.
 - id: hf-qwen3-8-27b
   name: Hugging Face model API, Qwen3.8-27B
   url: https://huggingface.co/api/models/Qwen/Qwen3.8-27B

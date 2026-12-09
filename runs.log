@@ -47,3 +47,6 @@
 2026-12-08 13:19 update (no fetch) · proposed 36 (10 new result, 26 new access) · held 242 names · conflicts 0 · failures: none
 2026-12-08 13:26 accept · accepted 10, rejected 0 · data: changelog.yaml, results.jsonl
 2026-12-08 14:40 publish · main 3740751 -> published 394b589 · 327 results · pushed
+2026-12-09 09:30 publish · main 36e93d2 -> published 54aed1d · 327 results · pushed
+2026-12-09 09:41 update (no fetch) · proposed 53 (27 new result, 26 new access) · held 261 names · conflicts 0 · failures: none
+2026-12-09 10:04 accept · accepted 27, rejected 0 · data: changelog.yaml, results.jsonl

@@ -373,3 +373,10 @@
   open_source: false
   aliases:
   - Xuanwu Atuin AI
+- id: livebench-harness
+  name: LiveBench harness
+  vendor: LiveBench
+  open_source: true
+  aliases:
+  - LiveBench
+  docs_url: https://github.com/LiveBench/LiveBench
