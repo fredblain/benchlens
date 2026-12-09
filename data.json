@@ -12416,6 +12416,16 @@
    "url": "https://claude.com/pricing"
   },
   {
+   "benchmarks": [],
+   "id": "cleer-dashboard",
+   "kind": "aggregator",
+   "name": "CLEER Dashboard (AI inference energy and CO2e)",
+   "notes": "Linked only (Fred, 2026-12-09). It estimates energy and CO2e per session for 51 models, not benchmark scores. Its data is CC BY-NC 4.0 and commercial use needs the publisher's written permission, so none of it is reused here.",
+   "numbers": false,
+   "trust": "primary",
+   "url": "https://cleerdash.sustainableaigroup.com/"
+  },
+  {
    "benchmarks": [
     "co-design-bench"
    ],
