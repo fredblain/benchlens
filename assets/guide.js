@@ -23,7 +23,7 @@
   const hashTheme = new URLSearchParams(location.hash.replace(/^#/, "")).get("theme");
   if (hashTheme === "light" || hashTheme === "dark") {
     document.documentElement.dataset.theme = hashTheme;
-    for (const a of document.querySelectorAll("nav.site a")) a.href += `#theme=${hashTheme}`;
+    for (const a of document.querySelectorAll("nav.site a, .menu a")) a.href += `#theme=${hashTheme}`;
     const explore = document.querySelector(".explore-btn");
     if (explore) explore.href += `&theme=${hashTheme}`;
   }

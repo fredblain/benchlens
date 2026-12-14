@@ -529,7 +529,10 @@ header.top { position: sticky; top: 0; z-index: 20; background: var(--bg); paddi
   background: var(--bg); border: 1px solid var(--grid); border-radius: 12px; box-shadow: 0 4px 14px color-mix(in srgb, var(--ink) 14%, transparent); }
 .menu[hidden] { display: none; }
 .menu button { text-align: left; background: none; border: 0; border-radius: 8px; padding: 8px 12px; }
-.menu button:hover { background: var(--surface); }
+.menu button:hover, .menu a:hover { background: var(--surface); }
+.menu a { color: var(--ink); text-decoration: none; padding: 8px 12px; border-radius: 8px; }
+.menu a[aria-current="page"] { background: var(--sel); color: var(--sel-ink); font-weight: 600; }
+.menu-sep { height: 1px; margin: 2px 6px; background: var(--grid); }
 body[data-screen="start"] .top-left .logo { display: none; }
 nav.site { grid-area: nav; justify-self: center; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; max-width: 100%;
   padding: 5px; background: var(--bg); border: 1px solid var(--grid); border-radius: 12px; box-shadow: 0 1px 4px color-mix(in srgb, var(--ink) 8%, transparent); }

@@ -21,6 +21,9 @@
       <button type="button" id="copy-link">Copy link to this view</button>
       <button type="button" id="charts" aria-pressed="false">Hide charts</button>
       <input type="text" id="copy-box" readonly hidden aria-label="Link to this view">
+      <span class="menu-sep" aria-hidden="true"></span>
+      <a href="sources.html">Sources</a>
+      <a href="changelog.html">Changelog</a>
     </div>
     <a class="logo" href="index.html" data-view="start"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 22 28.6 28.6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="13.5" cy="13.5" r="10.4" fill="none" stroke="currentColor" stroke-width="3"/><g transform="rotate(40 13.5 13.5)"><path d="M13.5 4.9 17.1 13.5H9.9Z" style="fill: var(--bar)"/><path d="M13.5 22.1 17.1 13.5H9.9Z" fill="currentColor" opacity="0.45"/></g><circle cx="13.5" cy="13.5" r="1.5" style="fill: var(--bg)"/></svg><span class="name">BenchLens</span></a>
   </div>
@@ -202,7 +205,7 @@
       <li><b>Filters</b>, in three parts: which task types and benchmarks count; which models (all of them by default); what your setup requires (memory, budget, licence, data region). A model that fails a requirement leaves every section below; one that could not be checked stays.</li>
       <li><b>Profiles</b>: the radar compares models with results on 2 or more task types (tick up to 8 in the table beside it); below it, the top 5 per task type, then every model in a sortable table.</li>
       <li><b>Results</b> (newest first), <b>Trends</b>, <b>Cost and quality</b>, <b>Benchmarks</b> and <b>How to get them</b> all follow the filters.</li>
-      <li><b>Sources</b> and <b>Changelog</b> describe the data as a whole.</li>
+      <li><b>Sources</b> and <b>Changelog</b> are in the menu at the top left: they describe the data as a whole.</li>
       <li>The question cards on the first screen are separate: each uses only its own controls. To see every score reported for one model and benchmark, and why they differ, use “Why do the numbers disagree?”.</li>
     </ul>
   </details>
@@ -216,14 +219,12 @@
       <li><a href="#cost" data-section="cost">Cost and quality</a>: what you get for what you pay</li>
       <li><a href="#benchmarks" data-section="benchmarks">Benchmarks</a>: what each benchmark measures, and its top systems</li>
       <li><a href="#next-steps" data-section="next-steps">How to get them</a>: where to get each model: API, subscription or download</li>
-      <li><a href="#sources" data-section="sources">Sources</a>: where the numbers come from</li>
-      <li><a href="#changelog" data-section="changelog">Changelog</a>: what changed in the data, and when</li>
     </ul>
   </nav>
 
 <section id="filters" aria-labelledby="filters-h">
   <h2 id="filters-h">Filters</h2>
-  <p class="follows">Everything below follows these three parts: which task types and benchmarks count, which models, and what your setup requires. Sources and Changelog describe the data as a whole.</p>
+  <p class="follows">Everything below follows these three parts: which task types and benchmarks count, which models, and what your setup requires.</p>
   <div class="filter-step" id="step-work">
   <h3 id="work-h">Task types and benchmarks</h3>
   <fieldset><legend class="muted">Task type</legend><div class="choices" id="families"></div></fieldset>
@@ -398,20 +399,6 @@
   <p class="note" id="next-notice">Licence, data-region and price details are as stated by each provider and may change; this page is not legal advice.</p>
 </section>
 
-<section id="sources" aria-labelledby="sources-h">
-  <h2 id="sources-h">Sources</h2>
-    <p class="follows">Independent: about the data as a whole.</p>
-  <p class="lead">Where the numbers come from. Primary sources are the benchmarks' own boards; self-reported sources are vendors' own pages.</p>
-  <ul class="plain" id="source-list"></ul>
-  <p class="download" id="download"></p>
-</section>
-
-<section id="changelog" aria-labelledby="changelog-h">
-  <h2 id="changelog-h">Changelog</h2>
-    <p class="follows">Independent: about the data as a whole.</p>
-  <div id="changes"></div>
-  <div id="lectures"></div>
-</section>
 </div><!-- /view-explore -->
 <footer class="site-footer">
 <p class="site-foot">Designed and edited by <a href="https://fredblain.github.io">Frédéric Blain</a>, with drafting assistance from Claude (Anthropic).
@@ -423,7 +410,6 @@
 <script src="assets/vendor/chart.umd.min.js"></script>
 <script src="data.js"></script>
 <script src="assets/terms.js"></script>
-<script src="assets/download.js"></script>
 <script src="assets/app.js"></script>
 <dialog id="evidence" class="evidence" aria-labelledby="evidence-h">
   <form method="dialog" class="ev-head"><h2 id="evidence-h">Where this number comes from</h2><button type="submit" id="evidence-close" aria-label="Close">×</button></form>
