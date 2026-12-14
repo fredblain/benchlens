@@ -77,6 +77,8 @@ def test_frozen_copy_opens_from_file_and_is_listed(tmp_path):
         f"{len(DATA['results'])}</span> results" in dom
     )  # the page rendered from its own data.js
     build(DATA, tmp_path / "site", lectures=root)
-    live = chromium("--dump-dom", (tmp_path / "site" / "index.html").as_uri())
+    live = chromium(
+        "--dump-dom", (tmp_path / "site" / "changelog.html").as_uri()
+    )  # listed under Changelog
     assert 'href="lectures/2027-W06/index.html"' in live
     assert "Frozen copies for lectures" in live

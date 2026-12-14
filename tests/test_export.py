@@ -60,7 +60,10 @@ def test_download_excludes_what_is_not_reviewed_data(tmp_path):
 @needs_browser
 def test_page_links_both_files(tmp_path):
     site = built(tmp_path)
-    for page, holder in (("index.html", "download"), ("method.html", "download-line")):
+    for page, holder in (
+        ("sources.html", "download"),
+        ("method.html", "download-line"),
+    ):
         dom = chromium(
             "--virtual-time-budget=3000", "--dump-dom", (site / page).as_uri()
         )

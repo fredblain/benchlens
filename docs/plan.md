@@ -299,6 +299,7 @@ Phase 9 documents the project itself, for whoever runs, maintains or extends it 
 ## Phase 10 — Look and feel
 
 - [x] **P10.1 Whiteboard start screen.** Confirm the config block in `docs/design/homepage-whiteboard.md`: new header on every page, centred start screen, handwritten notes. Look and layout only (D22). Done when: tests and lint pass, the build succeeds, and screenshots in both themes match the mockup.
+- [x] **P10.2 Sources and Changelog in the menu (Fred).** Both leave Explore and become pages reached from the hamburger menu; Sources gets a search box. Done when: tests and lint pass and the menu, both pages and Explore were checked in screenshots.
 
 ## Risks and open questions
 

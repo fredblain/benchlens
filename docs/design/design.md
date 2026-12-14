@@ -88,3 +88,8 @@ Target mockup: `homepage-whiteboard-a.html`. Brief: `homepage-whiteboard.md`.
 - **Tokens:** `--hint` (notes, data line, tags; only ever on `--bg`), `--hint-line` (arrows, decorative), `--sel` / `--sel-ink` (current page, hover), `--on-bar` (text on the Explore button). Dark `--sel` is `#2B3752`, so that `--muted` on it passes 4.5:1.
 - **Kalam:** the handwritten notes only, regular weight, self-hosted (D19). Everything else is Public Sans.
 - **Five notes:** menu, toolbar, Explore button, question list, "?". Wider than 720px (below 1260px they are rearranged around a two-line toolbar; windows under 900px high drop the "?" note), none on phones; `aria-hidden`, never focusable, each repeats a visible label. Hidden while the menu is open; the header and "?" notes also hide once the page scrolls.
+
+## Menu pages: Sources and Changelog (P10.2)
+- The hamburger menu lists them under Copy link / Hide charts, on every page; they are not in the toolbar and no longer sections of Explore. The page you are on is marked `aria-current` in the menu.
+- **Sources** (`sources.html`): one line per source (name, kind, trust, the benchmarks it reports; link-only ones say so), a "Find a source" box that matches all typed words against name, kind, trust and benchmarks, a live "N of M sources" line, and the open-data download line.
+- **Changelog** (`changelog.html`): entries by date, the last five dates open, older under "Show older"; "show" links open that model in Explore; the frozen lecture copies are listed at the end.

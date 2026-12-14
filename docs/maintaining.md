@@ -178,6 +178,10 @@ or `update` (needs [Ollama](https://ollama.com) running).
 2. Commit `lectures/2027-W06/`.
 3. `uv run landscape build` includes it under `site/lectures/`; it goes live with the next [publish](#publish).
 
+## Where the data is listed on the page
+
+Sources and the changelog are pages (`sources.html`, `changelog.html`) opened from the hamburger menu; Explore does not list them. Both are built from `sources.yaml` and `data/changelog.yaml`, so adding or removing a source or accepting results needs no page edit.
+
 ## Publish
 
 1. Be on `main` with `data/`, `landscape/`, `sources.yaml` and `lectures/` committed. On a fresh clone, create the

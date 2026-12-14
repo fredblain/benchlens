@@ -31,21 +31,38 @@ def rows(part: str) -> list[list[str]]:
     ]
 
 
+MENU_ONLY = {"sources.html", "changelog.html"}  # reached from the menu, not the toolbar
+
+
 def test_every_nav_link_resolves():
+    navs = {}
     for page in GUIDES:
         html = (WEB / page).read_text()
         nav = html.split('<nav class="site"')[1].split("</nav>")[0]
+        navs[page] = re.findall(r'href="([^"]+)"', nav)
         targets = re.findall(r'href="([^"#]+)"', nav)
         assert targets and targets[0] == "index.html", page
         for t in targets:
             assert (WEB / t).exists(), f"{page} links to missing {t}"
-        assert nav.count('aria-current="page"') == 1, page
-        assert f'href="{page}" aria-current="page"' in nav, page
-    navs = {
-        page: re.findall(r'href="([^"]+)"', (WEB / page).read_text().split("</nav>")[0])
-        for page in GUIDES
-    }
-    assert len({tuple(v[-len(GUIDES) :]) for v in navs.values()}) == 1  # same nav
+        if page in MENU_ONLY:
+            assert 'aria-current="page"' not in nav, page
+        else:
+            assert nav.count('aria-current="page"') == 1, page
+            assert f'href="{page}" aria-current="page"' in nav, page
+    assert len({tuple(v) for v in navs.values()}) == 1  # same nav
+    assert not MENU_ONLY & set(navs["index.html"])
+
+
+def test_every_menu_lists_sources_and_changelog():
+    for page in GUIDES:
+        html = (WEB / page).read_text()
+        menu = html.split('id="menu"')[1].split("</div>")[0]
+        assert re.findall(r'<a href="([^"]+)"', menu) == [
+            "sources.html",
+            "changelog.html",
+        ]
+        current = re.findall(r'<a href="([^"]+)" aria-current="page"', menu)
+        assert current == ([page] if page in MENU_ONLY else []), page
 
 
 @needs_browser
@@ -335,3 +352,30 @@ def test_no_guide_page_scrolls_sideways_on_a_phone(tmp_path):
     assert set(out) == set(pages)
     for page, (client, scroll) in out.items():
         assert client <= 390 and scroll <= client, (page, client, scroll)
+
+
+FIND = """
+const names = () => [...d.querySelectorAll("#source-list li:not([hidden])")].map((li) => li.querySelector("a").textContent);
+const type = (v) => { const i = d.getElementById("source-find"); i.value = v; i.dispatchEvent(new w.Event("input")); };
+out.all = [names().length, d.getElementById("source-count").textContent];
+type("SELF-reported"); out.kind = [names(), d.getElementById("source-count").textContent];
+type("swe verified"); out.words = names().length;
+type("zzzzzz"); out.none = [names().length, d.getElementById("source-count").textContent];
+type(""); out.cleared = names().length;
+"""
+
+
+@needs_browser
+def test_source_search_matches_name_kind_trust_and_benchmark(tmp_path):
+    from test_whiteboard import run
+
+    site = tmp_path / "site"
+    build(DATA, site)
+    out = run(site, tmp_path, FIND, page="sources.html")
+    total = len(DATA["sources"])
+    assert out["all"] == [total, f"{total} sources"]
+    self_reported = [s.name for s in DATA["sources"] if s.trust == "self-reported"]
+    assert sorted(out["kind"][0]) == sorted(self_reported)
+    assert out["kind"][1] == f"{len(self_reported)} of {total} sources"
+    assert 0 < out["words"] < total  # both words must match (a benchmark name)
+    assert out["none"] == [0, "No source matches."] and out["cleared"] == total

@@ -91,7 +91,7 @@ def test_every_page_has_the_footer_and_copyright(tmp_path):
 
     build(DATA, tmp_path / "site")
     pages = sorted((tmp_path / "site").glob("*.html"))
-    assert len(pages) == 7
+    assert len(pages) == 9  # + Sources and Changelog (menu pages)
     as_of = site_data(DATA)["meta"]["as_of"]
     day = str(int(as_of[8:]))
     for page in pages:

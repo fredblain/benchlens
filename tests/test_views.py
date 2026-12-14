@@ -577,8 +577,8 @@ def test_explore_index_reaches_every_section(tmp_path):
     without touching the state in the hash."""
     build(DATA, tmp_path / "site")
     out = drive(tmp_path / "site", tmp_path, TOC, "#v=1&view=explore&all=1")
-    # Filters (three steps) first, then the sections they narrow, Sources and Changelog last
-    # (Fred, 2026-11-27); "Who reported what" left Explore
+    # Filters (three steps) first, then the sections they narrow (Sources and Changelog moved
+    # to the menu, Fred, 2026-12-14); "Who reported what" left Explore
     assert out["sections"] == [
         "filters",
         "profiles",
@@ -587,8 +587,6 @@ def test_explore_index_reaches_every_section(tmp_path):
         "cost",
         "benchmarks",
         "next-steps",
-        "sources",
-        "changelog",
     ]
     assert out["links"] == out["sections"]  # same order as the page
     for id, j in out["jumps"].items():
@@ -680,8 +678,6 @@ def test_explore_systems_and_filters_narrow_every_score_section(tmp_path):
     }  # a failed requirement leaves the page
     assert impact["family"] >= scores  # cost: its quality basis is filtered out
     assert impact["hideSelf"] >= scores
-    for name, changed in impact.items():
-        assert not changed & {"sources", "changelog"}, name
 
 
 FIND = """

@@ -131,9 +131,13 @@ def test_every_section_renders_from_data(tmp_path):
     assert dom.count('class="entry') == len(
         DATA["benchmarks"]
     )  # older versions are "entry retired"
-    sources = dom.split('id="source-list"')[1].split("</ul>")[0]
+    assert 'id="source-list"' not in dom and 'id="changes"' not in dom  # menu pages now
+    site = tmp_path / "site"
+    sources = chromium("--dump-dom", (site / "sources.html").as_uri())
+    sources = sources.split('id="source-list"')[1].split("</ul>")[0]
     assert sources.count("<li") == len(DATA["sources"])  # link-only ones too (P7c.1)
-    changes = dom.split('id="changes"')[1].split("</section>")[0]
+    dom = chromium("--dump-dom", (site / "changelog.html").as_uri())
+    changes = dom.split('id="changes"')[1].split("</main>")[0]
     latest = DATA["changelog"][0]
     assert latest.text in re.sub("<[^>]+>", "", changes)  # P6.4: the last run is shown
     assert changes.index(str(latest.date)) < changes.index(
@@ -1101,14 +1105,14 @@ def test_changelog_groups_dates_and_folds_older(tmp_path):
         for d in range(1, 8)
     ]
     build(DATA | {"changelog": entries}, tmp_path / "site")
-    dom = chromium("--dump-dom", (tmp_path / "site" / "index.html").as_uri())
-    changes = dom.split('id="changes"')[1].split("</section>")[0]
+    dom = chromium("--dump-dom", (tmp_path / "site" / "changelog.html").as_uri())
+    changes = dom.split('id="changes"')[1].split("</main>")[0]
     assert changes.count('class="change-day"') == 7
     head, older = changes.split('class="change-older"')
     assert head.index("2026-12-07") < head.index("2026-12-03")
     assert "2026-12-02" not in head and "2026-12-01" in older
     assert "Show older (2 dates)" in older
-    assert f'href="#all=1&amp;m={model.id}"' in changes
+    assert f'href="index.html#all=1&amp;m={model.id}"' in changes
     assert f'aria-label="Show {model.name} in all views"' in changes
 
 
